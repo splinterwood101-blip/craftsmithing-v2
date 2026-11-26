@@ -30,12 +30,17 @@ def images(m):
 
 
 def recolour(img, palette):
-    lut = {rgb(g): rgb(c) for g, c in zip(GREYS, palette)}
+    """Swaps the five greys for the material's colours. A pixel in any other colour is treated as the grey
+    closest to it in brightness, so a stray shade still changes with the material."""
+    greys = [rgb(g) for g in GREYS]
+    lut = {g: rgb(c) for g, c in zip(greys, palette)}
     out = img.copy(); px = out.load()
     for y in range(out.height):
         for x in range(out.width):
             p = px[x, y]
-            if p[3] and p[:3] in lut: px[x, y] = lut[p[:3]] + (p[3],)
+            if not p[3]: continue
+            g = p[:3] if p[:3] in lut else min(greys, key=lambda q: abs(sum(q) - sum(p[:3])))
+            px[x, y] = lut[g] + (p[3],)
     return out
 
 
