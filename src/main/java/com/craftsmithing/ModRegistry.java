@@ -1,0 +1,130 @@
+package com.craftsmithing;
+
+import com.craftsmithing.block.StationBlock;
+import com.craftsmithing.item.BlueprintItem;
+import com.craftsmithing.item.BuilderGloveItem;
+import com.craftsmithing.item.CraftedSwordItem;
+import com.craftsmithing.item.HealingPotionItem;
+import com.craftsmithing.item.PartItem;
+import com.craftsmithing.item.PlaceholderItem;
+import com.craftsmithing.menu.CombinationStationMenu;
+import com.craftsmithing.menu.MeleeStationMenu;
+import com.craftsmithing.part.PartMaterial;
+import com.craftsmithing.part.PartType;
+import com.craftsmithing.part.SwordParts;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+public final class ModRegistry {
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Craftsmithing.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Craftsmithing.MODID);
+    public static final DeferredRegister<DataComponentType<?>> COMPONENTS = DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, Craftsmithing.MODID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, Craftsmithing.MODID);
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Craftsmithing.MODID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Craftsmithing.MODID);
+
+    // ---------- data stored on items ----------
+    /** On a part: what it's made of ("wood", "stone"). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MATERIAL = COMPONENTS.register("material",
+            () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+    /** On a finished sword: its three parts. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> SWORD_PARTS = COMPONENTS.register("sword_parts",
+            () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+    /** On the healing potion: drunk, waiting for a sleep to refill. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> EMPTY = COMPONENTS.register("empty",
+            () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** On the builder glove: 0 random, 1 weighted, 2 in order. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GLOVE_MODE = COMPONENTS.register("glove_mode",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** On the builder glove in "in order" mode: which block comes next. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GLOVE_NEXT = COMPONENTS.register("glove_next",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
+    // ---------- the player's class ----------
+    /** "" until the player picks one on the class screen. Kept through death. */
+    public static final Supplier<AttachmentType<String>> PLAYER_CLASS = ATTACHMENTS.register("player_class",
+            () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
+
+    // ---------- blocks ----------
+    public static final DeferredBlock<StationBlock> MELEE_STATION = BLOCKS.register("melee_station", () -> new StationBlock(StationBlock.Kind.MELEE,
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredBlock<StationBlock> COMBINATION_STATION = BLOCKS.register("combination_station", () -> new StationBlock(StationBlock.Kind.COMBINATION,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> MELEE_STATION_ITEM = ITEMS.registerSimpleBlockItem("melee_station", MELEE_STATION);
+    public static final DeferredItem<BlockItem> COMBINATION_STATION_ITEM = ITEMS.registerSimpleBlockItem("combination_station", COMBINATION_STATION);
+
+    // ---------- parts, blueprints, weapons ----------
+    public static final DeferredItem<PartItem> SWORD_BLADE = ITEMS.register("sword_blade", () -> new PartItem("sword_blade", new Item.Properties()));
+    public static final DeferredItem<PartItem> SWORD_HILT = ITEMS.register("sword_hilt", () -> new PartItem("sword_hilt", new Item.Properties()));
+    public static final DeferredItem<PartItem> TOOL_ROD = ITEMS.register("tool_rod", () -> new PartItem("tool_rod", new Item.Properties()));
+    public static final DeferredItem<BlueprintItem> COMMON_SWORD_BLUEPRINT = ITEMS.register("common_sword_blueprint",
+            () -> new BlueprintItem(List.of(PartType.SWORD_BLADE, PartType.SWORD_HILT), new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<CraftedSwordItem> CRAFTED_SWORD = ITEMS.register("crafted_sword",
+            () -> new CraftedSwordItem(new Item.Properties().stacksTo(1)));
+
+    // ---------- class starter items ----------
+    public static final DeferredItem<HealingPotionItem> HEALING_POTION = ITEMS.register("healing_potion",
+            () -> new HealingPotionItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<BuilderGloveItem> BUILDER_GLOVE = ITEMS.register("builder_glove",
+            () -> new BuilderGloveItem(new Item.Properties().stacksTo(1)));
+    // placeholders until their classes are built
+    public static final DeferredItem<PlaceholderItem> BOW_PARTS_BLUEPRINT = placeholder("bow_parts_blueprint");
+    public static final DeferredItem<PlaceholderItem> QUIVER = placeholder("quiver");
+    public static final DeferredItem<PlaceholderItem> NOVICE_WAND_BLUEPRINT = placeholder("novice_wand_blueprint");
+    public static final DeferredItem<PlaceholderItem> MIND_CLEANSER = placeholder("mind_cleanser");
+    public static final DeferredItem<PlaceholderItem> MINION_SUMMONING_PARTS = placeholder("minion_summoning_parts");
+    public static final DeferredItem<PlaceholderItem> SUMMONER_RING = placeholder("summoner_ring");
+    public static final DeferredItem<PlaceholderItem> LESSER_GOLEM_BLUEPRINT = placeholder("lesser_golem_blueprint");
+    public static final DeferredItem<PlaceholderItem> PICKAXE_BLUEPRINT = placeholder("pickaxe_blueprint");
+    public static final DeferredItem<PlaceholderItem> BACKPACK = placeholder("backpack");
+
+    private static DeferredItem<PlaceholderItem> placeholder(String name) {
+        return ITEMS.register(name, () -> new PlaceholderItem(new Item.Properties().stacksTo(1)));
+    }
+
+    // ---------- menus ----------
+    public static final DeferredHolder<MenuType<?>, MenuType<MeleeStationMenu>> MELEE_MENU = MENUS.register("melee_station",
+            () -> new MenuType<>(MeleeStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<CombinationStationMenu>> COMBINATION_MENU = MENUS.register("combination_station",
+            () -> new MenuType<>(CombinationStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.craftsmithing")).icon(() -> CraftedSwordItem.make(PartMaterial.STONE, PartMaterial.WOOD, PartMaterial.WOOD))
+            .displayItems((p, out) -> {
+                out.accept(MELEE_STATION_ITEM.get()); out.accept(COMBINATION_STATION_ITEM.get());
+                out.accept(COMMON_SWORD_BLUEPRINT.get());
+                for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) out.accept(t.make(m));
+                for (PartMaterial m : PartMaterial.values()) out.accept(CraftedSwordItem.make(m, m, m));
+                out.accept(CraftedSwordItem.make(PartMaterial.STONE, PartMaterial.WOOD, PartMaterial.WOOD));
+                out.accept(HEALING_POTION.get()); out.accept(BUILDER_GLOVE.get());
+                for (var it : List.of(BOW_PARTS_BLUEPRINT, QUIVER, NOVICE_WAND_BLUEPRINT, MIND_CLEANSER, MINION_SUMMONING_PARTS, SUMMONER_RING,
+                        LESSER_GOLEM_BLUEPRINT, PICKAXE_BLUEPRINT, BACKPACK)) out.accept(it.get());
+            }).build());
+
+    static void register(net.neoforged.bus.api.IEventBus bus) {
+        BLOCKS.register(bus); ITEMS.register(bus); COMPONENTS.register(bus); MENUS.register(bus); ATTACHMENTS.register(bus); TABS.register(bus);
+    }
+
+    private ModRegistry() {}
+}

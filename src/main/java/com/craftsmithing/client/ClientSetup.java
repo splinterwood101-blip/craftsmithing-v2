@@ -1,0 +1,69 @@
+package com.craftsmithing.client;
+
+import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.ModRegistry;
+import com.craftsmithing.item.HealingPotionItem;
+import com.craftsmithing.item.PartItem;
+import com.craftsmithing.playerclass.PlayerClass;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+@EventBusSubscriber(modid = Craftsmithing.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    @SubscribeEvent
+    public static void setup(FMLClientSetupEvent e) {
+        e.enqueueWork(() -> {
+            // parts look different per material; the healing potion has an empty look
+            for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get()})
+                ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
+            ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
+        });
+        NeoForge.EVENT_BUS.addListener(ClientSetup::inventoryButton);
+    }
+
+    @SubscribeEvent
+    public static void screens(RegisterMenuScreensEvent e) {
+        e.register(ModRegistry.MELEE_MENU.get(), MeleeStationScreen::new);
+        e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void models(ModelEvent.RegisterAdditional e) { CraftedSwordRenderer.allModels().forEach(e::register); }
+
+    @SubscribeEvent
+    public static void items(RegisterClientExtensionsEvent e) {
+        e.registerItem(new IClientItemExtensions() {
+            private CraftedSwordRenderer r;
+            @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (r == null) r = new CraftedSwordRenderer();
+                return r;
+            }
+        }, ModRegistry.CRAFTED_SWORD.get());
+    }
+
+    /** A small "Class" button above the inventory that shows your class card again. */
+    private static void inventoryButton(ScreenEvent.Init.Post e) {
+        if (!(e.getScreen() instanceof InventoryScreen inv)) return;
+        PlayerClass c = PlayerClass.byId(ClientClass.classId);
+        if (c == null) return;
+        e.addListener(Button.builder(Component.translatable("screen.craftsmithing.class_button"),
+                        b -> net.minecraft.client.Minecraft.getInstance().setScreen(new ClassPickerScreen(false, c.ordinal())))
+                .bounds(inv.getGuiLeft() + 126, inv.getGuiTop() - 16, 44, 14).build());
+    }
+
+    private ClientSetup() {}
+}

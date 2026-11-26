@@ -1,0 +1,67 @@
+package com.craftsmithing.client;
+
+import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.item.CraftedSwordItem;
+import com.craftsmithing.menu.CombinationStationMenu;
+import com.craftsmithing.part.SwordParts;
+import com.craftsmithing.part.SwordStats;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+
+/** The combination station menu: deepslate, three part slots, and a stats panel for the sword you're about to make. */
+public class CombinationStationScreen extends AbstractContainerScreen<CombinationStationMenu> {
+    private static final ResourceLocation BG = Craftsmithing.id("textures/gui/combination_station.png");
+    private static final int TEXT = 0xE6E6EC, STATS_X = 116, STATS_Y = 18;
+
+    public CombinationStationScreen(CombinationStationMenu menu, Inventory inv, Component title) {
+        super(menu, inv, title);
+        titleLabelX = 8; titleLabelY = 5; inventoryLabelY = 72;
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
+        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight, 176, 166);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int mx, int my) {
+        g.drawString(font, title, titleLabelX, titleLabelY, TEXT, true);
+        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, true);
+        String[] side = {"screen.craftsmithing.blade", "screen.craftsmithing.hilt", "screen.craftsmithing.grip"};
+        for (int i = 0; i < 3; i++) {
+            Component c = Component.translatable(side[i]);
+            g.drawString(font, c, 34 - font.width(c), 22 + i * 18, 0xC8C8D0, true);
+        }
+        ItemStack out = menu.resultStack();
+        // the stats panel is small, so its text is drawn at 60% size
+        g.pose().pushPose();
+        g.pose().translate(STATS_X, STATS_Y, 0);
+        g.pose().scale(0.6f, 0.6f, 1);
+        if (out.isEmpty()) {
+            int y = 0;
+            for (var line : font.split(Component.translatable("screen.craftsmithing.add_parts"), 84)) { g.drawString(font, line, 0, y, 0x9A9AA4, false); y += 10; }
+        } else {
+            SwordParts p = CraftedSwordItem.parts(out);
+            SwordStats s = p.stats();
+            int y = 0;
+            g.drawString(font, out.getHoverName(), 0, y, 0xFFE48A, false); y += 12;
+            g.drawString(font, Component.translatable("screen.craftsmithing.damage", s.damage()), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.speed", s.speed()), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.durability", s.durability()), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.blade", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.hilt", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.grip", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
+        }
+        g.pose().popPose();
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float pt) {
+        super.render(g, mx, my, pt);
+        renderTooltip(g, mx, my);
+    }
+}

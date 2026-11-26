@@ -1,0 +1,17 @@
+{
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "craftsmithing:item/builder_glove_worn"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "craftsmithing:item/builder_glove_icon"
+  },
+  "ground": {
+   "parent": "craftsmithing:item/builder_glove_icon"
+  },
+  "fixed": {
+   "parent": "craftsmithing:item/builder_glove_icon"
+  }
+ }
+}
