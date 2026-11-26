@@ -65,7 +65,19 @@ def bake_y180(e):
     e['rotation'] = [0, 0, 0]
 
 
-def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=None, display=True):
+def mirror(e, about):
+    """Flips a cube left-to-right around x = about/2 (faces and their pictures flip too)."""
+    x1, x2 = e['from'][0], e['to'][0]
+    e['from'][0], e['to'][0] = about - x2, about - x1
+    if 'origin' in e: e['origin'][0] = about - e['origin'][0]
+    f = e['faces']
+    f['east'], f['west'] = f.get('west'), f.get('east')
+    for k, d in list(f.items()):
+        if not d: del f[k]; continue
+        u = d['uv']; d['uv'] = [u[2], u[1], u[0], u[3]]
+
+
+def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=None, display=True, mirror_about=None):
     """Writes models/<out>.json. tex_names[i] is the texture id used for the file's texture i."""
     res_w, res_h = m['resolution']['width'], m['resolution']['height']
     gmap = group_of(m)
@@ -75,6 +87,7 @@ def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=
         if groups is not None and gmap.get(e['uuid']) not in groups: continue
         r = e.get('rotation') or [0, 0, 0]
         if abs(r[1]) == 180 and not r[0] and not r[2]: bake_y180(e); r = [0, 0, 0]
+        if mirror_about is not None: mirror(e, mirror_about)
         for a in ('from', 'to', 'origin'):
             if a in e: e[a] = [e[a][i] + shift[i] for i in range(3)]
         faces = {}
@@ -126,6 +139,18 @@ sword = load('sword_full')
 sword_imgs = images(sword)
 rod = load('tool_rod')
 rod_imgs = images(rod)
+# Vanilla's held-item views (item/handheld), so crafted swords sit in the hand exactly like Minecraft's swords.
+HANDHELD = {
+    'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
+    'thirdperson_lefthand': {'rotation': [0, 90, -55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
+    'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+    'firstperson_lefthand': {'rotation': [0, 90, -25], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]},
+    'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
+    'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1, 1, 1]},
+    'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+}
+# The sword was modelled pointing up-LEFT (x -1..13, y 3..17); vanilla swords point up-RIGHT and fill 1..15.
+SWORD_FLIP = dict(mirror_about=14, shift=(0, -2, 0))
 PARTS = {  # part name -> (file, its images, groups to keep)
     'sword_blade': (sword, sword_imgs, {'sword_blade'}),
     'sword_hilt': (sword, sword_imgs, {'sword_hilt'}),
@@ -135,7 +160,9 @@ PARTS = {  # part name -> (file, its images, groups to keep)
 for part, (m, imgs, groups) in PARTS.items():
     for mat, pal in MATERIALS.items():
         names = [save_tex(recolour(img, pal), f'item/part/{part}_{mat}_{i}') for i, img in enumerate(imgs)]
-        model = convert(m, f'item/part/{part}_{mat}', names, groups)
+        sword_part = part.startswith('sword_')
+        model = convert(m, f'item/part/{part}_{mat}', names, groups, **(SWORD_FLIP if sword_part else {}))
+        if sword_part: model['display'] = json.loads(json.dumps(HANDHELD))
         model.setdefault('display', {})['gui'] = centre_gui(model, 1.0 if part != 'sword_blade' else 0.9)
         model['display']['ground'] = {'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
         model['display']['fixed'] = model['display']['gui']
@@ -148,12 +175,8 @@ for part, (m, imgs, groups) in PARTS.items():
     json.dump(base, open(f'{ASSETS}/models/item/{part}.json', 'w'), indent=1)
 
 # the finished sword is drawn part by part in code; this file only holds how it sits in each view
-sw_display = copy.deepcopy(sword.get('display', {}))
-whole = convert(sword, 'item/crafted_sword_layout', ['minecraft:block/stone'] * 2)  # only to measure the whole sword
-os.remove(f'{ASSETS}/models/item/crafted_sword_layout.json')
-sw_display['gui'] = centre_gui(whole, 0.85)
-sw_display['fixed'] = sw_display['gui']
-sw_display['ground'] = {'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+sw_display = copy.deepcopy(HANDHELD)  # just like a vanilla sword: same size, same place in the hand
+sw_display['gui'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/sword_blade_stone_0'},
            'display': sw_display}, open(f'{ASSETS}/models/item/crafted_sword.json', 'w'), indent=1)
 
