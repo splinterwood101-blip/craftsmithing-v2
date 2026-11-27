@@ -281,6 +281,13 @@ def turned(name, out):
 
 bp = turned('sword_blueprint', 'common_sword_blueprint')
 turned('pickaxe_blueprint', 'common_pickaxe_blueprint')
+# The bow blueprint's drawing is a see-through sheet in the same spot as the paper; lift it a hair off the paper
+# so the two don't flicker against each other in game.
+bbp = turned('bow_blueprint', 'bow_parts_blueprint')
+for el in bbp['elements']:
+    if any(f['texture'] == '#1' for f in el['faces'].values()):
+        el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
+json.dump(bbp, open(f'{ASSETS}/models/item/bow_parts_blueprint.json', 'w'), indent=1)
 turned('backpack', 'backpack')
 icon = turned('builder_glove_icon', 'builder_glove_icon')
 worn = simple('builder_glove_worn', 'builder_glove_worn')
