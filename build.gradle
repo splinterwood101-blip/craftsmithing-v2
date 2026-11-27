@@ -52,3 +52,8 @@ repositories {
 dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 }
+
+// ./gradlew runServer -PwithCurios starts the test server with Curios installed too
+if (project.hasProperty('withCurios')) {
+    dependencies { runtimeOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}" }
+}

@@ -27,6 +27,14 @@ jobs:
           echo "===== errors and exceptions ====="
           grep -E "ERROR|Exception|Caused by" server.log | head -60 || true
           if grep -q "Done (" server.log; then echo "SERVER_STARTED_OK"; else echo "SERVER_DID_NOT_FINISH_STARTING"; tail -80 server.log; fi
+      - name: Server start test with Curios
+        run: |
+          (timeout 420 ./gradlew runServer -PwithCurios --console=plain > server_curios.log 2>&1) || true
+          echo "===== curios lines ====="
+          grep -iE "curios" server_curios.log | grep -iE "error|warn|fail|craftsmithing|back" | head -40 || true
+          echo "===== errors and exceptions ====="
+          grep -E "ERROR|Exception|Caused by" server_curios.log | grep -v "server.properties" | head -40 || true
+          if grep -q "Done (" server_curios.log; then echo "CURIOS_SERVER_STARTED_OK"; else echo "CURIOS_SERVER_DID_NOT_FINISH"; tail -80 server_curios.log; fi
       - uses: actions/upload-artifact@v4
         with:
           name: craftsmithing-jar
