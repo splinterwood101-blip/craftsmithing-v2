@@ -15,8 +15,8 @@ import javax.annotation.Nullable;
  * each part adds its share. Keep the names and order in step with tools/models.py (it paints a look per material).
  */
 public enum PartMaterial {
-    WOOD("wood", ChatFormatting.GOLD, 4.0f, 59, 2.0f, Tiers.WOOD),
-    STONE("stone", ChatFormatting.GRAY, 5.0f, 131, 3.0f, Tiers.STONE);
+    WOOD("wood", ChatFormatting.GOLD, 4.0f, 59, 2.0f, Tiers.WOOD, 1.0f, 20, 384),
+    STONE("stone", ChatFormatting.GRAY, 5.0f, 131, 3.0f, Tiers.STONE, 1.15f, 24, 460);
 
     public final String id;
     public final ChatFormatting colour;
@@ -27,9 +27,14 @@ public enum PartMaterial {
     public final float pickDamage;
     /** what a tool head of this material can mine, and how fast (vanilla's wood and stone tiers) */
     public final Tier tier;
+    /** bow limbs of this material: how hard arrows fly (1 = vanilla bow), ticks to fully draw (vanilla 20), and an all-this-material bow's durability */
+    public final float bowPower;
+    public final int drawTicks;
+    public final int bowDurability;
 
-    PartMaterial(String id, ChatFormatting colour, float damage, int durability, float pickDamage, Tier tier) {
+    PartMaterial(String id, ChatFormatting colour, float damage, int durability, float pickDamage, Tier tier, float bowPower, int drawTicks, int bowDurability) {
         this.id = id; this.colour = colour; this.damage = damage; this.durability = durability; this.pickDamage = pickDamage; this.tier = tier;
+        this.bowPower = bowPower; this.drawTicks = drawTicks; this.bowDurability = bowDurability;
     }
 
     public Component displayName() { return Component.translatable("material.craftsmithing." + id).withStyle(colour); }

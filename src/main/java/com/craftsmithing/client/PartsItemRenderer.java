@@ -1,9 +1,11 @@
 package com.craftsmithing.client;
 
 import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.item.CraftedBowItem;
 import com.craftsmithing.item.CraftedPickaxeItem;
 import com.craftsmithing.item.CraftedSwordItem;
 import com.craftsmithing.part.PartMaterial;
+import com.craftsmithing.part.StringMaterial;
 import com.craftsmithing.part.SwordParts;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,6 +19,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -24,11 +27,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws a finished sword or pickaxe from its three part models (models/item/part/<part>_<material>.json). Each tool's
- * parts were modelled together in one Blockbench file, so they already sit in the right place relative to each other.
+ * Draws a finished sword, pickaxe or bow from its part models (models/item/part/...). Each tool's parts were modelled
+ * together in one Blockbench file, so they already sit in the right place relative to each other.
+ * A bow also has four looks (resting, then three pull stages) for its limbs and string; the grip never moves.
  */
 public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static final String[] SWORD = {"sword_blade", "sword_hilt", "sword_grip"}, PICKAXE = {"pickaxe_head", "tool_binding", "tool_rod"};
+    public static final int STAGES = 4;
 
     public PartsItemRenderer() { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
 
@@ -36,29 +41,61 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         return ModelResourceLocation.standalone(Craftsmithing.id("item/part/" + part + "_" + m.id));
     }
 
-    /** every part model a sword can use; loaded alongside the normal models */
+    private static ModelResourceLocation id(String path) { return ModelResourceLocation.standalone(Craftsmithing.id("item/part/" + path)); }
+
+    /** every part model the finished tools can use; loaded alongside the normal models */
     public static List<ModelResourceLocation> allModels() {
         List<ModelResourceLocation> out = new ArrayList<>();
-        for (PartMaterial m : PartMaterial.values()) for (String[] set : new String[][]{SWORD, PICKAXE}) for (String p : set) out.add(model(p, m));
+        for (PartMaterial m : PartMaterial.values()) {
+            for (String[] set : new String[][]{SWORD, PICKAXE}) for (String p : set) out.add(model(p, m));
+            out.add(id("bow_rod_" + m.id));
+            for (int st = 0; st < STAGES; st++) out.add(id("bow_limbs_" + m.id + "_" + st));
+        }
+        for (int st = 0; st < STAGES; st++) out.add(id("bow_string_" + st));
         return out;
     }
 
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
+        VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
+        if (stack.getItem() instanceof CraftedBowItem) {
+            SwordParts p = CraftedBowItem.parts(stack);
+            int st = stage(stack, p.bowStats().drawTicks());
+            int c = StringMaterial.colour(p.hilt());
+            draw(id("bow_rod_" + p.gripMat().id), ps, vc, light, overlay, 0xFFFFFF);
+            draw(id("bow_limbs_" + p.bladeMat().id + "_" + st), ps, vc, light, overlay, 0xFFFFFF);
+            draw(id("bow_string_" + st), ps, vc, light, overlay, c);
+            return;
+        }
         boolean pick = stack.getItem() instanceof CraftedPickaxeItem;
         SwordParts p = pick ? CraftedPickaxeItem.parts(stack) : CraftedSwordItem.parts(stack);
         String[] names = pick ? PICKAXE : SWORD;
-        VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
-        draw(model(names[2], p.gripMat()), ps, vc, light, overlay);
-        draw(model(names[1], p.hiltMat()), ps, vc, light, overlay);
-        draw(model(names[0], p.bladeMat()), ps, vc, light, overlay);
+        draw(model(names[2], p.gripMat()), ps, vc, light, overlay, 0xFFFFFF);
+        draw(model(names[1], p.hiltMat()), ps, vc, light, overlay, 0xFFFFFF);
+        draw(model(names[0], p.bladeMat()), ps, vc, light, overlay, 0xFFFFFF);
     }
 
-    private static void draw(ModelResourceLocation id, PoseStack ps, VertexConsumer vc, int light, int overlay) {
+    /**
+     * 0 = resting; 1, 2, 3 = pulled a little, half, all the way (vanilla switches at 0.65 and 0.9 of a full draw).
+     * The renderer isn't told who holds the bow, so it looks for the player who is drawing this very stack.
+     */
+    private static int stage(ItemStack stack, int drawTicks) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return 0;
+        Player user = null;
+        for (Player p : mc.level.players()) if (p.isUsingItem() && p.getUseItem() == stack) { user = p; break; }
+        if (user == null && mc.player != null && mc.player.isUsingItem() && ItemStack.matches(mc.player.getUseItem(), stack)) user = mc.player;
+        if (user == null) return 0;
+        float pull = (stack.getUseDuration(user) - user.getUseItemRemainingTicks()) / (float) drawTicks;
+        return pull < 0.65f ? 1 : pull < 0.9f ? 2 : 3;
+    }
+
+    private static void draw(ModelResourceLocation id, PoseStack ps, VertexConsumer vc, int light, int overlay, int rgb) {
         BakedModel m = Minecraft.getInstance().getModelManager().getModel(id);
         RandomSource r = RandomSource.create(42L);
         PoseStack.Pose pose = ps.last();
-        for (Direction d : Direction.values()) for (BakedQuad q : m.getQuads(null, d, r)) vc.putBulkData(pose, q, 1f, 1f, 1f, 1f, light, overlay);
-        for (BakedQuad q : m.getQuads(null, null, r)) vc.putBulkData(pose, q, 1f, 1f, 1f, 1f, light, overlay);
+        float cr = ((rgb >> 16) & 255) / 255f, cg = ((rgb >> 8) & 255) / 255f, cb = (rgb & 255) / 255f;
+        for (Direction d : Direction.values()) for (BakedQuad q : m.getQuads(null, d, r)) vc.putBulkData(pose, q, cr, cg, cb, 1f, light, overlay);
+        for (BakedQuad q : m.getQuads(null, null, r)) vc.putBulkData(pose, q, cr, cg, cb, 1f, light, overlay);
     }
 }

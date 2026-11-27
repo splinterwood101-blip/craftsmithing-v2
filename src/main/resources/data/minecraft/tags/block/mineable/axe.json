@@ -1,6 +1,7 @@
 {
   "values": [
     "craftsmithing:melee_station",
-    "craftsmithing:tool_station"
+    "craftsmithing:tool_station",
+    "craftsmithing:ranged_station"
   ]
 }

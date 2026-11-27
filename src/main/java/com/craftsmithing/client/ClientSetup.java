@@ -4,6 +4,12 @@ import com.craftsmithing.Craftsmithing;
 import com.craftsmithing.ModRegistry;
 import com.craftsmithing.item.HealingPotionItem;
 import com.craftsmithing.item.PartItem;
+import com.craftsmithing.item.QuiverItem;
+import com.craftsmithing.part.StringMaterial;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import com.craftsmithing.playerclass.PlayerClass;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -29,8 +35,9 @@ public final class ClientSetup {
         e.enqueueWork(() -> {
             // parts look different per material; the healing potion has an empty look
             for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
-                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get()})
+                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
+            ItemProperties.register(ModRegistry.QUIVER.get(), Craftsmithing.id("full"), (s, l, en, seed) -> QuiverItem.arrowCount(s) > 0 ? 1 : 0);
             ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::inventoryButton);
@@ -40,6 +47,8 @@ public final class ClientSetup {
     public static void screens(RegisterMenuScreensEvent e) {
         e.register(ModRegistry.MELEE_MENU.get(), ClassStationScreen::new);
         e.register(ModRegistry.TOOL_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.RANGED_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.QUIVER_MENU.get(), QuiverScreen::new);
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
     }
@@ -55,7 +64,21 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get());
+    }
+
+    /** loose bow strings take their wool colour */
+    @SubscribeEvent
+    public static void colours(RegisterColorHandlersEvent.Item e) {
+        e.register((s, tint) -> tint == 0 ? 0xFF000000 | StringMaterial.colour(PartItem.stringMaterial(s)) : -1, ModRegistry.BOW_STRING.get());
+    }
+
+    /** the quiver on players' backs */
+    @SubscribeEvent
+    public static void layers(EntityRenderersEvent.AddLayers e) {
+        for (PlayerSkin.Model skin : e.getSkins()) {
+            if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new QuiverLayer(r));
+        }
     }
 
     /** A small "Class" button above the inventory that shows your class card again. */

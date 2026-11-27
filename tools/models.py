@@ -82,7 +82,7 @@ def mirror(e, about):
         u = d['uv']; d['uv'] = [u[2], u[1], u[0], u[3]]
 
 
-def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=None, display=True, mirror_about=None):
+def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=None, display=True, mirror_about=None, tint=False):
     """Writes models/<out>.json. tex_names[i] is the texture id used for the file's texture i."""
     res_w, res_h = m['resolution']['width'], m['resolution']['height']
     gmap = group_of(m)
@@ -102,6 +102,7 @@ def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=
             faces[f] = {'uv': [round(u[0] * 16 / res_w, 4), round(u[1] * 16 / res_h, 4), round(u[2] * 16 / res_w, 4), round(u[3] * 16 / res_h, 4)],
                         'texture': '#' + str(d['texture'])}
             if d.get('rotation'): faces[f]['rotation'] = d['rotation']
+            if tint: faces[f]['tintindex'] = 0  # coloured in code (bow strings take their wool's colour)
         el = {'from': e['from'], 'to': e['to'], 'faces': faces}
         for axis, ang in zip('xyz', r):
             if ang:
@@ -209,8 +210,52 @@ json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/pickaxe_head_stone_0'},
            'display': sw_display}, open(f'{ASSETS}/models/item/crafted_pickaxe.json', 'w'), indent=1)
 
+# ---------- bow ----------
+# Four files with the same three groups: resting, then pulled a little, half, all the way.
+# Limbs and grip are painted in the greys (recoloured per material); the string stays grey and is tinted in code.
+BOW_STAGES = [load(n) for n in ('bow_model', 'bow_pulling_0', 'bow_pulling_1', 'bow_pulling_2')]
+bow_imgs = images(BOW_STAGES[0])  # the stages share one set of textures
+string_tex = [save_tex(img, f'item/part/bow_string_tex_{i}') for i, img in enumerate(bow_imgs)]
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/bow_{mat}_{i}') for i, img in enumerate(bow_imgs)]
+    convert(BOW_STAGES[0], f'item/part/bow_rod_{mat}', names, {'tool rod'}, display=False)
+    for st, m in enumerate(BOW_STAGES):
+        convert(m, f'item/part/bow_limbs_{mat}_{st}', names, {'bow limb'}, display=False)
+for st, m in enumerate(BOW_STAGES):
+    convert(m, f'item/part/bow_string_{st}', string_tex, {'bow string'}, display=False, tint=True)
+# the finished bow: drawn in code; its views are the ones set in Blockbench, centred in the inventory slot
+bow_whole = convert(BOW_STAGES[0], 'item/part/bow_whole_preview', bow_imgs and string_tex, display=False)
+os.remove(f'{ASSETS}/models/item/part/bow_whole_preview.json')
+bow_display = copy.deepcopy(BOW_STAGES[0]['display'])
+bow_display['gui'] = centre_gui(bow_whole, 0.95)
+bow_display['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+bow_display['fixed'] = {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/bow_wood_0'},
+           'display': bow_display}, open(f'{ASSETS}/models/item/crafted_bow.json', 'w'), indent=1)
+# loose limbs: their own standalone model, a look per material
+lm = load('bow_limbs')
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part_icon/bow_limbs_{mat}_{i}') for i, img in enumerate(images(lm))]
+    model = convert(lm, f'item/part_icon/bow_limbs_{mat}', names)
+    model['display'] = json.loads(json.dumps(HANDHELD))
+    model['display']['gui'] = centre_gui(model, 1.0)
+    model['display']['fixed'] = model['display']['gui']
+    json.dump(model, open(f'{ASSETS}/models/item/part_icon/bow_limbs_{mat}.json', 'w'), indent=1)
+base = json.load(open(f'{ASSETS}/models/item/part_icon/bow_limbs_wood.json'))
+base['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/part_icon/bow_limbs_{mat}'}
+                     for i, mat in enumerate(MATERIALS) if i > 0]
+json.dump(base, open(f'{ASSETS}/models/item/bow_limbs.json', 'w'), indent=1)
+# loose string: one grey model, tinted with the wool colour
+sm = load('bow_string')
+model = convert(sm, 'item/bow_string', [save_tex(img, f'item/part_icon/bow_string_{i}') for i, img in enumerate(images(sm))], tint=True)
+model['display'] = json.loads(json.dumps(HANDHELD))
+model['display']['gui'] = centre_gui(model, 1.0)
+model['display']['fixed'] = model['display']['gui']
+json.dump(model, open(f'{ASSETS}/models/item/bow_string.json', 'w'), indent=1)
+
 # ---------- stations ----------
-for name, out in (('melee_station_t1', 'melee_station'), ('combination_station', 'combination_station'), ('tool_station_t1', 'tool_station')):
+for name, out in (('melee_station_t1', 'melee_station'), ('combination_station', 'combination_station'), ('tool_station_t1', 'tool_station'),
+                  ('range_station_t1', 'ranged_station')):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
     convert(m, f'block/{out}', names, parent='minecraft:block/block', display=False)
@@ -256,4 +301,80 @@ for name, out in (('healing_potion_full', 'healing_potion'), ('healing_potion_em
 pot = json.load(open(f'{ASSETS}/models/item/healing_potion.json'))
 pot['overrides'] = [{'predicate': {'craftsmithing:empty': 1}, 'model': 'craftsmithing:item/healing_potion_empty'}]
 json.dump(pot, open(f'{ASSETS}/models/item/healing_potion.json', 'w'), indent=1)
+# ---------- quiver ----------
+# The item: empty and full looks (the full one when it has arrows in it), both sized from the full one so it doesn't jump.
+qe, qf = simple('quiver', 'quiver'), simple('quiver_full', 'quiver_full')
+qgui = centre_gui(qf, 0.8)
+for mdl, out in ((qe, 'quiver'), (qf, 'quiver_full')):
+    d = mdl.setdefault('display', {})
+    d['gui'] = qgui; d['fixed'] = qgui
+    d['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+qe['overrides'] = [{'predicate': {'craftsmithing:full': 1}, 'model': 'craftsmithing:item/quiver_full'}]
+json.dump(qe, open(f'{ASSETS}/models/item/quiver.json', 'w'), indent=1)
+json.dump(qf, open(f'{ASSETS}/models/item/quiver_full.json', 'w'), indent=1)
+
+# The worn quiver is tilted 30 degrees, which item models can't do, so its faces are worked out here and written into
+# QuiverMesh.java, ready for the game to draw on the player's body. (Blockbench: y up, feet at 0, neck at 24.
+# Player body in game: y down from the neck. It's also mirrored so the opening is over the right shoulder.)
+def rot_matrix(r):
+    import math
+    a, b, c = [math.radians(v) for v in r]
+    def mul(A, B): return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    Rx = [[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]
+    Ry = [[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]
+    Rz = [[math.cos(c), -math.sin(c), 0], [math.sin(c), math.cos(c), 0], [0, 0, 1]]
+    return mul(Rz, mul(Ry, Rx))
+def turn(p, r, o):
+    M = rot_matrix(r); v = [p[i] - o[i] for i in range(3)]
+    return [sum(M[i][j] * v[j] for j in range(3)) + o[i] for i in range(3)]
+CORNERS = {  # each face's corners from the top-left of its picture, clockwise; f=from, t=to
+    'north': [('t', 't', 'f'), ('f', 't', 'f'), ('f', 'f', 'f'), ('t', 'f', 'f')],
+    'south': [('f', 't', 't'), ('t', 't', 't'), ('t', 'f', 't'), ('f', 'f', 't')],
+    'east': [('t', 't', 't'), ('t', 't', 'f'), ('t', 'f', 'f'), ('t', 'f', 't')],
+    'west': [('f', 't', 'f'), ('f', 't', 't'), ('f', 'f', 't'), ('f', 'f', 'f')],
+    'up': [('f', 't', 'f'), ('t', 't', 'f'), ('t', 't', 't'), ('f', 't', 't')],
+    'down': [('f', 'f', 't'), ('t', 'f', 't'), ('t', 'f', 'f'), ('f', 'f', 'f')],
+}
+NORMAL = {'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0), 'up': (0, 1, 0), 'down': (0, -1, 0)}
+qw = load('quiver_worn_full')
+gdefs = {g['uuid']: g for g in qw['groups']}
+chain = {}
+def walk(node, parents):
+    if isinstance(node, str): chain[node] = parents; return
+    for c in node.get('children', []): walk(c, [node['uuid']] + parents)
+for n in qw['outliner']: walk(n, [])
+qw_imgs = images(qw)
+meshes = {}
+for e in qw['elements']:
+    gs = [gdefs[g] for g in chain.get(e['uuid'], [])]
+    names = [g['name'] for g in gs]
+    if any(n.startswith('PLAYER') for n in names): continue
+    key = 'ARROWS' if 'arrows' in names else 'BODY'
+    for face, d in e['faces'].items():
+        if d.get('texture') is None: continue
+        tex = qw['textures'][d['texture']]
+        tw, th = tex.get('uv_width', tex['width']), tex.get('uv_height', tex['height'])
+        meshes.setdefault(key, {'tex': d['texture'], 'data': []})
+        u0, v0, u1, v1 = d['uv']
+        uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+        nrm = list(NORMAL[face]); o0 = [0, 0, 0]
+        for k, (cx, cy, cz) in enumerate(CORNERS[face]):
+            p = [e[{'f': 'from', 't': 'to'}[w]][i] for i, w in enumerate((cx, cy, cz))]
+            n = nrm
+            if e.get('rotation') and any(e['rotation']):
+                p = turn(p, e['rotation'], e['origin']); n = turn(n, e['rotation'], o0)
+            for g in gs:  # innermost group first
+                if any(g.get('rotation', [0, 0, 0])): p = turn(p, g['rotation'], g['origin']); n = turn(n, g['rotation'], o0)
+            x, y, z = p[0], 24 - p[1], p[2]
+            meshes[key]['data'] += [x, y, z, uvs[k][0] / tw, uvs[k][1] / th, n[0], -n[1], n[2]]
+for key, out in (('BODY', 'quiver_worn'), ('ARROWS', 'quiver_worn_arrows')):
+    save_tex(qw_imgs[meshes[key]['tex']], f'entity/{out}')
+java = ['package com.craftsmithing.client;', '',
+        '/** Made by tools/models.py from blockbench/quiver_worn_full.bbmodel: do not edit by hand. Pixels, on the player body. */',
+        'final class QuiverMesh {']
+for key in ('BODY', 'ARROWS'):
+    vals = ', '.join(f'{v:.4f}f' for v in meshes[key]['data'])
+    java.append(f'    static final float[] {key} = {{{vals}}};')
+java += ['', '    private QuiverMesh() {}', '}', '']
+open('src/main/java/com/craftsmithing/client/QuiverMesh.java', 'w').write('\n'.join(java))
 print('models done')

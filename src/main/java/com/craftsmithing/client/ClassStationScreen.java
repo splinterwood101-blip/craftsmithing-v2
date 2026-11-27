@@ -3,7 +3,6 @@ package com.craftsmithing.client;
 import com.craftsmithing.Craftsmithing;
 import com.craftsmithing.block.StationBlock;
 import com.craftsmithing.menu.ClassStationMenu;
-import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.PartType;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -26,7 +25,11 @@ public class ClassStationScreen extends AbstractContainerScreen<ClassStationMenu
 
     public ClassStationScreen(ClassStationMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
-        BG = Craftsmithing.id(menu.kind == StationBlock.Kind.TOOL ? "textures/gui/tool_station.png" : "textures/gui/melee_station.png");
+        BG = Craftsmithing.id(switch (menu.kind) {
+            case TOOL -> "textures/gui/tool_station.png";
+            case RANGED -> "textures/gui/ranged_station.png";
+            default -> "textures/gui/melee_station.png";
+        });
         titleLabelX = 8; titleLabelY = 5; inventoryLabelY = 72;
     }
 
@@ -34,15 +37,13 @@ public class ClassStationScreen extends AbstractContainerScreen<ClassStationMenu
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight, 176, 166);
         List<PartType> opts = menu.options();
-        PartMaterial mat = PartMaterial.of(menu.materialStack());
-        int have = menu.materialStack().getCount();
         for (int i = 0; i < opts.size(); i++) {
             int x = leftPos + LIST_X + (i % COLS) * CELL, y = topPos + LIST_Y + (i / COLS) * CELL;
             boolean on = i == menu.selected(), hover = mx >= x && mx < x + CELL && my >= y && my < y + CELL;
-            boolean can = mat != null && have >= opts.get(i).cost;
+            boolean can = menu.canMake(i);
             g.fill(x, y, x + CELL, y + CELL, on ? 0xFF4A3018 : 0xFF6B4A28);
             g.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, on ? 0xFFE4C48C : hover ? 0xFFC8A46A : 0xFFAF8A55);
-            g.renderItem(opts.get(i).make(mat != null ? mat : PartMaterial.WOOD), x + 1, y + 1);
+            g.renderItem(menu.preview(i), x + 1, y + 1);
             if (!can) g.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0x80303030);
         }
     }

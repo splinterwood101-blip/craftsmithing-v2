@@ -8,7 +8,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Stored on a finished weapon or tool: what each of its three parts is made of.
- * Sword: blade, hilt, grip. Pickaxe: head, binding, rod (in the same three places).
+ * Sword: blade, hilt, grip. Pickaxe: head, binding, rod. Bow: limbs, string (a StringMaterial id), grip (in the same three places).
  */
 public record SwordParts(String blade, String hilt, String grip) {
     public static final Codec<SwordParts> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -24,4 +24,5 @@ public record SwordParts(String blade, String hilt, String grip) {
     public PartMaterial gripMat() { return PartMaterial.byId(grip); }
     public SwordStats stats() { return SwordStats.of(bladeMat(), hiltMat(), gripMat()); }
     public PickaxeStats pickaxeStats() { return PickaxeStats.of(bladeMat(), hiltMat(), gripMat()); }
+    public BowStats bowStats() { return BowStats.of(bladeMat(), gripMat()); }
 }

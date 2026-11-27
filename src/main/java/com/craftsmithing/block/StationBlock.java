@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A class station or the combination station: right-click to open its menu. Faces the player when placed. */
 public class StationBlock extends HorizontalDirectionalBlock {
-    public enum Kind { MELEE, TOOL, COMBINATION }
+    public enum Kind { MELEE, TOOL, RANGED, COMBINATION }
 
     private static final VoxelShape SHAPE = Shapes.block();
     public final Kind kind;
@@ -61,6 +61,7 @@ public class StationBlock extends HorizontalDirectionalBlock {
         return switch (kind) {
             case MELEE -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.MELEE, id, inv, access), Component.translatable("container.craftsmithing.melee_station"));
             case TOOL -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.TOOL, id, inv, access), Component.translatable("container.craftsmithing.tool_station"));
+            case RANGED -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.RANGED, id, inv, access), Component.translatable("container.craftsmithing.ranged_station"));
             case COMBINATION -> new SimpleMenuProvider((id, inv, p) -> new CombinationStationMenu(id, inv, access), Component.translatable("container.craftsmithing.combination_station"));
         };
     }

@@ -5,6 +5,7 @@ import com.craftsmithing.block.StationBlock;
 import com.craftsmithing.item.BlueprintItem;
 import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.PartType;
+import com.craftsmithing.part.StringMaterial;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,7 +38,11 @@ public class ClassStationMenu extends AbstractContainerMenu {
     public ClassStationMenu(StationBlock.Kind kind, int id, Inventory inv) { this(kind, id, inv, ContainerLevelAccess.NULL); }
 
     public ClassStationMenu(StationBlock.Kind kind, int id, Inventory inv, ContainerLevelAccess access) {
-        super(kind == StationBlock.Kind.TOOL ? ModRegistry.TOOL_MENU.get() : ModRegistry.MELEE_MENU.get(), id);
+        super(switch (kind) {
+            case TOOL -> ModRegistry.TOOL_MENU.get();
+            case RANGED -> ModRegistry.RANGED_MENU.get();
+            default -> ModRegistry.MELEE_MENU.get();
+        }, id);
         this.kind = kind;
         this.access = access;
         selected.set(-1);
@@ -46,7 +51,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 1; }
         });
         addSlot(new Slot(input, 1, 20, 48) {
-            @Override public boolean mayPlace(ItemStack s) { return PartMaterial.of(s) != null; }
+            @Override public boolean mayPlace(ItemStack s) { return isMaterial(s); }
         });
         addSlot(new Slot(result, 0, 143, 33) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
@@ -71,6 +76,24 @@ public class ClassStationMenu extends AbstractContainerMenu {
     }
 
     public int selected() { return selected.get(); }
+
+    /** wood/stone, plus string and wool at the ranged station (for bow strings) */
+    public boolean isMaterial(ItemStack s) {
+        return PartMaterial.of(s) != null || (kind == StationBlock.Kind.RANGED && StringMaterial.of(s) != null);
+    }
+
+    /** what option i would make from the material in the slot (or how it looks, if the material doesn't fit it) */
+    public ItemStack preview(int i) {
+        PartType t = options().get(i);
+        String m = t.materialFrom(input.getItem(1));
+        return t.make(m != null ? m : t.stringPart ? StringMaterial.PLAIN : PartMaterial.WOOD.id);
+    }
+
+    /** whether option i can be made from what's in the material slot */
+    public boolean canMake(int i) {
+        PartType t = options().get(i);
+        return t.materialFrom(input.getItem(1)) != null && input.getItem(1).getCount() >= t.cost;
+    }
 
     public PartType selectedPart() {
         List<PartType> o = options();
@@ -99,7 +122,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
 
     private void setupResult() {
         PartType t = selectedPart();
-        PartMaterial m = PartMaterial.of(input.getItem(1));
+        String m = t == null ? null : t.materialFrom(input.getItem(1));
         if (t != null && m != null && input.getItem(1).getCount() >= t.cost) result.setItem(0, t.make(m));
         else result.setItem(0, ItemStack.EMPTY);
         broadcastChanges();
@@ -118,7 +141,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
         } else if (s.getItem() instanceof BlueprintItem bp && bp.station == kind) {
             if (!moveItemStackTo(s, BLUEPRINT, BLUEPRINT + 1, false)) return ItemStack.EMPTY;
-        } else if (PartMaterial.of(s) != null) {
+        } else if (isMaterial(s)) {
             if (!moveItemStackTo(s, MATERIAL, MATERIAL + 1, false)) return ItemStack.EMPTY;
         } else if (index < INV_END - 9) {
             if (!moveItemStackTo(s, INV_END - 9, INV_END, false)) return ItemStack.EMPTY;
@@ -138,6 +161,10 @@ public class ClassStationMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, kind == StationBlock.Kind.TOOL ? ModRegistry.TOOL_STATION.get() : ModRegistry.MELEE_STATION.get());
+        return stillValid(access, player, switch (kind) {
+            case TOOL -> ModRegistry.TOOL_STATION.get();
+            case RANGED -> ModRegistry.RANGED_STATION.get();
+            default -> ModRegistry.MELEE_STATION.get();
+        });
     }
 }
