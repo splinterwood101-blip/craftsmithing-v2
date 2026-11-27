@@ -223,6 +223,15 @@ for mat, pal in MATERIALS.items():
         convert(m, f'item/part/bow_limbs_{mat}_{st}', names, {'bow limb'}, display=False)
 for st, m in enumerate(BOW_STAGES):
     convert(m, f'item/part/bow_string_{st}', string_tex, {'bow string'}, display=False, tint=True)
+# the arrow on the string (pull stages only), in its own colours. It sits in the same slice as the bow, so it's made
+# a hair thicker to show over the grip and limbs instead of flickering against them.
+for st, m in enumerate(BOW_STAGES):
+    if 'arrow' not in {g['name'] for g in m.get('groups', [])}: continue
+    names = [save_tex(img, f'item/part/bow_arrow_tex_{st}_{i}') for i, img in enumerate(images(m))]
+    am = convert(m, f'item/part/bow_arrow_{st}', names, {'arrow'}, display=False)
+    for el in am['elements']:
+        el['from'][2] = round(el['from'][2] - 0.1, 3); el['to'][2] = round(el['to'][2] + 0.1, 3)
+    json.dump(am, open(f'{ASSETS}/models/item/part/bow_arrow_{st}.json', 'w'), indent=1)
 # the finished bow: drawn in code; its views are the ones set in Blockbench, centred in the inventory slot
 bow_whole = convert(BOW_STAGES[0], 'item/part/bow_whole_preview', bow_imgs and string_tex, display=False)
 os.remove(f'{ASSETS}/models/item/part/bow_whole_preview.json')

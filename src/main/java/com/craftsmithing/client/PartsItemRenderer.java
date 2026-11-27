@@ -29,7 +29,8 @@ import java.util.List;
 /**
  * Draws a finished sword, pickaxe or bow from its part models (models/item/part/...). Each tool's parts were modelled
  * together in one Blockbench file, so they already sit in the right place relative to each other.
- * A bow also has four looks (resting, then three pull stages) for its limbs and string; the grip never moves.
+ * A bow also has four looks (resting, then three pull stages) for its limbs and string, plus an arrow on the string
+ * while it's drawn; the grip never moves.
  */
 public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     private static final String[] SWORD = {"sword_blade", "sword_hilt", "sword_grip"}, PICKAXE = {"pickaxe_head", "tool_binding", "tool_rod"};
@@ -52,6 +53,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
             for (int st = 0; st < STAGES; st++) out.add(id("bow_limbs_" + m.id + "_" + st));
         }
         for (int st = 0; st < STAGES; st++) out.add(id("bow_string_" + st));
+        for (int st = 1; st < STAGES; st++) out.add(id("bow_arrow_" + st));
         return out;
     }
 
@@ -65,6 +67,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
             draw(id("bow_rod_" + p.gripMat().id), ps, vc, light, overlay, 0xFFFFFF);
             draw(id("bow_limbs_" + p.bladeMat().id + "_" + st), ps, vc, light, overlay, 0xFFFFFF);
             draw(id("bow_string_" + st), ps, vc, light, overlay, c);
+            if (st > 0) draw(id("bow_arrow_" + st), ps, vc, light, overlay, 0xFFFFFF); // the arrow on the string while drawing
             return;
         }
         boolean pick = stack.getItem() instanceof CraftedPickaxeItem;
