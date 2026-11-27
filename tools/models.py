@@ -222,10 +222,22 @@ def simple(name, out, extra=None, shift=(0, 0, 0)):
     names = [save_tex(img, f'item/{out}_{i}') for i, img in enumerate(images(m))]
     return convert(m, f'item/{out}', names, shift=shift, extra=extra)
 
-bp = simple('sword_blueprint', 'common_sword_blueprint')
-simple('pickaxe_blueprint', 'common_pickaxe_blueprint')
-simple('backpack', 'backpack')
-icon = simple('builder_glove_icon', 'builder_glove_icon')
+# These were painted with their picture on the north side; inventory slots look at the south side,
+# so in the inventory (and on the ground / in item frames) they are turned round to show the picture.
+TURN = {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+def turned(name, out):
+    m = simple(name, out)
+    d = m.setdefault('display', {})
+    d['gui'] = TURN
+    d['ground'] = {'rotation': [0, 180, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+    d['fixed'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+    json.dump(m, open(f'{ASSETS}/models/item/{out}.json', 'w'), indent=1)
+    return m
+
+bp = turned('sword_blueprint', 'common_sword_blueprint')
+turned('pickaxe_blueprint', 'common_pickaxe_blueprint')
+turned('backpack', 'backpack')
+icon = turned('builder_glove_icon', 'builder_glove_icon')
 worn = simple('builder_glove_worn', 'builder_glove_worn')
 json.dump({'loader': 'neoforge:separate_transforms',
            'base': {'parent': 'craftsmithing:item/builder_glove_worn'},
