@@ -38,7 +38,7 @@ public enum PlayerClass {
             List.of("Weaker far from home or while exploring", "Set-up takes time before a fight", "Little personal damage",
                     "If your golem dies in a fight, you're at a big disadvantage")),
     SCAVENGER("scavenger", "Scavenger", "⛃", 0xFF7B00,
-            List.of(() -> ModRegistry.PICKAXE_BLUEPRINT.get(), () -> ModRegistry.BACKPACK.get()),
+            List.of(() -> ModRegistry.COMMON_PICKAXE_BLUEPRINT.get(), () -> ModRegistry.BACKPACK.get()),
             List.of("Mining and gathering faster", "Carrying more with the backpack", "Finding extra loot from blocks and chests",
                     "Getting more from killing mobs", "Better buying prices"),
             List.of("Low damage in a straight fight", "Struggles against bosses and elite mobs", "Best at avoiding fights rather than winning them"));

@@ -1,5 +1,6 @@
 {
   "values": [
-    "craftsmithing:melee_station"
+    "craftsmithing:melee_station",
+    "craftsmithing:tool_station"
   ]
 }

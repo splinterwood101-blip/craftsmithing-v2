@@ -1,6 +1,7 @@
 package com.craftsmithing.client;
 
 import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.item.CraftedPickaxeItem;
 import com.craftsmithing.item.CraftedSwordItem;
 import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.SwordParts;
@@ -23,11 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Draws a finished sword from its three part models (models/item/part/sword_<part>_<material>.json). The parts were all
- * modelled in one Blockbench file, so they already sit in the right place relative to each other.
+ * Draws a finished sword or pickaxe from its three part models (models/item/part/<part>_<material>.json). Each tool's
+ * parts were modelled together in one Blockbench file, so they already sit in the right place relative to each other.
  */
-public class CraftedSwordRenderer extends BlockEntityWithoutLevelRenderer {
-    public CraftedSwordRenderer() { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
+public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
+    private static final String[] SWORD = {"sword_blade", "sword_hilt", "sword_grip"}, PICKAXE = {"pickaxe_head", "tool_binding", "tool_rod"};
+
+    public PartsItemRenderer() { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
 
     public static ModelResourceLocation model(String part, PartMaterial m) {
         return ModelResourceLocation.standalone(Craftsmithing.id("item/part/" + part + "_" + m.id));
@@ -36,17 +39,19 @@ public class CraftedSwordRenderer extends BlockEntityWithoutLevelRenderer {
     /** every part model a sword can use; loaded alongside the normal models */
     public static List<ModelResourceLocation> allModels() {
         List<ModelResourceLocation> out = new ArrayList<>();
-        for (PartMaterial m : PartMaterial.values()) for (String p : new String[]{"sword_blade", "sword_hilt", "sword_grip"}) out.add(model(p, m));
+        for (PartMaterial m : PartMaterial.values()) for (String[] set : new String[][]{SWORD, PICKAXE}) for (String p : set) out.add(model(p, m));
         return out;
     }
 
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
-        SwordParts p = CraftedSwordItem.parts(stack);
+        boolean pick = stack.getItem() instanceof CraftedPickaxeItem;
+        SwordParts p = pick ? CraftedPickaxeItem.parts(stack) : CraftedSwordItem.parts(stack);
+        String[] names = pick ? PICKAXE : SWORD;
         VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
-        draw(model("sword_grip", p.gripMat()), ps, vc, light, overlay);
-        draw(model("sword_hilt", p.hiltMat()), ps, vc, light, overlay);
-        draw(model("sword_blade", p.bladeMat()), ps, vc, light, overlay);
+        draw(model(names[2], p.gripMat()), ps, vc, light, overlay);
+        draw(model(names[1], p.hiltMat()), ps, vc, light, overlay);
+        draw(model(names[0], p.bladeMat()), ps, vc, light, overlay);
     }
 
     private static void draw(ModelResourceLocation id, PoseStack ps, VertexConsumer vc, int light, int overlay) {

@@ -6,7 +6,10 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
-/** Stored on a finished sword: what each of its three parts is made of. */
+/**
+ * Stored on a finished weapon or tool: what each of its three parts is made of.
+ * Sword: blade, hilt, grip. Pickaxe: head, binding, rod (in the same three places).
+ */
 public record SwordParts(String blade, String hilt, String grip) {
     public static final Codec<SwordParts> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.fieldOf("blade").forGetter(SwordParts::blade),
@@ -20,4 +23,5 @@ public record SwordParts(String blade, String hilt, String grip) {
     public PartMaterial hiltMat() { return PartMaterial.byId(hilt); }
     public PartMaterial gripMat() { return PartMaterial.byId(grip); }
     public SwordStats stats() { return SwordStats.of(bladeMat(), hiltMat(), gripMat()); }
+    public PickaxeStats pickaxeStats() { return PickaxeStats.of(bladeMat(), hiltMat(), gripMat()); }
 }

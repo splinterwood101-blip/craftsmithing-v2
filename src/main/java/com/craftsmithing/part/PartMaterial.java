@@ -5,6 +5,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.Tiers;
 
 import javax.annotation.Nullable;
 
@@ -13,17 +15,21 @@ import javax.annotation.Nullable;
  * each part adds its share. Keep the names and order in step with tools/models.py (it paints a look per material).
  */
 public enum PartMaterial {
-    WOOD("wood", ChatFormatting.GOLD, 4.0f, 59),
-    STONE("stone", ChatFormatting.GRAY, 5.0f, 131);
+    WOOD("wood", ChatFormatting.GOLD, 4.0f, 59, 2.0f, Tiers.WOOD),
+    STONE("stone", ChatFormatting.GRAY, 5.0f, 131, 3.0f, Tiers.STONE);
 
     public final String id;
     public final ChatFormatting colour;
     /** total attack damage of an all-this-material sword (a player's bare hand is 1) */
     public final float damage;
     public final int durability;
+    /** total attack damage of an all-this-material pickaxe */
+    public final float pickDamage;
+    /** what a tool head of this material can mine, and how fast (vanilla's wood and stone tiers) */
+    public final Tier tier;
 
-    PartMaterial(String id, ChatFormatting colour, float damage, int durability) {
-        this.id = id; this.colour = colour; this.damage = damage; this.durability = durability;
+    PartMaterial(String id, ChatFormatting colour, float damage, int durability, float pickDamage, Tier tier) {
+        this.id = id; this.colour = colour; this.damage = damage; this.durability = durability; this.pickDamage = pickDamage; this.tier = tier;
     }
 
     public Component displayName() { return Component.translatable("material.craftsmithing." + id).withStyle(colour); }

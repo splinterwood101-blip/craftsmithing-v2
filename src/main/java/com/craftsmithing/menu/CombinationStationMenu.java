@@ -1,6 +1,7 @@
 package com.craftsmithing.menu;
 
 import com.craftsmithing.ModRegistry;
+import com.craftsmithing.item.CraftedPickaxeItem;
 import com.craftsmithing.item.CraftedSwordItem;
 import com.craftsmithing.item.PartItem;
 import net.minecraft.world.Container;
@@ -15,8 +16,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Combination station: a blade, a hilt and a grip (tool rod) go in, in any mix of materials, and a finished sword
- * comes out. The menu shows the sword's stats before you take it.
+ * Combination station: three parts go in, in any mix of materials, and a finished weapon or tool comes out.
+ * Top slot: sword blade or pickaxe head. Middle: sword hilt or tool binding. Bottom: tool rod (the grip).
+ * Blade + hilt + rod = sword; pickaxe head + binding + rod = pickaxe. The menu shows its stats before you take it.
  */
 public class CombinationStationMenu extends AbstractContainerMenu {
     public static final int BLADE = 0, HILT = 1, GRIP = 2, RESULT = 3, INV_START = 4, INV_END = 40;
@@ -31,8 +33,8 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public CombinationStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
         super(ModRegistry.COMBINATION_MENU.get(), id);
         this.access = access;
-        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get()));
-        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get()));
+        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get()));
+        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get()));
         addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get()));
         addSlot(new Slot(result, 0, 87, 35) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
@@ -46,13 +48,19 @@ public class CombinationStationMenu extends AbstractContainerMenu {
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 142));
     }
 
-    private Slot partSlot(int i, int x, int y, Item part) {
+    private Slot partSlot(int i, int x, int y, Item... parts) {
         return new Slot(input, i, x, y) {
-            @Override public boolean mayPlace(ItemStack s) { return s.is(part); }
+            @Override public boolean mayPlace(ItemStack s) {
+                for (Item p : parts) if (s.is(p)) return true;
+                return false;
+            }
         };
     }
 
     public ItemStack resultStack() { return result.getItem(0); }
+
+    /** true when a pickaxe head is in the top slot (the labels change to head/binding/rod) */
+    public boolean toolMode() { return input.getItem(0).is(ModRegistry.PICKAXE_HEAD.get()) || input.getItem(1).is(ModRegistry.TOOL_BINDING.get()); }
 
     @Override
     public void slotsChanged(Container c) {
@@ -62,9 +70,14 @@ public class CombinationStationMenu extends AbstractContainerMenu {
 
     private void setupResult() {
         ItemStack b = input.getItem(0), h = input.getItem(1), g = input.getItem(2);
-        if (!b.isEmpty() && !h.isEmpty() && !g.isEmpty())
-            result.setItem(0, CraftedSwordItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g)));
-        else result.setItem(0, ItemStack.EMPTY);
+        ItemStack out = ItemStack.EMPTY;
+        if (!b.isEmpty() && !h.isEmpty() && !g.isEmpty()) {
+            if (b.is(ModRegistry.SWORD_BLADE.get()) && h.is(ModRegistry.SWORD_HILT.get()))
+                out = CraftedSwordItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
+            else if (b.is(ModRegistry.PICKAXE_HEAD.get()) && h.is(ModRegistry.TOOL_BINDING.get()))
+                out = CraftedPickaxeItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
+        }
+        result.setItem(0, out);
         broadcastChanges();
     }
 
@@ -79,9 +92,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
             return copy;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_BLADE.get())) {
+        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || s.is(ModRegistry.PICKAXE_HEAD.get())) {
             if (!moveItemStackTo(s, BLADE, BLADE + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_HILT.get())) {
+        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get())) {
             if (!moveItemStackTo(s, HILT, HILT + 1, false)) return ItemStack.EMPTY;
         } else if (s.is(ModRegistry.TOOL_ROD.get())) {
             if (!moveItemStackTo(s, GRIP, GRIP + 1, false)) return ItemStack.EMPTY;

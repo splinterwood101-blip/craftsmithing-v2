@@ -1,7 +1,9 @@
 package com.craftsmithing.client;
 
 import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.item.CraftedPickaxeItem;
 import com.craftsmithing.item.CraftedSwordItem;
+import com.craftsmithing.part.PickaxeStats;
 import com.craftsmithing.menu.CombinationStationMenu;
 import com.craftsmithing.part.SwordParts;
 import com.craftsmithing.part.SwordStats;
@@ -31,7 +33,8 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, true);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, true);
-        String[] side = {"screen.craftsmithing.blade", "screen.craftsmithing.hilt", "screen.craftsmithing.grip"};
+        String[] side = menu.toolMode() ? new String[]{"screen.craftsmithing.head", "screen.craftsmithing.binding", "screen.craftsmithing.rod"}
+                : new String[]{"screen.craftsmithing.blade", "screen.craftsmithing.hilt", "screen.craftsmithing.grip"};
         for (int i = 0; i < 3; i++) {
             Component c = Component.translatable(side[i]);
             g.drawString(font, c, 34 - font.width(c), 22 + i * 18, 0xC8C8D0, true);
@@ -44,6 +47,17 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
         if (out.isEmpty()) {
             int y = 0;
             for (var line : font.split(Component.translatable("screen.craftsmithing.add_parts"), 84)) { g.drawString(font, line, 0, y, 0x9A9AA4, false); y += 10; }
+        } else if (out.getItem() instanceof CraftedPickaxeItem) {
+            SwordParts p = CraftedPickaxeItem.parts(out);
+            PickaxeStats s = p.pickaxeStats();
+            int y = 0;
+            g.drawString(font, out.getHoverName(), 0, y, 0xFFE48A, false); y += 12;
+            g.drawString(font, Component.translatable("screen.craftsmithing.mining", s.miningSpeed(), s.tier().displayName()), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.damage", s.damage()), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.durability", s.durability()), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.head", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.binding", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.rod", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
         } else {
             SwordParts p = CraftedSwordItem.parts(out);
             SwordStats s = p.stats();

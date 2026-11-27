@@ -28,7 +28,8 @@ public final class ClientSetup {
     public static void setup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> {
             // parts look different per material; the healing potion has an empty look
-            for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get()})
+            for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
+                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
             ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
         });
@@ -37,22 +38,24 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent e) {
-        e.register(ModRegistry.MELEE_MENU.get(), MeleeStationScreen::new);
+        e.register(ModRegistry.MELEE_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.TOOL_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
     }
 
     @SubscribeEvent
-    public static void models(ModelEvent.RegisterAdditional e) { CraftedSwordRenderer.allModels().forEach(e::register); }
+    public static void models(ModelEvent.RegisterAdditional e) { PartsItemRenderer.allModels().forEach(e::register); }
 
     @SubscribeEvent
     public static void items(RegisterClientExtensionsEvent e) {
         e.registerItem(new IClientItemExtensions() {
-            private CraftedSwordRenderer r;
+            private PartsItemRenderer r;
             @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                if (r == null) r = new CraftedSwordRenderer();
+                if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get());
     }
 
     /** A small "Class" button above the inventory that shows your class card again. */

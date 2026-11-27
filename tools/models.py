@@ -105,6 +105,8 @@ def convert(m, out, tex_names, groups=None, shift=(0, 0, 0), parent=None, extra=
         el = {'from': e['from'], 'to': e['to'], 'faces': faces}
         for axis, ang in zip('xyz', r):
             if ang:
+                # Minecraft only allows -45, -22.5, 0, 22.5 or 45 degrees: use the nearest
+                ang = min((-45, -22.5, 22.5, 45), key=lambda a: abs(a - max(-45, min(45, ang))))
                 el['rotation'] = {'angle': ang, 'axis': axis, 'origin': e.get('origin', [8, 8, 8])}
                 break
         els.append(el)
@@ -142,8 +144,8 @@ def centre_gui(model, scale=1.0):
 # ---------- parts ----------
 sword = load('sword_full')
 sword_imgs = images(sword)
-rod = load('tool_rod')
-rod_imgs = images(rod)
+pick = load('pickaxe_full')
+pick_imgs = images(pick)
 # Vanilla's held-item views (item/handheld), so crafted swords sit in the hand exactly like Minecraft's swords.
 HANDHELD = {
     'thirdperson_righthand': {'rotation': [0, -90, 55], 'translation': [0, 4, 0.5], 'scale': [0.85, 0.85, 0.85]},
@@ -160,14 +162,18 @@ PARTS = {  # part name -> (file, its images, groups to keep)
     'sword_blade': (sword, sword_imgs, {'sword_blade'}),
     'sword_hilt': (sword, sword_imgs, {'sword_hilt'}),
     'sword_grip': (sword, sword_imgs, {'sword grip'}),
-    'tool_rod': (rod, rod_imgs, None),
+    'pickaxe_head': (pick, pick_imgs, {'pickaxe_head'}),
+    'tool_binding': (pick, pick_imgs, {'new tool binding'}),
+    'tool_rod': (pick, pick_imgs, {'new tool rod'}),
 }
+# The pickaxe was also modelled pointing up-left (x 0..13); flip it to vanilla's way round (x 2..15).
+PICK_FLIP = dict(mirror_about=15, shift=(0, 0, 0))
 for part, (m, imgs, groups) in PARTS.items():
     for mat, pal in MATERIALS.items():
         names = [save_tex(recolour(img, pal), f'item/part/{part}_{mat}_{i}') for i, img in enumerate(imgs)]
-        sword_part = part.startswith('sword_')
-        model = convert(m, f'item/part/{part}_{mat}', names, groups, **(SWORD_FLIP if sword_part else {}))
-        if sword_part: model['display'] = json.loads(json.dumps(HANDHELD))
+        flip = SWORD_FLIP if part.startswith('sword_') else PICK_FLIP
+        model = convert(m, f'item/part/{part}_{mat}', names, groups, **flip)
+        model['display'] = json.loads(json.dumps(HANDHELD))
         model.setdefault('display', {})['gui'] = centre_gui(model, 1.0 if part != 'sword_blade' else 0.9)
         model['display']['ground'] = {'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
         model['display']['fixed'] = model['display']['gui']
@@ -184,11 +190,12 @@ sw_display = copy.deepcopy(HANDHELD)  # just like a vanilla sword: same size, sa
 sw_display['gui'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/sword_blade_stone_0'},
            'display': sw_display}, open(f'{ASSETS}/models/item/crafted_sword.json', 'w'), indent=1)
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/pickaxe_head_stone_0'},
+           'display': sw_display}, open(f'{ASSETS}/models/item/crafted_pickaxe.json', 'w'), indent=1)
 
 # ---------- stations ----------
-for name in ('melee_station_t1', 'combination_station'):
+for name, out in (('melee_station_t1', 'melee_station'), ('combination_station', 'combination_station'), ('tool_station_t1', 'tool_station')):
     m = load(name)
-    out = 'melee_station' if name == 'melee_station_t1' else 'combination_station'
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
     convert(m, f'block/{out}', names, parent='minecraft:block/block', display=False)
     json.dump({'parent': f'craftsmithing:block/{out}'}, open(f'{ASSETS}/models/item/{out}.json', 'w'))
@@ -200,6 +207,8 @@ def simple(name, out, extra=None, shift=(0, 0, 0)):
     return convert(m, f'item/{out}', names, shift=shift, extra=extra)
 
 bp = simple('sword_blueprint', 'common_sword_blueprint')
+simple('pickaxe_blueprint', 'common_pickaxe_blueprint')
+simple('backpack', 'backpack')
 icon = simple('builder_glove_icon', 'builder_glove_icon')
 worn = simple('builder_glove_worn', 'builder_glove_worn')
 json.dump({'loader': 'neoforge:separate_transforms',

@@ -1,7 +1,7 @@
 package com.craftsmithing.block;
 
 import com.craftsmithing.menu.CombinationStationMenu;
-import com.craftsmithing.menu.MeleeStationMenu;
+import com.craftsmithing.menu.ClassStationMenu;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A class station or the combination station: right-click to open its menu. Faces the player when placed. */
 public class StationBlock extends HorizontalDirectionalBlock {
-    public enum Kind { MELEE, COMBINATION }
+    public enum Kind { MELEE, TOOL, COMBINATION }
 
     private static final VoxelShape SHAPE = Shapes.block();
     public final Kind kind;
@@ -59,7 +59,8 @@ public class StationBlock extends HorizontalDirectionalBlock {
     protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
         return switch (kind) {
-            case MELEE -> new SimpleMenuProvider((id, inv, p) -> new MeleeStationMenu(id, inv, access), Component.translatable("container.craftsmithing.melee_station"));
+            case MELEE -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.MELEE, id, inv, access), Component.translatable("container.craftsmithing.melee_station"));
+            case TOOL -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.TOOL, id, inv, access), Component.translatable("container.craftsmithing.tool_station"));
             case COMBINATION -> new SimpleMenuProvider((id, inv, p) -> new CombinationStationMenu(id, inv, access), Component.translatable("container.craftsmithing.combination_station"));
         };
     }

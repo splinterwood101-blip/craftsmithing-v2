@@ -1,7 +1,8 @@
 package com.craftsmithing.client;
 
 import com.craftsmithing.Craftsmithing;
-import com.craftsmithing.menu.MeleeStationMenu;
+import com.craftsmithing.block.StationBlock;
+import com.craftsmithing.menu.ClassStationMenu;
 import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.PartType;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,14 +15,18 @@ import net.minecraft.world.entity.player.Inventory;
 
 import java.util.List;
 
-/** The melee station menu: oak planks and stone, with the parts list in the middle like a stonecutter. */
-public class MeleeStationScreen extends AbstractContainerScreen<MeleeStationMenu> {
-    private static final ResourceLocation BG = Craftsmithing.id("textures/gui/melee_station.png");
+/**
+ * A class station menu, with the parts list in the middle like a stonecutter.
+ * Melee station: oak planks and stone. Tool station: stone bricks with oak-framed slots.
+ */
+public class ClassStationScreen extends AbstractContainerScreen<ClassStationMenu> {
+    private final ResourceLocation BG;
     private static final int LIST_X = 48, LIST_Y = 14, CELL = 18, COLS = 4;
     private static final int TEXT = 0xFFF1D6;
 
-    public MeleeStationScreen(MeleeStationMenu menu, Inventory inv, Component title) {
+    public ClassStationScreen(ClassStationMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
+        BG = Craftsmithing.id(menu.kind == StationBlock.Kind.TOOL ? "textures/gui/tool_station.png" : "textures/gui/melee_station.png");
         titleLabelX = 8; titleLabelY = 5; inventoryLabelY = 72;
     }
 
