@@ -166,6 +166,8 @@ PARTS = {  # part name -> (file, its images, groups to keep)
     'tool_binding': (pick, pick_imgs, {'new tool binding'}),
     'tool_rod': (pick, pick_imgs, {'new tool rod'}),
 }
+# loose parts that show their own original model instead of the piece from the assembly
+ICONS = {'pickaxe_head': 'pickaxe_head', 'tool_binding': 'tool_binding', 'tool_rod': 'tool_rod'}
 # The pickaxe was also modelled pointing up-left (x 0..13); flip it to vanilla's way round (x 2..15).
 PICK_FLIP = dict(mirror_about=15, shift=(0, 0, 0))
 for part, (m, imgs, groups) in PARTS.items():
@@ -179,9 +181,23 @@ for part, (m, imgs, groups) in PARTS.items():
         model['display']['fixed'] = model['display']['gui']
         json.dump(model, open(f'{ASSETS}/models/item/part/{part}_{mat}.json', 'w'), indent=1)
     if part == 'sword_grip': continue  # only used inside a finished sword
+    # The loose part (in the inventory or hand) can use its own bigger standalone model; the finished tool always
+    # uses the pieces from the assembly file above.
+    icon = ICONS.get(part)
+    folder = 'part'
+    if icon:
+        folder = 'part_icon'
+        im, ims = load(icon), images(load(icon))
+        for mat, pal in MATERIALS.items():
+            names = [save_tex(recolour(img, pal), f'item/part_icon/{part}_{mat}_{i}') for i, img in enumerate(ims)]
+            model = convert(im, f'item/part_icon/{part}_{mat}', names, mirror_about=16)
+            model['display'] = json.loads(json.dumps(HANDHELD))
+            model['display']['gui'] = centre_gui(model, 1.0)
+            model['display']['fixed'] = model['display']['gui']
+            json.dump(model, open(f'{ASSETS}/models/item/part_icon/{part}_{mat}.json', 'w'), indent=1)
     # the item model: wood look by default, a different look per material through the "material" property
-    base = json.load(open(f'{ASSETS}/models/item/part/{part}_wood.json'))
-    base['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/part/{part}_{mat}'}
+    base = json.load(open(f'{ASSETS}/models/item/{folder}/{part}_wood.json'))
+    base['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/{folder}/{part}_{mat}'}
                          for i, mat in enumerate(MATERIALS) if i > 0]
     json.dump(base, open(f'{ASSETS}/models/item/{part}.json', 'w'), indent=1)
 
