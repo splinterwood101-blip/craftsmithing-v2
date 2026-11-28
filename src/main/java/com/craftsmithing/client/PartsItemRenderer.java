@@ -98,11 +98,9 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         ps.pushPose();
         ps.translate(0.5, 0.51, 0.5); // where GeckoLib puts item models, which is how it was laid out in Blockbench
         ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        VertexConsumer[] parts = {
-                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.bladeMat().id + ".png"))),
-                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.hiltMat().id + ".png"))),
-                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.gripMat().id + ".png")))};
-        rig.render(ps, parts, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, anim, t);
+        PartMaterial[] mats = {p.bladeMat(), p.hiltMat(), p.gripMat()};
+        rig.render(ps, i -> buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
+                Craftsmithing.id("textures/entity/summon_staff_" + mats[i].id + ".png"))), 3, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, anim, t);
         ps.popPose();
     }
 

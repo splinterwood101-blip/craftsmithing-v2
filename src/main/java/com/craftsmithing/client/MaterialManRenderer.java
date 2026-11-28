@@ -4,7 +4,6 @@ import com.craftsmithing.Craftsmithing;
 import com.craftsmithing.entity.MaterialMan;
 import com.craftsmithing.part.PartMaterial;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -40,11 +39,8 @@ public class MaterialManRenderer extends EntityRenderer<MaterialMan> {
         else if (e.isInSittingPose()) { anim = rig.anims.get("sitting"); t = age; }
         else if (e.walkAnimation.speed(pt) > 0.05f) { anim = rig.anims.get("walking"); t = age; }
         else { anim = rig.anims.get("idle"); t = age; }
-        VertexConsumer[] parts = {
-                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.mind()))),
-                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.foundation()))),
-                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.limbs())))};
-        rig.render(ps, parts, light, LivingEntityRenderer.getOverlayCoords(e, 0), anim, t);
+        PartMaterial[] mats = {e.mind(), e.foundation(), e.limbs()};
+        rig.render(ps, p -> buf.getBuffer(RenderType.entityCutoutNoCull(texture(mats[p]))), 3, light, LivingEntityRenderer.getOverlayCoords(e, 0), anim, t);
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, light);
     }

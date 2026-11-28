@@ -35,13 +35,20 @@ public final class Rig {
         roots = top.stream().mapToInt(Integer::intValue).toArray();
     }
 
-    /** Draws the model (in pixels) with the animation at the given time in seconds; anim may be null for the resting pose. */
-    public void render(PoseStack ps, VertexConsumer[] byPart, int light, int overlay, Anim anim, float time) {
+    /**
+     * Draws the model (in pixels) with the animation at the given time in seconds; anim may be null for the resting pose.
+     * Each part is drawn whole before the next one starts: in menus only one texture's buffer can be open at a time,
+     * and asking for a second one closes the first.
+     */
+    public void render(PoseStack ps, java.util.function.IntFunction<VertexConsumer> bufferForPart, int parts, int light, int overlay, Anim anim, float time) {
         if (anim != null) time = anim.loop() ? time % anim.length() : Math.min(time, anim.length());
-        for (int r : roots) bone(r, ps, byPart, light, overlay, anim, time);
+        for (int p = 0; p < parts; p++) {
+            VertexConsumer vc = bufferForPart.apply(p);
+            for (int r : roots) bone(r, ps, p, vc, light, overlay, anim, time);
+        }
     }
 
-    private void bone(int i, PoseStack ps, VertexConsumer[] byPart, int light, int overlay, Anim anim, float t) {
+    private void bone(int i, PoseStack ps, int onlyPart, VertexConsumer vc, int light, int overlay, Anim anim, float t) {
         ps.pushPose();
         float[][] ch = anim == null ? null : anim.channels()[i];
         float[] pos = sample(ch == null ? null : ch[0], t, 0), rot = sample(ch == null ? null : ch[1], t, 0), scl = sample(ch == null ? null : ch[2], t, 1);
@@ -54,14 +61,13 @@ public final class Rig {
         if (scl[0] != 1 || scl[1] != 1 || scl[2] != 1) ps.scale(scl[0], scl[1], scl[2]);
         ps.translate(-pv[0], -pv[1], -pv[2]);
         float[] q = quads[i];
-        if (q.length > 0) {
-            VertexConsumer vc = byPart[part[i]];
+        if (q.length > 0 && part[i] == onlyPart) {
             PoseStack.Pose pose = ps.last();
             for (int k = 0; k < q.length; k += 8)
                 vc.addVertex(pose, q[k], q[k + 1], q[k + 2]).setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay)
                         .setLight(light).setNormal(pose, q[k + 5], q[k + 6], q[k + 7]);
         }
-        for (int c : children[i]) bone(c, ps, byPart, light, overlay, anim, t);
+        for (int c : children[i]) bone(c, ps, onlyPart, vc, light, overlay, anim, t);
         ps.popPose();
     }
 
