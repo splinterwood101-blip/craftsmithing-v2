@@ -36,7 +36,10 @@ public final class Minions {
     }
 
     public static List<MaterialMan> active(ServerPlayer p) {
-        return p.serverLevel().getEntities(ModRegistry.MATERIAL_MAN.get(), m -> m.isAlive() && p.getUUID().equals(m.getOwnerUUID()));
+        List<MaterialMan> out = new ArrayList<>();
+        for (MaterialMan m : p.serverLevel().getEntities(ModRegistry.MATERIAL_MAN.get(), m -> true))
+            if (m.isAlive() && p.getUUID().equals(m.getOwnerUUID())) out.add(m);
+        return out;
     }
 
     /** end times (game time) of respawn cooldowns still running; old ones are dropped */
