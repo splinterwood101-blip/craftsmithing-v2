@@ -526,4 +526,9 @@ sd['fixed'] = sd['gui']
 sd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, -4, 0], 'scale': [0.4, 0.4, 0.4]}
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:entity/summon_staff_wood'},
            'display': sd}, open(f'{ASSETS}/models/item/summon_staff.json', 'w'), indent=1)
+# the summoner's novice ring (worn in a Curios ring slot)
+ring = simple('summoner_ring', 'summoner_ring')
+ring.setdefault('display', {})['gui'] = centre_gui(ring, 1.0)
+ring['display']['fixed'] = ring['display']['gui']
+json.dump(ring, open(f'{ASSETS}/models/item/summoner_ring.json', 'w'), indent=1)
 print('models done')
