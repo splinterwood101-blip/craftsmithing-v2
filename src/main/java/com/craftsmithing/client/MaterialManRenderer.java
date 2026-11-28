@@ -29,7 +29,8 @@ public class MaterialManRenderer extends EntityRenderer<MaterialMan> {
     @Override
     public void render(MaterialMan e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         ps.pushPose();
-        ps.mulPose(Axis.YP.rotationDegrees(180f - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
+        // he was modelled facing south (+z), the way a mob faces at 0 rotation, so only the body's turn is applied
+        ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
         ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
         Rig rig = MaterialManRig.RIG;
         float age = (e.tickCount + pt) / 20f;
