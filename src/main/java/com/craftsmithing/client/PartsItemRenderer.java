@@ -60,6 +60,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     @Override
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
         VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
+        if (stack.getItem() instanceof com.craftsmithing.item.SummonStaffItem) { staff(stack, ps, buf, light); return; }
         if (stack.getItem() instanceof CraftedBowItem) {
             SwordParts p = CraftedBowItem.parts(stack);
             int st = stage(stack, p.bowStats().drawTicks());
@@ -76,6 +77,41 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         draw(model(names[2], p.gripMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[1], p.hiltMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[0], p.bladeMat()), ps, vc, light, overlay, 0xFFFFFF);
+    }
+
+    /**
+     * The summon staff is a Blockbench animated model (SummonStaffRig): holder, focus and grip each in their own
+     * material. While you hold right-click it plays "start up" once, then the loop, the way it was animated.
+     */
+    private static void staff(ItemStack stack, PoseStack ps, MultiBufferSource buf, int light) {
+        SwordParts p = com.craftsmithing.item.SummonStaffItem.parts(stack);
+        Rig rig = SummonStaffRig.RIG;
+        Rig.Anim anim = null;
+        float t = 0;
+        Player user = user(stack);
+        if (user != null) {
+            t = (stack.getUseDuration(user) - user.getUseItemRemainingTicks() + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)) / 20f;
+            Rig.Anim start = rig.anims.get("summoning_minion start up"), loop = rig.anims.get("summoning_loop_for_more_or_grater");
+            if (start != null && t < start.length()) anim = start;
+            else if (loop != null) { anim = loop; t -= start == null ? 0 : start.length(); }
+        }
+        ps.pushPose();
+        ps.translate(0.5, 0.51, 0.5); // where GeckoLib puts item models, which is how it was laid out in Blockbench
+        ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        VertexConsumer[] parts = {
+                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.bladeMat().id + ".png"))),
+                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.hiltMat().id + ".png"))),
+                buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(Craftsmithing.id("textures/entity/summon_staff_" + p.gripMat().id + ".png")))};
+        rig.render(ps, parts, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, anim, t);
+        ps.popPose();
+    }
+
+    private static Player user(ItemStack stack) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return null;
+        for (Player p : mc.level.players()) if (p.isUsingItem() && p.getUseItem() == stack) return p;
+        if (mc.player != null && mc.player.isUsingItem() && ItemStack.matches(mc.player.getUseItem(), stack)) return mc.player;
+        return null;
     }
 
     /**

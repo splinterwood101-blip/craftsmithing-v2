@@ -15,7 +15,12 @@ public enum PartType {
     TOOL_ROD("tool_rod", 1, false, () -> ModRegistry.TOOL_ROD.get()),
     BOW_LIMBS("bow_limbs", 3, false, () -> ModRegistry.BOW_LIMBS.get()),
     /** made from string or wool instead of wood or stone */
-    BOW_STRING("bow_string", 2, true, () -> ModRegistry.BOW_STRING.get());
+    BOW_STRING("bow_string", 2, true, () -> ModRegistry.BOW_STRING.get()),
+    STAFF_FOCUS_HOLDER("staff_focus_holder", 3, false, () -> ModRegistry.STAFF_FOCUS_HOLDER.get()),
+    STAFF_FOCUS("staff_focus", 2, false, () -> ModRegistry.STAFF_FOCUS.get()),
+    MINION_MIND("minion_mind", 2, false, () -> ModRegistry.MINION_MIND.get()),
+    MINION_FOUNDATION("minion_foundation", 3, false, () -> ModRegistry.MINION_FOUNDATION.get()),
+    MINION_LIMBS("minion_limbs", 3, false, () -> ModRegistry.MINION_LIMBS.get());
 
     public final String id;
     public final int cost;

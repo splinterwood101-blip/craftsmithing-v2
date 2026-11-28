@@ -1,0 +1,50 @@
+package com.craftsmithing.client;
+
+import com.craftsmithing.Craftsmithing;
+import com.craftsmithing.entity.MaterialMan;
+import com.craftsmithing.part.PartMaterial;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+/**
+ * Draws Material Man from blockbench/material_man.bbmodel with its animations (idle, walking, attacking, sitting,
+ * death). His head shows the mind's material, his body the foundation's, and his arms and legs the limbs'.
+ */
+public class MaterialManRenderer extends EntityRenderer<MaterialMan> {
+    public MaterialManRenderer(EntityRendererProvider.Context ctx) { super(ctx); shadowRadius = 0.4f; }
+
+    public static ResourceLocation texture(PartMaterial m) { return Craftsmithing.id("textures/entity/material_man_" + m.id + ".png"); }
+
+    @Override
+    public ResourceLocation getTextureLocation(MaterialMan e) { return texture(e.foundation()); }
+
+    @Override
+    public void render(MaterialMan e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
+        ps.pushPose();
+        ps.mulPose(Axis.YP.rotationDegrees(180f - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
+        ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        Rig rig = MaterialManRig.RIG;
+        float age = (e.tickCount + pt) / 20f;
+        Rig.Anim anim; float t;
+        if (e.deathTime > 0) { anim = rig.anims.get("death_animation"); t = (e.deathTime + pt) / 20f; }
+        else if (e.attackAnim > 0) { anim = rig.anims.get("attacking"); t = (20 - e.attackAnim + pt) / 20f; }
+        else if (e.isInSittingPose()) { anim = rig.anims.get("sitting"); t = age; }
+        else if (e.walkAnimation.speed(pt) > 0.05f) { anim = rig.anims.get("walking"); t = age; }
+        else { anim = rig.anims.get("idle"); t = age; }
+        VertexConsumer[] parts = {
+                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.mind()))),
+                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.foundation()))),
+                buf.getBuffer(RenderType.entityCutoutNoCull(texture(e.limbs())))};
+        rig.render(ps, parts, light, LivingEntityRenderer.getOverlayCoords(e, 0), anim, t);
+        ps.popPose();
+        super.render(e, yaw, pt, ps, buf, light);
+    }
+}

@@ -41,6 +41,8 @@ public class ClassStationMenu extends AbstractContainerMenu {
         super(switch (kind) {
             case TOOL -> ModRegistry.TOOL_MENU.get();
             case RANGED -> ModRegistry.RANGED_MENU.get();
+            case SUMMON -> ModRegistry.SUMMON_MENU.get();
+            case ALTAR -> ModRegistry.ALTAR_MENU.get();
             default -> ModRegistry.MELEE_MENU.get();
         }, id);
         this.kind = kind;
@@ -71,11 +73,13 @@ public class ClassStationMenu extends AbstractContainerMenu {
     public List<PartType> options() {
         List<PartType> out = new ArrayList<>();
         if (input.getItem(0).getItem() instanceof BlueprintItem bp && bp.station == kind) out.addAll(bp.parts);
-        if (!out.contains(PartType.TOOL_ROD)) out.add(PartType.TOOL_ROD);
+        if (kind != StationBlock.Kind.ALTAR && !out.contains(PartType.TOOL_ROD)) out.add(PartType.TOOL_ROD); // the altar only makes minion parts
         return out;
     }
 
     public int selected() { return selected.get(); }
+
+    public ContainerLevelAccess access() { return access; }
 
     /** wood/stone, plus string and wool at the ranged station (for bow strings) */
     public boolean isMaterial(ItemStack s) {
@@ -164,6 +168,8 @@ public class ClassStationMenu extends AbstractContainerMenu {
         return stillValid(access, player, switch (kind) {
             case TOOL -> ModRegistry.TOOL_STATION.get();
             case RANGED -> ModRegistry.RANGED_STATION.get();
+            case SUMMON -> ModRegistry.SUMMON_STATION.get();
+            case ALTAR -> ModRegistry.SUMMONING_ALTAR.get();
             default -> ModRegistry.MELEE_STATION.get();
         });
     }

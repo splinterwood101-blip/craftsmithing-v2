@@ -264,7 +264,8 @@ json.dump(model, open(f'{ASSETS}/models/item/bow_string.json', 'w'), indent=1)
 
 # ---------- stations ----------
 for name, out in (('melee_station_t1', 'melee_station'), ('combination_station', 'combination_station'), ('tool_station_t1', 'tool_station'),
-                  ('range_station_t1', 'ranged_station')):
+                  ('range_station_t1', 'ranged_station'), ('summon_staff_station_t1', 'summon_station'),
+                  ('summoning_altar_t1', 'summoning_altar')):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
     convert(m, f'block/{out}', names, parent='minecraft:block/block', display=False)
@@ -393,4 +394,136 @@ for key in ('BODY', 'ARROWS'):
     java.append(f'    static final float[] {key} = {{{vals}}};')
 java += ['', '    private QuiverMesh() {}', '}', '']
 open('src/main/java/com/craftsmithing/client/QuiverMesh.java', 'w').write('\n'.join(java))
+# ---------- summoner ----------
+# staff blueprint: same see-through drawing sheet as the bow blueprint
+sbp = turned('staff_blueprint', 'summon_staff_blueprint')
+for el in sbp['elements']:
+    if any(f['texture'] == '#1' for f in el['faces'].values()):
+        el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
+json.dump(sbp, open(f'{ASSETS}/models/item/summon_staff_blueprint.json', 'w'), indent=1)
+# the rune slab mold is painted on both sides: shown as it is
+simple('minion_mold', 'rune_slab_mold')
+
+def keep_recolour(img, palette):
+    """Like recolour, but only the five greys change: the slabs' cyan and yellow stay as painted."""
+    greys = [rgb(g) for g in GREYS]
+    lut = {g: rgb(c) for g, c in zip(greys, palette)}
+    out = img.copy(); px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            p = px[x, y]
+            if p[3] and p[:3] in lut: px[x, y] = lut[p[:3]] + (p[3],)
+    return out
+
+def material_icons(src, item, keep=False):
+    """a loose part with a look per material, picked by the craftsmithing:material property"""
+    m = load(src)
+    for mat, pal in MATERIALS.items():
+        names = [save_tex(keep_recolour(img, pal) if keep else recolour(img, pal), f'item/part_icon/{item}_{mat}_{i}') for i, img in enumerate(images(m))]
+        model = convert(m, f'item/part_icon/{item}_{mat}', names)
+        model.setdefault('display', {})
+        model['display']['gui'] = centre_gui(model, 1.0)
+        model['display']['fixed'] = model['display']['gui']
+        json.dump(model, open(f'{ASSETS}/models/item/part_icon/{item}_{mat}.json', 'w'), indent=1)
+    base = json.load(open(f'{ASSETS}/models/item/part_icon/{item}_wood.json'))
+    base['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/part_icon/{item}_{mat}'}
+                         for i, mat in enumerate(MATERIALS) if i > 0]
+    json.dump(base, open(f'{ASSETS}/models/item/{item}.json', 'w'), indent=1)
+
+material_icons('staff_focus_holder', 'staff_focus_holder')
+material_icons('staff_focus', 'staff_focus')
+for src, item in (('minion_mind', 'minion_mind'), ('minion_foundation', 'minion_foundation'), ('minion_limbs', 'minion_limbs')):
+    material_icons(src, item, keep=True)
+
+# Animated models (GeckoLib files): every group is a bone; faces, pivots and keyframes are written into a Java class
+# that client/Rig.java plays. Blockbench stores rotation keyframes with x and y the other way round to how it shows
+# them, so those two are flipped here.
+def rig(src, java_name, part_of, tex_out):
+    m = load(src)
+    gdefs = {g['uuid']: g for g in m['groups']}
+    order, parent = [], {}
+    def walk_g(node, par):
+        if isinstance(node, str): return
+        order.append(node['uuid']); parent[node['uuid']] = par
+        for c in node.get('children', []): walk_g(c, node['uuid'])
+    for n in m['outliner']: walk_g(n, None)
+    index = {u: i for i, u in enumerate(order)}
+    owner = {}
+    def walk_e(node, g):
+        if isinstance(node, str): owner[node] = g; return
+        for c in node.get('children', []): walk_e(c, node['uuid'])
+    for n in m['outliner']: walk_e(n, None)
+    tex = m['textures'][0]; tw, th = tex.get('uv_width', tex['width']), tex.get('uv_height', tex['height'])
+    quads = {u: [] for u in order}
+    for e in m['elements']:
+        g = owner.get(e['uuid'])
+        if g is None: continue
+        for face, d in e['faces'].items():
+            if d.get('texture') is None: continue
+            u0, v0, u1, v1 = d['uv']
+            uvs = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+            for k, corner in enumerate(CORNERS[face]):
+                p = [e[{'f': 'from', 't': 'to'}[w]][i] for i, w in enumerate(corner)]
+                n = list(NORMAL[face])
+                if e.get('rotation') and any(e['rotation']):
+                    p = turn(p, e['rotation'], e['origin']); n = turn(n, e['rotation'], [0, 0, 0])
+                quads[g] += [p[0], p[1], p[2], uvs[k][0] / tw, uvs[k][1] / th, n[0], n[1], n[2]]
+    def part_index(u):
+        chain = []
+        while u: chain.append(gdefs[u]['name']); u = parent[u]
+        return part_of(chain)
+    anims = {}
+    for a in m.get('animations', []):
+        chans = [[None, None, None] for _ in order]
+        for uid, an in a.get('animators', {}).items():
+            if uid not in index: continue
+            for ci, ch in enumerate(('position', 'rotation', 'scale')):
+                ks = sorted((k for k in an.get('keyframes', []) if k['channel'] == ch), key=lambda k: k['time'])
+                if not ks: continue
+                flat = []
+                for k in ks:
+                    dp = k['data_points'][0]
+                    v = [float(str(dp.get(ax, 0) or 0)) for ax in 'xyz']
+                    if ch == 'rotation': v = [-v[0], -v[1], v[2]]
+                    flat += [k['time']] + v
+                chans[index[uid]][ci] = flat
+        anims[a['name']] = (a['length'], a['loop'] == 'loop', chans)
+    f = lambda v: f'{v:.4f}f'.replace('-0.0000f', '0f')
+    arr = lambda xs: '{' + ', '.join(f(x) for x in xs) + '}'
+    lines = ['package com.craftsmithing.client;', '', f'/** Made by tools/models.py from blockbench/{src}.bbmodel: do not edit by hand. */', f'final class {java_name} {{',
+             '    static final Rig RIG = new Rig(',
+             '            new int[]{' + ', '.join(str(index[parent[u]]) if parent[u] else '-1' for u in order) + '},',
+             '            new float[][]{' + ', '.join(arr(gdefs[u]['origin']) for u in order) + '},',
+             '            new int[]{' + ', '.join(str(part_index(u)) for u in order) + '},',
+             '            new float[][]{' + ',\n                    '.join(arr(quads[u]) for u in order) + '},',
+             '            java.util.Map.of(']
+    entries = []
+    for name, (length, loop, chans) in anims.items():
+        cs = ', '.join('{' + ', '.join('null' if c is None else 'new float[]' + arr(c) for c in bone) + '}' for bone in chans)
+        entries.append(f'                    "{name}", new Rig.Anim({f(length)}, {str(loop).lower()}, new float[][][]{{{cs}}})')
+    lines.append(',\n'.join(entries) + '));')
+    lines += ['', f'    private {java_name}() {{}}', '}', '']
+    open(f'src/main/java/com/craftsmithing/client/{java_name}.java', 'w').write('\n'.join(lines))
+    img = images(m)[0]
+    for mat, pal in MATERIALS.items(): save_tex(recolour(img, pal), tex_out(mat))
+    return m
+
+def man_part(chain):
+    if any('mind' in n for n in chain): return 0
+    if any('foudation' in n or 'foundation' in n for n in chain): return 1
+    return 2
+rig('material_man', 'MaterialManRig', man_part, lambda mat: f'entity/material_man_{mat}')
+
+def staff_part(chain):
+    if any('holder' in n for n in chain): return 0
+    if any('focuse' in n or n.endswith('focus') for n in chain): return 1
+    return 2
+staff_m = rig('summon_staff', 'SummonStaffRig', staff_part, lambda mat: f'entity/summon_staff_{mat}')
+# the staff item: drawn in code; held the way it was set in Blockbench, shrunk to fit inventory slots
+sd = copy.deepcopy(staff_m.get('display', {}))
+sd['gui'] = {'rotation': [0, 0, 0], 'translation': [0, -7.7, 0], 'scale': [0.45, 0.45, 0.45]}
+sd['fixed'] = sd['gui']
+sd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, -4, 0], 'scale': [0.4, 0.4, 0.4]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:entity/summon_staff_wood'},
+           'display': sd}, open(f'{ASSETS}/models/item/summon_staff.json', 'w'), indent=1)
 print('models done')

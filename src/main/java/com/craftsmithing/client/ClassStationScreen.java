@@ -28,9 +28,17 @@ public class ClassStationScreen extends AbstractContainerScreen<ClassStationMenu
         BG = Craftsmithing.id(switch (menu.kind) {
             case TOOL -> "textures/gui/tool_station.png";
             case RANGED -> "textures/gui/ranged_station.png";
+            case SUMMON -> "textures/gui/summon_station.png";
+            case ALTAR -> "textures/gui/summoning_altar.png";
             default -> "textures/gui/melee_station.png";
         });
         titleLabelX = 8; titleLabelY = 5; inventoryLabelY = 72;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (menu.kind == StationBlock.Kind.ALTAR) AltarBindScreen.AltarTabs.add(this::addRenderableWidget, leftPos, topPos, false);
     }
 
     @Override

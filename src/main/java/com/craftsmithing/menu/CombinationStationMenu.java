@@ -35,8 +35,8 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public CombinationStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
         super(ModRegistry.COMBINATION_MENU.get(), id);
         this.access = access;
-        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.BOW_LIMBS.get()));
-        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get()));
+        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get()));
+        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get()));
         addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get()));
         addSlot(new Slot(result, 0, 87, 35) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
@@ -64,6 +64,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     /** true when a pickaxe head is in the top slot (the labels change to head/binding/rod) */
     public boolean toolMode() { return input.getItem(0).is(ModRegistry.PICKAXE_HEAD.get()) || input.getItem(1).is(ModRegistry.TOOL_BINDING.get()); }
 
+    /** true when a staff focus holder or focus is in (the labels change to holder/focus/grip) */
+    public boolean staffMode() { return input.getItem(0).is(ModRegistry.STAFF_FOCUS_HOLDER.get()) || input.getItem(1).is(ModRegistry.STAFF_FOCUS.get()); }
+
     /** true when bow limbs or a bow string are in (the labels change to limbs/string/grip) */
     public boolean bowMode() { return input.getItem(0).is(ModRegistry.BOW_LIMBS.get()) || input.getItem(1).is(ModRegistry.BOW_STRING.get()); }
 
@@ -83,6 +86,8 @@ public class CombinationStationMenu extends AbstractContainerMenu {
                 out = CraftedPickaxeItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
             else if (b.is(ModRegistry.BOW_LIMBS.get()) && h.is(ModRegistry.BOW_STRING.get()))
                 out = CraftedBowItem.make(PartItem.material(b), PartItem.stringMaterial(h), PartItem.material(g));
+            else if (b.is(ModRegistry.STAFF_FOCUS_HOLDER.get()) && h.is(ModRegistry.STAFF_FOCUS.get()))
+                out = com.craftsmithing.item.SummonStaffItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
         }
         result.setItem(0, out);
         broadcastChanges();
@@ -99,9 +104,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
             return copy;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || s.is(ModRegistry.PICKAXE_HEAD.get()) || s.is(ModRegistry.BOW_LIMBS.get())) {
+        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || s.is(ModRegistry.PICKAXE_HEAD.get()) || s.is(ModRegistry.BOW_LIMBS.get()) || s.is(ModRegistry.STAFF_FOCUS_HOLDER.get())) {
             if (!moveItemStackTo(s, BLADE, BLADE + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get())) {
+        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get()) || s.is(ModRegistry.STAFF_FOCUS.get())) {
             if (!moveItemStackTo(s, HILT, HILT + 1, false)) return ItemStack.EMPTY;
         } else if (s.is(ModRegistry.TOOL_ROD.get())) {
             if (!moveItemStackTo(s, GRIP, GRIP + 1, false)) return ItemStack.EMPTY;

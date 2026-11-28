@@ -27,7 +27,7 @@ public enum PlayerClass {
                     "Elements aren't a catch-all: fire spells do badly against fire enemies",
                     "Casting with too little mana still works, but builds up bad effects on body and mind")),
     SUMMONER("summoner", "Summoner", "☗", 0x00E1FF,
-            List.of(() -> ModRegistry.MINION_SUMMONING_PARTS.get(), () -> ModRegistry.SUMMONER_RING.get()),
+            List.of(() -> ModRegistry.SUMMON_STAFF_BLUEPRINT.get(), () -> ModRegistry.RUNE_SLAB_MOLD.get(), () -> ModRegistry.SUMMONER_RING.get()),
             List.of("Minions fight for you, so you stay out of danger", "Outnumbering enemies in long fights", "Protecting an area or another player"),
             List.of("Weak on your own, especially if the minions fall", "Slow to get going at the start of a fight",
                     "Big area attacks and bosses wipe minions out", "Has a limited number of summoning slots")),
