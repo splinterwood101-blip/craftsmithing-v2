@@ -436,8 +436,8 @@ for src, item in (('minion_mind', 'minion_mind'), ('minion_foundation', 'minion_
     material_icons(src, item, keep=True)
 
 # Animated models (GeckoLib files): every group is a bone; faces, pivots and keyframes are written into a Java class
-# that client/Rig.java plays. Blockbench stores rotation keyframes with x and y the other way round to how it shows
-# them, so those two are flipped here.
+# that client/Rig.java plays. Keyframes are used exactly as stored: they turn the same way Minecraft does (checked
+# against the golem, whose powered-down legs point the way its eyes face, and Material Man's death fall).
 def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False):
     m = load(src)
     if prep: prep(m)
@@ -485,7 +485,6 @@ def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False):
                 for k in ks:
                     dp = k['data_points'][0]
                     v = [float(str(dp.get(ax, 0) or 0)) for ax in 'xyz']
-                    if ch == 'rotation': v = [-v[0], -v[1], v[2]]
                     flat += [k['time']] + v
                 chans[index[uid]][ci] = flat
         anims[a['name']] = (a['length'], a['loop'] == 'loop', chans)

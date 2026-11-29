@@ -31,7 +31,10 @@ public class LesserGolemRenderer extends EntityRenderer<LesserGolem> {
     @Override
     public void render(LesserGolem e, float yaw, float pt, PoseStack ps, MultiBufferSource buf, int light) {
         ps.pushPose();
-        ps.mulPose(Axis.YP.rotationDegrees(-Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot))); // modelled facing south (+z)
+        // modelled facing north (-z; its eyes and core are on that side), so it's turned round to face the way it walks
+        ps.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(pt, e.yBodyRotO, e.yBodyRot)));
+        // powered down it sits with its legs out: lowered so it sits on the workshop instead of hovering
+        if (!e.powered() && e.deathTime == 0) ps.translate(0, -9 / 16f, 0);
         ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
         Rig rig = LesserGolemRig.RIG;
         float age = (e.tickCount + pt) / 20f;

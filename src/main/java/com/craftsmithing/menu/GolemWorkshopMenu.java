@@ -66,7 +66,7 @@ public class GolemWorkshopMenu extends AbstractContainerMenu {
             if (golem == null) return;
             float yaw = level.getBlockState(pos).hasProperty(HorizontalDirectionalBlock.FACING)
                     ? level.getBlockState(pos).getValue(HorizontalDirectionalBlock.FACING).toYRot() : player.getYRot() + 180;
-            golem.moveTo(pos.getX() + 0.5, pos.getY() + 10 / 16.0, pos.getZ() + 0.5, yaw, 0);
+            golem.moveTo(pos.getX() + 0.5, pos.getY() + 7 / 16.0, pos.getZ() + 0.5, yaw, 0);
             golem.setYBodyRot(yaw); golem.setYHeadRot(yaw);
             golem.setBody(l, t, a, g);
             sl.addFreshEntity(golem);
