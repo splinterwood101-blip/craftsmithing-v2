@@ -1,0 +1,19 @@
+"""Paints the builder menus from the melee station menu (art/): the builder station in slate planks with yellow
+seams (the builder colour), and the golem workshop (four part slots, a build button and a stats panel)."""
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from summoner_menus import base, inset, station  # noqa: E402  (re-running it also repaints the summoner menus)
+
+GUI = 'src/main/resources/assets/craftsmithing/textures/gui'
+DARK, LIGHT, FILL = (0x2a, 0x29, 0x30, 255), (0x8a, 0x89, 0x93, 255), (0x45, 0x44, 0x4d, 255)
+CHECK = ((0x50, 0x4f, 0x58, 255), (0x42, 0x41, 0x4a, 255))
+YEL, YELD = (0xE8, 0xD2, 0x2E, 255), (0x8a, 0x7a, 0x14, 255)
+
+im, px = base((0x5a, 0x59, 0x62), YELD, (0x7e, 0x7d, 0x87, 255), DARK, 31, YEL)
+station(px, DARK, LIGHT, FILL, CHECK, YELD)
+im.save('art/builder_station_menu.png'); im.save(f'{GUI}/builder_station.png')
+
+im, px = base((0x5a, 0x59, 0x62), YELD, (0x7e, 0x7d, 0x87, 255), DARK, 37, YEL)
+for x, y in ((19, 19), (37, 19), (19, 41), (37, 41)): inset(px, x, y, 18, 18, DARK, LIGHT, FILL)
+inset(px, 113, 13, 58, 56, DARK, LIGHT, FILL, CHECK)
+im.save('art/golem_workshop_menu.png'); im.save(f'{GUI}/golem_workshop.png')

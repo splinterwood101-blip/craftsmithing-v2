@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/golem_workshop"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/golem_workshop",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/golem_workshop",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/golem_workshop",
+      "y": 270
+    }
+  }
+}

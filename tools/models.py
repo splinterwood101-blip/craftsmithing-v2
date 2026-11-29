@@ -438,8 +438,9 @@ for src, item in (('minion_mind', 'minion_mind'), ('minion_foundation', 'minion_
 # Animated models (GeckoLib files): every group is a bone; faces, pivots and keyframes are written into a Java class
 # that client/Rig.java plays. Blockbench stores rotation keyframes with x and y the other way round to how it shows
 # them, so those two are flipped here.
-def rig(src, java_name, part_of, tex_out):
+def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False):
     m = load(src)
+    if prep: prep(m)
     gdefs = {g['uuid']: g for g in m['groups']}
     order, parent = [], {}
     def walk_g(node, par):
@@ -504,8 +505,8 @@ def rig(src, java_name, part_of, tex_out):
     lines.append(',\n'.join(entries) + '));')
     lines += ['', f'    private {java_name}() {{}}', '}', '']
     open(f'src/main/java/com/craftsmithing/client/{java_name}.java', 'w').write('\n'.join(lines))
-    img = images(m)[0]
-    for mat, pal in MATERIALS.items(): save_tex(recolour(img, pal), tex_out(mat))
+    img = images(m)[tex_index]
+    for mat, pal in MATERIALS.items(): save_tex(keep_recolour(img, pal) if keep else recolour(img, pal), tex_out(mat))
     return m
 
 def man_part(chain):
@@ -531,4 +532,67 @@ ring = simple('summoner_ring', 'summoner_ring')
 ring.setdefault('display', {})['gui'] = centre_gui(ring, 1.0)
 ring['display']['fixed'] = ring['display']['gui']
 json.dump(ring, open(f'{ASSETS}/models/item/summoner_ring.json', 'w'), indent=1)
+
+# ---------- builder ----------
+for name, out in (('builder_station_t1', 'builder_station'), ('golem_workshop_t1', 'golem_workshop')):
+    m = load(name)
+    names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
+    bm = convert(m, f'block/{out}', names, parent='minecraft:block/block', display=False)
+    if out == 'golem_workshop':  # 2 blocks wide: shrink it in the inventory and hand
+        json.dump({'parent': f'craftsmithing:block/{out}', 'display': {
+            'gui': {'rotation': [30, 225, 0], 'translation': [0, 0, 0], 'scale': [0.33, 0.33, 0.33]},
+            'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.15, 0.15, 0.15]},
+            'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.3, 0.3, 0.3]},
+            'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.2, 0.2, 0.2]},
+            'firstperson_righthand': {'rotation': [0, 45, 0], 'translation': [0, 0, 0], 'scale': [0.25, 0.25, 0.25]},
+            'firstperson_lefthand': {'rotation': [0, 225, 0], 'translation': [0, 0, 0], 'scale': [0.25, 0.25, 0.25]}}},
+            open(f'{ASSETS}/models/item/{out}.json', 'w'))
+    else:
+        json.dump({'parent': f'craftsmithing:block/{out}'}, open(f'{ASSETS}/models/item/{out}.json', 'w'))
+# builder blueprint: same see-through drawing sheet as the other blueprints
+cbp = turned('builder_blueprint', 'builder_blueprint')
+for el in cbp['elements']:
+    if any(f['texture'] == '#1' for f in el['faces'].values()):
+        el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
+json.dump(cbp, open(f'{ASSETS}/models/item/builder_blueprint.json', 'w'), indent=1)
+material_icons('small_golem_core', 'small_golem_core', keep=True)
+material_icons('repair_hammer_head', 'repair_hammer_head')
+# the repair hammer: head, binding (the same kind as the pickaxe's) and rod, drawn piece by piece in code
+hm = load('repair_hammer')
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/hammer_{mat}_{i}') for i, img in enumerate(images(hm))]
+    for part, groups in (('hammer_head', {'hammer head'}), ('hammer_binding', {'tool binding', 'group'}), ('hammer_rod', {'tool rod'})):
+        convert(hm, f'item/part/{part}_{mat}', names, groups, display=False)
+hw = convert(hm, 'item/part/hammer_whole_preview', [f'craftsmithing:item/part/hammer_wood_{i}' for i in range(len(images(hm)))], display=False)
+os.remove(f'{ASSETS}/models/item/part/hammer_whole_preview.json')
+hd = copy.deepcopy(HANDHELD)
+hd.update(copy.deepcopy(hm.get('display', {})))
+hd['gui'] = centre_gui(hw, 0.85); hd['fixed'] = {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+hd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/hammer_wood_0'},
+           'display': hd}, open(f'{ASSETS}/models/item/repair_hammer.json', 'w'), indent=1)
+
+# the lesser golem: lower body, torso (with the head), arms, legs and the core, each its own material
+def golem_prep(m):
+    for g in m['groups']:
+        if g['name'] == 'left leg': g['origin'] = [3, 10, 0]  # swing from its hip, like the right leg
+    core = next(e for e in m['elements'] if e['name'] == 'core')
+    cg = {'name': 'core', 'uuid': 'golem-core-bone', 'origin': [0, 21, -3.5], 'rotation': [0, 0, 0]}
+    m['groups'].append(cg)
+    def move(node):
+        if isinstance(node, str): return False
+        if core['uuid'] in node['children']:
+            node['children'].remove(core['uuid']); node['children'].append({'uuid': cg['uuid'], 'children': [core['uuid']]}); return True
+        return any(move(c) for c in node['children'])
+    for n in m['outliner']:
+        if move(n): break
+def golem_part(chain):
+    if chain[0] == 'core': return 4
+    if any('leg' in n or n in ('right lower', 'left lower') for n in chain): return 3
+    if any('arm' in n for n in chain): return 2
+    if any(n in ('main body', 'head') for n in chain): return 1
+    return 0
+gm = load('lesser_golem')
+used = sorted({f['texture'] for e in gm['elements'] for f in e['faces'].values() if f.get('texture') is not None})
+rig('lesser_golem', 'LesserGolemRig', golem_part, lambda mat: f'entity/lesser_golem_{mat}', prep=golem_prep, tex_index=used[0], keep=True)
 print('models done')

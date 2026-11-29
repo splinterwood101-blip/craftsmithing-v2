@@ -43,6 +43,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
             case RANGED -> ModRegistry.RANGED_MENU.get();
             case SUMMON -> ModRegistry.SUMMON_MENU.get();
             case ALTAR -> ModRegistry.ALTAR_MENU.get();
+            case BUILDER -> ModRegistry.BUILDER_MENU.get();
             default -> ModRegistry.MELEE_MENU.get();
         }, id);
         this.kind = kind;
@@ -170,6 +171,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
             case RANGED -> ModRegistry.RANGED_STATION.get();
             case SUMMON -> ModRegistry.SUMMON_STATION.get();
             case ALTAR -> ModRegistry.SUMMONING_ALTAR.get();
+            case BUILDER -> ModRegistry.BUILDER_STATION.get();
             default -> ModRegistry.MELEE_STATION.get();
         });
     }

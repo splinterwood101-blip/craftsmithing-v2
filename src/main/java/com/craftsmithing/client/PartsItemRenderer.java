@@ -33,7 +33,8 @@ import java.util.List;
  * while it's drawn; the grip never moves.
  */
 public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
-    private static final String[] SWORD = {"sword_blade", "sword_hilt", "sword_grip"}, PICKAXE = {"pickaxe_head", "tool_binding", "tool_rod"};
+    private static final String[] SWORD = {"sword_blade", "sword_hilt", "sword_grip"}, PICKAXE = {"pickaxe_head", "tool_binding", "tool_rod"},
+            HAMMER = {"hammer_head", "hammer_binding", "hammer_rod"};
     public static final int STAGES = 4;
 
     public PartsItemRenderer() { super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels()); }
@@ -48,7 +49,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static List<ModelResourceLocation> allModels() {
         List<ModelResourceLocation> out = new ArrayList<>();
         for (PartMaterial m : PartMaterial.values()) {
-            for (String[] set : new String[][]{SWORD, PICKAXE}) for (String p : set) out.add(model(p, m));
+            for (String[] set : new String[][]{SWORD, PICKAXE, HAMMER}) for (String p : set) out.add(model(p, m));
             out.add(id("bow_rod_" + m.id));
             for (int st = 0; st < STAGES; st++) out.add(id("bow_limbs_" + m.id + "_" + st));
         }
@@ -71,9 +72,9 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
             if (st > 0) draw(id("bow_arrow_" + st), ps, vc, light, overlay, 0xFFFFFF); // the arrow on the string while drawing
             return;
         }
-        boolean pick = stack.getItem() instanceof CraftedPickaxeItem;
-        SwordParts p = pick ? CraftedPickaxeItem.parts(stack) : CraftedSwordItem.parts(stack);
-        String[] names = pick ? PICKAXE : SWORD;
+        boolean pick = stack.getItem() instanceof CraftedPickaxeItem, hammer = stack.getItem() instanceof com.craftsmithing.item.RepairHammerItem;
+        SwordParts p = hammer ? com.craftsmithing.item.RepairHammerItem.parts(stack) : pick ? CraftedPickaxeItem.parts(stack) : CraftedSwordItem.parts(stack);
+        String[] names = hammer ? HAMMER : pick ? PICKAXE : SWORD;
         draw(model(names[2], p.gripMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[1], p.hiltMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[0], p.bladeMat()), ps, vc, light, overlay, 0xFFFFFF);

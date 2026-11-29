@@ -37,7 +37,8 @@ public final class ClientSetup {
             for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
                     ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
                     ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.MINION_MIND.get(),
-                    ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get()})
+                    ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get(),
+                    ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
             ItemProperties.register(ModRegistry.QUIVER.get(), Craftsmithing.id("full"), (s, l, en, seed) -> QuiverItem.arrowCount(s) > 0 ? 1 : 0);
             ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
@@ -56,6 +57,8 @@ public final class ClientSetup {
         e.register(ModRegistry.QUIVER_MENU.get(), QuiverScreen::new);
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
+        e.register(ModRegistry.BUILDER_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.WORKSHOP_MENU.get(), GolemWorkshopScreen::new);
     }
 
     @SubscribeEvent
@@ -69,12 +72,13 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get());
     }
 
     @SubscribeEvent
     public static void entities(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModRegistry.MATERIAL_MAN.get(), MaterialManRenderer::new);
+        e.registerEntityRenderer(ModRegistry.LESSER_GOLEM.get(), LesserGolemRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

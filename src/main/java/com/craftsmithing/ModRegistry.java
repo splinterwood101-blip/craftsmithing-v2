@@ -85,6 +85,10 @@ public final class ModRegistry {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GLOVE_NEXT = COMPONENTS.register("glove_next",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** On a repair hammer: head, binding, rod. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> HAMMER_PARTS = COMPONENTS.register("hammer_parts",
+            () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+
     // ---------- the player's class ----------
     /** "" until the player picks one on the class screen. Kept through death. */
     /** When each dead minion's respawn cooldown ends (game time). */
@@ -108,6 +112,12 @@ public final class ModRegistry {
     public static final DeferredBlock<StationBlock> SUMMONING_ALTAR = BLOCKS.register("summoning_altar", () -> new StationBlock(StationBlock.Kind.ALTAR,
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops().noOcclusion().lightLevel(st -> 4)));
     public static final DeferredItem<BlockItem> SUMMONING_ALTAR_ITEM = ITEMS.registerSimpleBlockItem("summoning_altar", SUMMONING_ALTAR);
+    public static final DeferredBlock<StationBlock> BUILDER_STATION = BLOCKS.register("builder_station", () -> new StationBlock(StationBlock.Kind.BUILDER,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> BUILDER_STATION_ITEM = ITEMS.registerSimpleBlockItem("builder_station", BUILDER_STATION);
+    public static final DeferredBlock<StationBlock> GOLEM_WORKSHOP = BLOCKS.register("golem_workshop", () -> new StationBlock(StationBlock.Kind.WORKSHOP,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> GOLEM_WORKSHOP_ITEM = ITEMS.registerSimpleBlockItem("golem_workshop", GOLEM_WORKSHOP);
     public static final DeferredItem<BlockItem> RANGED_STATION_ITEM = ITEMS.registerSimpleBlockItem("ranged_station", RANGED_STATION);
     public static final DeferredItem<BlockItem> TOOL_STATION_ITEM = ITEMS.registerSimpleBlockItem("tool_station", TOOL_STATION);
     public static final DeferredItem<BlockItem> MELEE_STATION_ITEM = ITEMS.registerSimpleBlockItem("melee_station", MELEE_STATION);
@@ -135,6 +145,15 @@ public final class ModRegistry {
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<MaterialMan>> MATERIAL_MAN = ENTITIES.register("material_man",
             () -> net.minecraft.world.entity.EntityType.Builder.of(MaterialMan::new, net.minecraft.world.entity.MobCategory.CREATURE)
                     .sized(0.6f, 1.1f).clientTrackingRange(10).build("material_man"));
+    public static final DeferredItem<PartItem> SMALL_GOLEM_CORE = ITEMS.register("small_golem_core", () -> new PartItem("small_golem_core", new Item.Properties()));
+    public static final DeferredItem<PartItem> REPAIR_HAMMER_HEAD = ITEMS.register("repair_hammer_head", () -> new PartItem("repair_hammer_head", new Item.Properties()));
+    public static final DeferredItem<BlueprintItem> BUILDER_BLUEPRINT = ITEMS.register("builder_blueprint",
+            () -> new BlueprintItem(StationBlock.Kind.BUILDER, List.of(PartType.SMALL_GOLEM_CORE, PartType.REPAIR_HAMMER_HEAD, PartType.TOOL_BINDING), new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.craftsmithing.item.RepairHammerItem> REPAIR_HAMMER = ITEMS.register("repair_hammer",
+            () -> new com.craftsmithing.item.RepairHammerItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.LesserGolem>> LESSER_GOLEM = ENTITIES.register("lesser_golem",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.LesserGolem::new, net.minecraft.world.entity.MobCategory.CREATURE)
+                    .sized(0.8f, 2.0f).clientTrackingRange(10).build("lesser_golem"));
     public static final DeferredItem<BlueprintItem> COMMON_SWORD_BLUEPRINT = ITEMS.register("common_sword_blueprint",
             () -> new BlueprintItem(StationBlock.Kind.MELEE, List.of(PartType.SWORD_BLADE, PartType.SWORD_HILT), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlueprintItem> COMMON_PICKAXE_BLUEPRINT = ITEMS.register("common_pickaxe_blueprint",
@@ -158,7 +177,6 @@ public final class ModRegistry {
     // placeholders until their classes are built
     public static final DeferredItem<PlaceholderItem> NOVICE_WAND_BLUEPRINT = placeholder("novice_wand_blueprint");
     public static final DeferredItem<PlaceholderItem> MIND_CLEANSER = placeholder("mind_cleanser");
-    public static final DeferredItem<PlaceholderItem> LESSER_GOLEM_BLUEPRINT = placeholder("lesser_golem_blueprint");
 
     private static DeferredItem<PlaceholderItem> placeholder(String name) {
         return ITEMS.register(name, () -> new PlaceholderItem(new Item.Properties().stacksTo(1)));
@@ -177,6 +195,10 @@ public final class ModRegistry {
             () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.ALTAR, id, inv), FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.AltarBindMenu>> ALTAR_BIND_MENU = MENUS.register("summoning_altar_bind",
             () -> new MenuType<>(com.craftsmithing.menu.AltarBindMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> BUILDER_MENU = MENUS.register("builder_station",
+            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.BUILDER, id, inv), FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.GolemWorkshopMenu>> WORKSHOP_MENU = MENUS.register("golem_workshop",
+            () -> new MenuType<>(com.craftsmithing.menu.GolemWorkshopMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<QuiverMenu>> QUIVER_MENU = MENUS.register("quiver",
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(QuiverMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<BackpackMenu>> BACKPACK_MENU = MENUS.register("backpack",
@@ -189,9 +211,10 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(MELEE_STATION_ITEM.get()); out.accept(TOOL_STATION_ITEM.get()); out.accept(RANGED_STATION_ITEM.get());
                 out.accept(SUMMON_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get());
+                out.accept(BUILDER_STATION_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
-                out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get());
+                out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
                 for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m));
                 out.accept(PartType.BOW_STRING.make(StringMaterial.PLAIN));
                 for (net.minecraft.world.item.DyeColor d : net.minecraft.world.item.DyeColor.values()) out.accept(PartType.BOW_STRING.make(d.getName()));
@@ -206,14 +229,16 @@ public final class ModRegistry {
                 bound.set(MINION.get(), new com.craftsmithing.part.MinionParts("stone", "wood", "stone"));
                 out.accept(bound);
                 out.accept(SUMMONER_RING.get());
+                for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.RepairHammerItem.make(m, m, m));
                 out.accept(BACKPACK.get());
                 out.accept(HEALING_POTION.get()); out.accept(BUILDER_GLOVE.get());
-                for (var it : List.of(NOVICE_WAND_BLUEPRINT, MIND_CLEANSER, LESSER_GOLEM_BLUEPRINT)) out.accept(it.get());
+                for (var it : List.of(NOVICE_WAND_BLUEPRINT, MIND_CLEANSER)) out.accept(it.get());
             }).build());
 
     static void register(net.neoforged.bus.api.IEventBus bus) {
         BLOCKS.register(bus); ITEMS.register(bus); COMPONENTS.register(bus); MENUS.register(bus); ATTACHMENTS.register(bus); TABS.register(bus); ENTITIES.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(MATERIAL_MAN.get(), MaterialMan.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_GOLEM.get(), com.craftsmithing.entity.LesserGolem.createAttributes().build()));
     }
 
     private ModRegistry() {}

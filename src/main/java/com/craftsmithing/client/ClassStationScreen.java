@@ -30,6 +30,7 @@ public class ClassStationScreen extends AbstractContainerScreen<ClassStationMenu
             case RANGED -> "textures/gui/ranged_station.png";
             case SUMMON -> "textures/gui/summon_station.png";
             case ALTAR -> "textures/gui/summoning_altar.png";
+            case BUILDER -> "textures/gui/builder_station.png";
             default -> "textures/gui/melee_station.png";
         });
         titleLabelX = 8; titleLabelY = 5; inventoryLabelY = 72;

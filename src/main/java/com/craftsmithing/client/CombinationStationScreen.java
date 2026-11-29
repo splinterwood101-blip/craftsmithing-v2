@@ -75,6 +75,16 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
             g.drawString(font, Component.translatable("tooltip.craftsmithing.limbs", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.string", StringMaterial.displayName(p.hilt())), 0, y, 0xCFD8C0, false); y += 10;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.grip", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
+        } else if (out.getItem() instanceof com.craftsmithing.item.RepairHammerItem) {
+            SwordParts p = com.craftsmithing.item.RepairHammerItem.parts(out);
+            int y = 0;
+            g.drawString(font, out.getHoverName(), 0, y, 0xFFE48A, false); y += 12;
+            g.drawString(font, Component.translatable("screen.craftsmithing.mend", Math.round(com.craftsmithing.item.RepairHammerItem.HEAL / 2)), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.mend_cost", com.craftsmithing.item.RepairHammerItem.healCost(p.bladeMat())), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.durability", out.getMaxDamage() - 1), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.head", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.binding", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.rod", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
         } else if (out.getItem() instanceof CraftedPickaxeItem) {
             SwordParts p = CraftedPickaxeItem.parts(out);
             PickaxeStats s = p.pickaxeStats();

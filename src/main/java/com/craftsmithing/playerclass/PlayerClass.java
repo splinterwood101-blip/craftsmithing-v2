@@ -32,7 +32,7 @@ public enum PlayerClass {
             List.of("Weak on your own, especially if the minions fall", "Slow to get going at the start of a fight",
                     "Big area attacks and bosses wipe minions out", "Has a limited number of summoning slots")),
     BUILDER("builder", "Builder", "⛏", 0xFBFF00,
-            List.of(() -> ModRegistry.LESSER_GOLEM_BLUEPRINT.get(), () -> ModRegistry.BUILDER_GLOVE.get()),
+            List.of(() -> ModRegistry.BUILDER_BLUEPRINT.get(), () -> ModRegistry.BUILDER_GLOVE.get()),
             List.of("Better quality crafting, and sells things for more", "Golems and defences that hold a base", "Fights on your own ground",
                     "Can bring golems along"),
             List.of("Weaker far from home or while exploring", "Set-up takes time before a fight", "Little personal damage",

@@ -1,6 +1,8 @@
 {
   "values": [
     "craftsmithing:combination_station",
-    "craftsmithing:summoning_altar"
+    "craftsmithing:summoning_altar",
+    "craftsmithing:builder_station",
+    "craftsmithing:golem_workshop"
   ]
 }

@@ -20,7 +20,9 @@ public enum PartType {
     STAFF_FOCUS("staff_focus", 2, false, () -> ModRegistry.STAFF_FOCUS.get()),
     MINION_MIND("minion_mind", 2, false, () -> ModRegistry.MINION_MIND.get()),
     MINION_FOUNDATION("minion_foundation", 3, false, () -> ModRegistry.MINION_FOUNDATION.get()),
-    MINION_LIMBS("minion_limbs", 3, false, () -> ModRegistry.MINION_LIMBS.get());
+    MINION_LIMBS("minion_limbs", 3, false, () -> ModRegistry.MINION_LIMBS.get()),
+    SMALL_GOLEM_CORE("small_golem_core", 4, false, () -> ModRegistry.SMALL_GOLEM_CORE.get()),
+    REPAIR_HAMMER_HEAD("repair_hammer_head", 3, false, () -> ModRegistry.REPAIR_HAMMER_HEAD.get());
 
     public final String id;
     public final int cost;

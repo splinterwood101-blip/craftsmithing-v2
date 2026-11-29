@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/builder_station"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/builder_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/builder_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/builder_station",
+      "y": 270
+    }
+  }
+}
