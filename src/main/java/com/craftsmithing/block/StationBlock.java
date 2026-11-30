@@ -23,9 +23,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** A class station or the combination station: right-click to open its menu. Faces the player when placed. */
+/** The smithing station, combination station, summoning altar or golem workshop: right-click to open its menu. Faces the player when placed. */
 public class StationBlock extends HorizontalDirectionalBlock {
-    public enum Kind { MELEE, TOOL, RANGED, SUMMON, ALTAR, COMBINATION, BUILDER, WORKSHOP }
+    /** SMITHING, COMBINATION, ALTAR and WORKSHOP are blocks; the rest only say which class a blueprint is for */
+    public enum Kind { MELEE, TOOL, RANGED, SUMMON, ALTAR, COMBINATION, BUILDER, WORKSHOP, SMITHING }
 
     private static final VoxelShape SHAPE = Shapes.block(), WORKSHOP_SHAPE = Block.box(0, 0, 0, 16, 7, 16);
     public final Kind kind;
@@ -55,11 +56,6 @@ public class StationBlock extends HorizontalDirectionalBlock {
         return InteractionResult.CONSUME;
     }
 
-    /** the summoning altar has two tabs: making minion parts, and binding a minion to a staff */
-    public static MenuProvider altarParts(ContainerLevelAccess access) {
-        return new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.ALTAR, id, inv, access), Component.translatable("container.craftsmithing.summoning_altar"));
-    }
-
     public static MenuProvider altarBind(ContainerLevelAccess access) {
         return new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.AltarBindMenu(id, inv, access), Component.translatable("container.craftsmithing.summoning_altar.bind"));
     }
@@ -68,12 +64,8 @@ public class StationBlock extends HorizontalDirectionalBlock {
     protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
         return switch (kind) {
-            case MELEE -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.MELEE, id, inv, access), Component.translatable("container.craftsmithing.melee_station"));
-            case TOOL -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.TOOL, id, inv, access), Component.translatable("container.craftsmithing.tool_station"));
-            case RANGED -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.RANGED, id, inv, access), Component.translatable("container.craftsmithing.ranged_station"));
-            case SUMMON -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.SUMMON, id, inv, access), Component.translatable("container.craftsmithing.summon_station"));
-            case ALTAR -> altarParts(access);
-            case BUILDER -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(Kind.BUILDER, id, inv, access), Component.translatable("container.craftsmithing.builder_station"));
+            case ALTAR -> altarBind(access);
+            case SMITHING, MELEE, TOOL, RANGED, SUMMON, BUILDER -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(id, inv, access), Component.translatable("container.craftsmithing.smithing_station"));
             case WORKSHOP -> new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.GolemWorkshopMenu(id, inv, access), Component.translatable("container.craftsmithing.golem_workshop"));
             case COMBINATION -> new SimpleMenuProvider((id, inv, p) -> new CombinationStationMenu(id, inv, access), Component.translatable("container.craftsmithing.combination_station"));
         };

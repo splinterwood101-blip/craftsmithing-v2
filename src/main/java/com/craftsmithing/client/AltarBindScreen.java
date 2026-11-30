@@ -31,7 +31,6 @@ public class AltarBindScreen extends AbstractContainerScreen<AltarBindMenu> {
     @Override
     protected void init() {
         super.init();
-        AltarTabs.add(this::addRenderableWidget, leftPos, topPos, true);
     }
 
     @Override
@@ -75,14 +74,4 @@ public class AltarBindScreen extends AbstractContainerScreen<AltarBindMenu> {
     }
 
     /** the two tabs above the altar's menus */
-    static final class AltarTabs {
-        static void add(java.util.function.Consumer<Button> add, int left, int top, boolean bindOpen) {
-            Button parts = Button.builder(Component.translatable("screen.craftsmithing.tab.parts"),
-                    b -> PacketDistributor.sendToServer(new Packets.AltarTab(false))).bounds(left + 4, top - 16, 56, 15).build();
-            Button bind = Button.builder(Component.translatable("screen.craftsmithing.tab.bind"),
-                    b -> PacketDistributor.sendToServer(new Packets.AltarTab(true))).bounds(left + 62, top - 16, 56, 15).build();
-            parts.active = bindOpen; bind.active = !bindOpen;
-            add.accept(parts); add.accept(bind);
-        }
-    }
 }

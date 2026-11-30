@@ -1,4 +1,4 @@
-"""Paints the builder menus from the melee station menu (art/): the builder station in slate planks with yellow
+"""Paints the smithing station menu and the builder menus from the melee station menu (art/): the builder station in slate planks with yellow
 seams (the builder colour), and the golem workshop (four part slots, a build button and a stats panel)."""
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -9,9 +9,11 @@ DARK, LIGHT, FILL = (0x2a, 0x29, 0x30, 255), (0x8a, 0x89, 0x93, 255), (0x45, 0x4
 CHECK = ((0x50, 0x4f, 0x58, 255), (0x42, 0x41, 0x4a, 255))
 YEL, YELD = (0xE8, 0xD2, 0x2E, 255), (0x8a, 0x7a, 0x14, 255)
 
-im, px = base((0x5a, 0x59, 0x62), YELD, (0x7e, 0x7d, 0x87, 255), DARK, 31, YEL)
-station(px, DARK, LIGHT, FILL, CHECK, YELD)
-im.save('art/builder_station_menu.png'); im.save(f'{GUI}/builder_station.png')
+# the smithing station (every class's parts): dark slate like its model, black seams, light grey edge
+SL, SLD = (0x9a, 0x99, 0xa3, 255), (0x1e, 0x1d, 0x22, 255)
+im, px = base((0x52, 0x51, 0x59), (0x14, 0x13, 0x17, 255), (0x6c, 0x6b, 0x74, 255), SLD, 41, SL)
+station(px, SLD, SL, (0x3c, 0x3b, 0x42, 255), ((0x46, 0x45, 0x4d, 255), (0x3a, 0x39, 0x40, 255)), (0xd8, 0x8a, 0x2a, 255))
+im.save('art/smithing_station_menu.png'); im.save(f'{GUI}/smithing_station.png')
 
 im, px = base((0x5a, 0x59, 0x62), YELD, (0x7e, 0x7d, 0x87, 255), DARK, 37, YEL)
 for x, y in ((19, 19), (37, 19), (19, 41), (37, 41)): inset(px, x, y, 18, 18, DARK, LIGHT, FILL)

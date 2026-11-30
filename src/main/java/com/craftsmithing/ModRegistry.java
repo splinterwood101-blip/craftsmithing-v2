@@ -98,29 +98,17 @@ public final class ModRegistry {
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
     // ---------- blocks ----------
-    public static final DeferredBlock<StationBlock> MELEE_STATION = BLOCKS.register("melee_station", () -> new StationBlock(StationBlock.Kind.MELEE,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
-    public static final DeferredBlock<StationBlock> COMBINATION_STATION = BLOCKS.register("combination_station", () -> new StationBlock(StationBlock.Kind.COMBINATION,
-            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops().noOcclusion()));
-    public static final DeferredBlock<StationBlock> TOOL_STATION = BLOCKS.register("tool_station", () -> new StationBlock(StationBlock.Kind.TOOL,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
-    public static final DeferredBlock<StationBlock> RANGED_STATION = BLOCKS.register("ranged_station", () -> new StationBlock(StationBlock.Kind.RANGED,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
-    public static final DeferredBlock<StationBlock> SUMMON_STATION = BLOCKS.register("summon_station", () -> new StationBlock(StationBlock.Kind.SUMMON,
-            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion()));
-    public static final DeferredItem<BlockItem> SUMMON_STATION_ITEM = ITEMS.registerSimpleBlockItem("summon_station", SUMMON_STATION);
+    public static final DeferredBlock<StationBlock> SMITHING_STATION = BLOCKS.register("smithing_station", () -> new StationBlock(StationBlock.Kind.SMITHING,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> SMITHING_STATION_ITEM = ITEMS.registerSimpleBlockItem("smithing_station", SMITHING_STATION);
     public static final DeferredBlock<StationBlock> SUMMONING_ALTAR = BLOCKS.register("summoning_altar", () -> new StationBlock(StationBlock.Kind.ALTAR,
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops().noOcclusion().lightLevel(st -> 4)));
     public static final DeferredItem<BlockItem> SUMMONING_ALTAR_ITEM = ITEMS.registerSimpleBlockItem("summoning_altar", SUMMONING_ALTAR);
-    public static final DeferredBlock<StationBlock> BUILDER_STATION = BLOCKS.register("builder_station", () -> new StationBlock(StationBlock.Kind.BUILDER,
-            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
-    public static final DeferredItem<BlockItem> BUILDER_STATION_ITEM = ITEMS.registerSimpleBlockItem("builder_station", BUILDER_STATION);
     public static final DeferredBlock<StationBlock> GOLEM_WORKSHOP = BLOCKS.register("golem_workshop", () -> new StationBlock(StationBlock.Kind.WORKSHOP,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredItem<BlockItem> GOLEM_WORKSHOP_ITEM = ITEMS.registerSimpleBlockItem("golem_workshop", GOLEM_WORKSHOP);
-    public static final DeferredItem<BlockItem> RANGED_STATION_ITEM = ITEMS.registerSimpleBlockItem("ranged_station", RANGED_STATION);
-    public static final DeferredItem<BlockItem> TOOL_STATION_ITEM = ITEMS.registerSimpleBlockItem("tool_station", TOOL_STATION);
-    public static final DeferredItem<BlockItem> MELEE_STATION_ITEM = ITEMS.registerSimpleBlockItem("melee_station", MELEE_STATION);
+    public static final DeferredBlock<StationBlock> COMBINATION_STATION = BLOCKS.register("combination_station", () -> new StationBlock(StationBlock.Kind.COMBINATION,
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredItem<BlockItem> COMBINATION_STATION_ITEM = ITEMS.registerSimpleBlockItem("combination_station", COMBINATION_STATION);
 
     // ---------- parts, blueprints, weapons ----------
@@ -183,20 +171,10 @@ public final class ModRegistry {
     }
 
     // ---------- menus ----------
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> MELEE_MENU = MENUS.register("melee_station",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.MELEE, id, inv), FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> TOOL_MENU = MENUS.register("tool_station",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.TOOL, id, inv), FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> RANGED_MENU = MENUS.register("ranged_station",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.RANGED, id, inv), FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> SUMMON_MENU = MENUS.register("summon_station",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.SUMMON, id, inv), FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> ALTAR_MENU = MENUS.register("summoning_altar",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.ALTAR, id, inv), FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> SMITHING_MENU = MENUS.register("smithing_station",
+            () -> new MenuType<>(ClassStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.AltarBindMenu>> ALTAR_BIND_MENU = MENUS.register("summoning_altar_bind",
             () -> new MenuType<>(com.craftsmithing.menu.AltarBindMenu::new, FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> BUILDER_MENU = MENUS.register("builder_station",
-            () -> new MenuType<>((id, inv) -> new ClassStationMenu(StationBlock.Kind.BUILDER, id, inv), FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.GolemWorkshopMenu>> WORKSHOP_MENU = MENUS.register("golem_workshop",
             () -> new MenuType<>(com.craftsmithing.menu.GolemWorkshopMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<QuiverMenu>> QUIVER_MENU = MENUS.register("quiver",
@@ -209,9 +187,7 @@ public final class ModRegistry {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.craftsmithing")).icon(() -> CraftedSwordItem.make(PartMaterial.STONE, PartMaterial.WOOD, PartMaterial.WOOD))
             .displayItems((p, out) -> {
-                out.accept(MELEE_STATION_ITEM.get()); out.accept(TOOL_STATION_ITEM.get()); out.accept(RANGED_STATION_ITEM.get());
-                out.accept(SUMMON_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get());
-                out.accept(BUILDER_STATION_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
+                out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());

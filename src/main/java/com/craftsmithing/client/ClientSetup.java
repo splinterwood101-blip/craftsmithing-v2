@@ -48,16 +48,11 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent e) {
-        e.register(ModRegistry.MELEE_MENU.get(), ClassStationScreen::new);
-        e.register(ModRegistry.TOOL_MENU.get(), ClassStationScreen::new);
-        e.register(ModRegistry.RANGED_MENU.get(), ClassStationScreen::new);
-        e.register(ModRegistry.SUMMON_MENU.get(), ClassStationScreen::new);
-        e.register(ModRegistry.ALTAR_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.SMITHING_MENU.get(), ClassStationScreen::new);
         e.register(ModRegistry.ALTAR_BIND_MENU.get(), AltarBindScreen::new);
         e.register(ModRegistry.QUIVER_MENU.get(), QuiverScreen::new);
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
-        e.register(ModRegistry.BUILDER_MENU.get(), ClassStationScreen::new);
         e.register(ModRegistry.WORKSHOP_MENU.get(), GolemWorkshopScreen::new);
     }
 

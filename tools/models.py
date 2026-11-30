@@ -263,8 +263,8 @@ model['display']['fixed'] = model['display']['gui']
 json.dump(model, open(f'{ASSETS}/models/item/bow_string.json', 'w'), indent=1)
 
 # ---------- stations ----------
-for name, out in (('melee_station_t1', 'melee_station'), ('combination_station', 'combination_station'), ('tool_station_t1', 'tool_station'),
-                  ('range_station_t1', 'ranged_station'), ('summon_staff_station_t1', 'summon_station'),
+# one smithing station makes every class's parts (the old per-class stations are kept in blockbench/ for reference)
+for name, out in (('smithing_station_t1', 'smithing_station'), ('combination_station', 'combination_station'),
                   ('summoning_altar_t1', 'summoning_altar')):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
@@ -533,7 +533,7 @@ ring['display']['fixed'] = ring['display']['gui']
 json.dump(ring, open(f'{ASSETS}/models/item/summoner_ring.json', 'w'), indent=1)
 
 # ---------- builder ----------
-for name, out in (('builder_station_t1', 'builder_station'), ('golem_workshop_t1', 'golem_workshop')):
+for name, out in (('golem_workshop_t1', 'golem_workshop'),):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
     bm = convert(m, f'block/{out}', names, parent='minecraft:block/block', display=False)

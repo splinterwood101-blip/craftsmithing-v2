@@ -1,7 +1,6 @@
 package com.craftsmithing.menu;
 
 import com.craftsmithing.ModRegistry;
-import com.craftsmithing.block.StationBlock;
 import com.craftsmithing.item.BlueprintItem;
 import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.PartType;
@@ -21,13 +20,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A class station (melee station, tool station...). Blueprint slot + material slot; a list of the parts you can make (like a stonecutter);
+ * The smithing station: it makes the parts for every class. Blueprint slot + material slot; a list of the parts you can make (like a stonecutter);
  * click one and it shows in the output slot. A tool rod can always be made, even without a blueprint.
  * Nothing is stored in the block: items left in the slots go back to you when you close it.
  */
 public class ClassStationMenu extends AbstractContainerMenu {
     public static final int BLUEPRINT = 0, MATERIAL = 1, RESULT = 2, INV_START = 3, INV_END = 39;
-    public final StationBlock.Kind kind;
     private final ContainerLevelAccess access;
     private final DataSlot selected = DataSlot.standalone();
     private final ResultContainer result = new ResultContainer();
@@ -35,22 +33,14 @@ public class ClassStationMenu extends AbstractContainerMenu {
         @Override public void setChanged() { super.setChanged(); slotsChanged(this); }
     };
 
-    public ClassStationMenu(StationBlock.Kind kind, int id, Inventory inv) { this(kind, id, inv, ContainerLevelAccess.NULL); }
+    public ClassStationMenu(int id, Inventory inv) { this(id, inv, ContainerLevelAccess.NULL); }
 
-    public ClassStationMenu(StationBlock.Kind kind, int id, Inventory inv, ContainerLevelAccess access) {
-        super(switch (kind) {
-            case TOOL -> ModRegistry.TOOL_MENU.get();
-            case RANGED -> ModRegistry.RANGED_MENU.get();
-            case SUMMON -> ModRegistry.SUMMON_MENU.get();
-            case ALTAR -> ModRegistry.ALTAR_MENU.get();
-            case BUILDER -> ModRegistry.BUILDER_MENU.get();
-            default -> ModRegistry.MELEE_MENU.get();
-        }, id);
-        this.kind = kind;
+    public ClassStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
+        super(ModRegistry.SMITHING_MENU.get(), id);
         this.access = access;
         selected.set(-1);
         addSlot(new Slot(input, 0, 20, 17) {
-            @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof BlueprintItem bp && bp.station == kind; }
+            @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof BlueprintItem; }
             @Override public int getMaxStackSize() { return 1; }
         });
         addSlot(new Slot(input, 1, 20, 48) {
@@ -73,8 +63,8 @@ public class ClassStationMenu extends AbstractContainerMenu {
     /** The parts this station can make right now: the blueprint's parts, then the tool rod. */
     public List<PartType> options() {
         List<PartType> out = new ArrayList<>();
-        if (input.getItem(0).getItem() instanceof BlueprintItem bp && bp.station == kind) out.addAll(bp.parts);
-        if (kind != StationBlock.Kind.ALTAR && !out.contains(PartType.TOOL_ROD)) out.add(PartType.TOOL_ROD); // the altar only makes minion parts
+        if (input.getItem(0).getItem() instanceof BlueprintItem bp) out.addAll(bp.parts);
+        if (!out.contains(PartType.TOOL_ROD)) out.add(PartType.TOOL_ROD);
         return out;
     }
 
@@ -82,9 +72,9 @@ public class ClassStationMenu extends AbstractContainerMenu {
 
     public ContainerLevelAccess access() { return access; }
 
-    /** wood/stone, plus string and wool at the ranged station (for bow strings) */
+    /** wood/stone, plus string and wool (for bow strings) */
     public boolean isMaterial(ItemStack s) {
-        return PartMaterial.of(s) != null || (kind == StationBlock.Kind.RANGED && StringMaterial.of(s) != null);
+        return PartMaterial.of(s) != null || StringMaterial.of(s) != null;
     }
 
     /** what option i would make from the material in the slot (or how it looks, if the material doesn't fit it) */
@@ -144,7 +134,7 @@ public class ClassStationMenu extends AbstractContainerMenu {
             return copy;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
-        } else if (s.getItem() instanceof BlueprintItem bp && bp.station == kind) {
+        } else if (s.getItem() instanceof BlueprintItem) {
             if (!moveItemStackTo(s, BLUEPRINT, BLUEPRINT + 1, false)) return ItemStack.EMPTY;
         } else if (isMaterial(s)) {
             if (!moveItemStackTo(s, MATERIAL, MATERIAL + 1, false)) return ItemStack.EMPTY;
@@ -166,13 +156,6 @@ public class ClassStationMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, switch (kind) {
-            case TOOL -> ModRegistry.TOOL_STATION.get();
-            case RANGED -> ModRegistry.RANGED_STATION.get();
-            case SUMMON -> ModRegistry.SUMMON_STATION.get();
-            case ALTAR -> ModRegistry.SUMMONING_ALTAR.get();
-            case BUILDER -> ModRegistry.BUILDER_STATION.get();
-            default -> ModRegistry.MELEE_STATION.get();
-        });
+        return stillValid(access, player, ModRegistry.SMITHING_STATION.get());
     }
 }

@@ -2,23 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SSS",
-    "PTP",
-    "P P"
+    "CCC",
+    "CTC",
+    "CCC"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:string"
-    },
-    "P": {
-      "tag": "minecraft:planks"
+    "C": {
+      "item": "minecraft:cobblestone"
     },
     "T": {
       "item": "minecraft:crafting_table"
     }
   },
   "result": {
-    "id": "craftsmithing:ranged_station",
+    "id": "craftsmithing:smithing_station",
     "count": 1
   }
 }

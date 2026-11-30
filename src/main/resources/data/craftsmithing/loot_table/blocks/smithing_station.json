@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "craftsmithing:builder_station"
+          "name": "craftsmithing:smithing_station"
         }
       ],
       "conditions": [

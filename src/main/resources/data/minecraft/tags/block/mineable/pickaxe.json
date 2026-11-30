@@ -2,7 +2,7 @@
   "values": [
     "craftsmithing:combination_station",
     "craftsmithing:summoning_altar",
-    "craftsmithing:builder_station",
-    "craftsmithing:golem_workshop"
+    "craftsmithing:golem_workshop",
+    "craftsmithing:smithing_station"
   ]
 }

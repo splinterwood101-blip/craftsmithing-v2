@@ -44,13 +44,13 @@ def station(px, dark, light, fill, checker, arrow_c):
 # summon staff station: slate grey-purple planks, dark violet seams
 im, px = base((0x5c, 0x5a, 0x67), (0x3a, 0x2e, 0x4a, 255), (0x82, 0x7f, 0x8f, 255), (0x2c, 0x28, 0x34, 255), 11)
 station(px, (0x2c, 0x28, 0x34, 255), (0x82, 0x7f, 0x8f, 255), (0x47, 0x43, 0x52, 255), ((0x55, 0x4f, 0x63, 255), (0x45, 0x40, 0x52, 255)), (0x2c, 0x28, 0x34, 255))
-im.save('art/summon_station_menu.png'); im.save('src/main/resources/assets/craftsmithing/textures/gui/summon_station.png')
+im.save('art/summon_station_menu.png')  # old station, replaced by the smithing station
 
 # summoning altar: near-black stone, cyan rune edges
 CY, CYD, ST = (0x13, 0xF4, 0xEF, 255), (0x0b, 0x7a, 0x78, 255), (0x1a, 0x19, 0x13, 255)
 im, px = base((0x22, 0x21, 0x1b), (0x12, 0x11, 0x0d, 255), (0x33, 0x32, 0x2a, 255), ST, 23, CY)
 station(px, ST, CY, (0x2a, 0x29, 0x22, 255), ((0x2e, 0x2d, 0x26, 255), (0x24, 0x23, 0x1d, 255)), CYD)
-im.save('art/summoning_altar_menu.png'); im.save('src/main/resources/assets/craftsmithing/textures/gui/summoning_altar.png')
+im.save('art/summoning_altar_menu.png')  # old parts tab, now made at the smithing station
 
 # bind tab: staff on the left, mind / foundation / limbs in a column, the bound staff out, stats on the right
 im, px = base((0x22, 0x21, 0x1b), (0x12, 0x11, 0x0d, 255), (0x33, 0x32, 0x2a, 255), ST, 23, CY)

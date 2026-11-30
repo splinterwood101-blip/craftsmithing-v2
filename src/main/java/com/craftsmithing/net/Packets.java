@@ -33,26 +33,11 @@ public final class Packets {
     }
 
     /** Player -> server: switch the summoning altar between its parts tab and its bind tab. */
-    public record AltarTab(boolean bind) implements CustomPacketPayload {
-        public static final Type<AltarTab> TYPE = new Type<>(Craftsmithing.id("altar_tab"));
-        public static final StreamCodec<ByteBuf, AltarTab> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, AltarTab::bind, AltarTab::new);
-        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
-    }
-
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
         r.playToServer(ChooseClass.TYPE, ChooseClass.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) choose(sp, p.classId());
-        }));
-        r.playToServer(AltarTab.TYPE, AltarTab.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer sp)) return;
-            net.minecraft.world.inventory.ContainerLevelAccess access = null;
-            if (sp.containerMenu instanceof com.craftsmithing.menu.ClassStationMenu m && m.kind == com.craftsmithing.block.StationBlock.Kind.ALTAR) access = m.access();
-            else if (sp.containerMenu instanceof com.craftsmithing.menu.AltarBindMenu m) access = m.access();
-            if (access == null) return;
-            net.minecraft.world.inventory.ContainerLevelAccess a = access;
-            a.execute((level, pos) -> sp.openMenu(p.bind() ? com.craftsmithing.block.StationBlock.altarBind(a) : com.craftsmithing.block.StationBlock.altarParts(a)));
         }));
     }
 
