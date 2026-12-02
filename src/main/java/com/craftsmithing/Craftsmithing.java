@@ -25,22 +25,24 @@ public class Craftsmithing {
         NeoForge.EVENT_BUS.addListener(Craftsmithing::login);
         NeoForge.EVENT_BUS.addListener(Craftsmithing::respawn);
         NeoForge.EVENT_BUS.addListener(Craftsmithing::slept);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.mana.Mana::tick);
     }
 
     /** First time in a world (no class yet): show the class picker. Every time: tell the player's game their class. */
     private static void login(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) Packets.sync(p, true);
+        if (e.getEntity() instanceof ServerPlayer p) { Packets.sync(p, true); com.craftsmithing.mana.Mana.sync(p); }
     }
 
     private static void respawn(PlayerEvent.PlayerRespawnEvent e) {
         if (e.getEntity() instanceof ServerPlayer p) Packets.sync(p, false);
     }
 
-    /** A night slept through: every player who slept gets their healing potions refilled. */
+    /** A night slept through: every player who slept gets their healing potions and mana refilled. */
     private static void slept(SleepFinishedTimeEvent e) {
         if (!(e.getLevel() instanceof ServerLevel level)) return;
         for (Player p : level.players()) {
             if (!p.isSleeping()) continue;
+            com.craftsmithing.mana.Mana.refill(p); // a good night's sleep fills your mana
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
                 ItemStack s = p.getInventory().getItem(i);
                 if (s.getItem() instanceof HealingPotionItem && HealingPotionItem.empty(s)) s.set(ModRegistry.EMPTY.get(), false);

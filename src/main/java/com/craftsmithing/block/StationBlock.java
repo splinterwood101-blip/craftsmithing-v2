@@ -25,8 +25,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The smithing station, combination station, summoning altar or golem workshop: right-click to open its menu. Faces the player when placed. */
 public class StationBlock extends HorizontalDirectionalBlock {
-    /** SMITHING, COMBINATION, ALTAR and WORKSHOP are blocks; the rest only say which class a blueprint is for */
-    public enum Kind { MELEE, TOOL, RANGED, SUMMON, ALTAR, COMBINATION, BUILDER, WORKSHOP, SMITHING }
+    /** SMITHING, COMBINATION, ALTAR, WORKSHOP, SPELL and SKILL are blocks; the rest only say which class a blueprint is for */
+    public enum Kind { MELEE, TOOL, RANGED, SUMMON, ALTAR, COMBINATION, BUILDER, WORKSHOP, SMITHING, PSYCO, SPELL, SKILL }
 
     private static final VoxelShape SHAPE = Shapes.block(), WORKSHOP_SHAPE = Block.box(0, 0, 0, 16, 7, 16);
     public final Kind kind;
@@ -65,7 +65,9 @@ public class StationBlock extends HorizontalDirectionalBlock {
         ContainerLevelAccess access = ContainerLevelAccess.create(level, pos);
         return switch (kind) {
             case ALTAR -> altarBind(access);
-            case SMITHING, MELEE, TOOL, RANGED, SUMMON, BUILDER -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(id, inv, access), Component.translatable("container.craftsmithing.smithing_station"));
+            case SPELL -> new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.SpellStationMenu(id, inv, access), Component.translatable("container.craftsmithing.spell_station"));
+            case SKILL -> new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.SkillStationMenu(id, inv, access), Component.translatable("container.craftsmithing.skill_station"));
+            case SMITHING, MELEE, TOOL, RANGED, SUMMON, BUILDER, PSYCO -> new SimpleMenuProvider((id, inv, p) -> new ClassStationMenu(id, inv, access), Component.translatable("container.craftsmithing.smithing_station"));
             case WORKSHOP -> new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.GolemWorkshopMenu(id, inv, access), Component.translatable("container.craftsmithing.golem_workshop"));
             case COMBINATION -> new SimpleMenuProvider((id, inv, p) -> new CombinationStationMenu(id, inv, access), Component.translatable("container.craftsmithing.combination_station"));
         };

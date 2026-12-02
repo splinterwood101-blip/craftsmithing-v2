@@ -22,7 +22,13 @@ public enum PartType {
     MINION_FOUNDATION("minion_foundation", 3, false, () -> ModRegistry.MINION_FOUNDATION.get()),
     MINION_LIMBS("minion_limbs", 3, false, () -> ModRegistry.MINION_LIMBS.get()),
     SMALL_GOLEM_CORE("small_golem_core", 4, false, () -> ModRegistry.SMALL_GOLEM_CORE.get()),
-    REPAIR_HAMMER_HEAD("repair_hammer_head", 3, false, () -> ModRegistry.REPAIR_HAMMER_HEAD.get());
+    REPAIR_HAMMER_HEAD("repair_hammer_head", 3, false, () -> ModRegistry.REPAIR_HAMMER_HEAD.get()),
+    GLOVE_CORE("glove_core", 2, false, () -> ModRegistry.GLOVE_CORE.get()),
+    GLOVE_FRAME("glove_frame", 2, false, () -> ModRegistry.GLOVE_FRAME.get()),
+    GLOVE_COVER("glove_cover", 2, false, () -> ModRegistry.GLOVE_COVER.get()),
+    /** spell bases are made from paper */
+    BOLT_BASE("bolt_base", 1, false, () -> ModRegistry.BOLT_BASE.get(), true),
+    BLAST_BASE("blast_base", 2, false, () -> ModRegistry.BLAST_BASE.get(), true);
 
     public final String id;
     public final int cost;
@@ -30,7 +36,14 @@ public enum PartType {
     public final boolean stringPart;
     private final Supplier<PartItem> item;
 
-    PartType(String id, int cost, boolean stringPart, Supplier<PartItem> item) { this.id = id; this.cost = cost; this.stringPart = stringPart; this.item = item; }
+    /** made from paper instead of wood or stone */
+    public final boolean paperPart;
+
+    PartType(String id, int cost, boolean stringPart, Supplier<PartItem> item) { this(id, cost, stringPart, item, false); }
+
+    PartType(String id, int cost, boolean stringPart, Supplier<PartItem> item, boolean paperPart) {
+        this.id = id; this.cost = cost; this.stringPart = stringPart; this.item = item; this.paperPart = paperPart;
+    }
 
     public PartItem item() { return item.get(); }
 
@@ -45,6 +58,7 @@ public enum PartType {
     /** the material id this part would be made of from the given item, or null if it can't be */
     public String materialFrom(ItemStack s) {
         if (stringPart) return StringMaterial.of(s);
+        if (paperPart) return s.is(net.minecraft.world.item.Items.PAPER) ? "paper" : null;
         PartMaterial m = PartMaterial.of(s);
         return m == null ? null : m.id;
     }

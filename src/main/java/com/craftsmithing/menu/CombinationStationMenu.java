@@ -35,9 +35,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public CombinationStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
         super(ModRegistry.COMBINATION_MENU.get(), id);
         this.access = access;
-        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get()));
-        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get()));
-        addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get()));
+        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(), ModRegistry.GLOVE_CORE.get()));
+        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.GLOVE_FRAME.get()));
+        addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get(), ModRegistry.GLOVE_COVER.get())); // the glove takes a cover, not a rod
         addSlot(new Slot(result, 0, 87, 35) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
             @Override public void onTake(Player p, ItemStack s) {
@@ -79,7 +79,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     private void setupResult() {
         ItemStack b = input.getItem(0), h = input.getItem(1), g = input.getItem(2);
         ItemStack out = ItemStack.EMPTY;
-        if (!b.isEmpty() && !h.isEmpty() && !g.isEmpty()) {
+        if (b.is(ModRegistry.GLOVE_CORE.get()) && h.is(ModRegistry.GLOVE_FRAME.get()) && g.is(ModRegistry.GLOVE_COVER.get()))
+            out = com.craftsmithing.item.GloveItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
+        else if (!b.isEmpty() && !h.isEmpty() && g.is(ModRegistry.TOOL_ROD.get())) {
             if (b.is(ModRegistry.SWORD_BLADE.get()) && h.is(ModRegistry.SWORD_HILT.get()))
                 out = CraftedSwordItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
             else if (b.is(ModRegistry.PICKAXE_HEAD.get()) && h.is(ModRegistry.TOOL_BINDING.get()))
@@ -106,11 +108,11 @@ public class CombinationStationMenu extends AbstractContainerMenu {
             return copy;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || s.is(ModRegistry.PICKAXE_HEAD.get()) || s.is(ModRegistry.BOW_LIMBS.get()) || s.is(ModRegistry.STAFF_FOCUS_HOLDER.get()) || s.is(ModRegistry.REPAIR_HAMMER_HEAD.get())) {
+        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || s.is(ModRegistry.PICKAXE_HEAD.get()) || s.is(ModRegistry.BOW_LIMBS.get()) || s.is(ModRegistry.STAFF_FOCUS_HOLDER.get()) || s.is(ModRegistry.REPAIR_HAMMER_HEAD.get()) || s.is(ModRegistry.GLOVE_CORE.get())) {
             if (!moveItemStackTo(s, BLADE, BLADE + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get()) || s.is(ModRegistry.STAFF_FOCUS.get())) {
+        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get()) || s.is(ModRegistry.STAFF_FOCUS.get()) || s.is(ModRegistry.GLOVE_FRAME.get())) {
             if (!moveItemStackTo(s, HILT, HILT + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.TOOL_ROD.get())) {
+        } else if (s.is(ModRegistry.TOOL_ROD.get()) || s.is(ModRegistry.GLOVE_COVER.get())) {
             if (!moveItemStackTo(s, GRIP, GRIP + 1, false)) return ItemStack.EMPTY;
         } else if (index < INV_END - 9) {
             if (!moveItemStackTo(s, INV_END - 9, INV_END, false)) return ItemStack.EMPTY;

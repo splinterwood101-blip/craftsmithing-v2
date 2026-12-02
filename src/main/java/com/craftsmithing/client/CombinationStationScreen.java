@@ -75,6 +75,16 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
             g.drawString(font, Component.translatable("tooltip.craftsmithing.limbs", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.string", StringMaterial.displayName(p.hilt())), 0, y, 0xCFD8C0, false); y += 10;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.grip", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
+        } else if (out.getItem() instanceof com.craftsmithing.item.GloveItem) {
+            SwordParts p = com.craftsmithing.item.GloveItem.parts(out);
+            int y = 0;
+            g.drawString(font, out.getHoverName(), 0, y, 0xE3B8FF, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.cast_speed", String.format("%.1f", com.craftsmithing.item.GloveItem.castTicks(out) / 20f)), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spell_power", (int) com.craftsmithing.item.GloveItem.damage(out, com.craftsmithing.spell.Spell.BOLT), (int) com.craftsmithing.item.GloveItem.damage(out, com.craftsmithing.spell.Spell.BLAST)), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.durability", out.getMaxDamage() - 1), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.glove_core", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.glove_frame", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.glove_cover", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
         } else if (out.getItem() instanceof com.craftsmithing.item.RepairHammerItem) {
             SwordParts p = com.craftsmithing.item.RepairHammerItem.parts(out);
             int y = 0;

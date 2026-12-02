@@ -19,3 +19,19 @@ im, px = base((0x5a, 0x59, 0x62), YELD, (0x7e, 0x7d, 0x87, 255), DARK, 37, YEL)
 for x, y in ((19, 19), (37, 19), (19, 41), (37, 41)): inset(px, x, y, 18, 18, DARK, LIGHT, FILL)
 inset(px, 113, 13, 58, 56, DARK, LIGHT, FILL, CHECK)
 im.save('art/golem_workshop_menu.png'); im.save(f'{GUI}/golem_workshop.png')
+
+# psyco-netic: deep purple stone with light purple edges
+PD, PL, PF = (0x1c, 0x10, 0x26, 255), (0xB2, 0x5C, 0xF0, 255), (0x2c, 0x1c, 0x3a, 255)
+PCHK = ((0x34, 0x22, 0x44, 255), (0x2a, 0x1a, 0x38, 255))
+from summoner_menus import arrow  # noqa: E402
+# spell station: base + concept on the left, the spell out on the right
+im, px = base((0x3a, 0x2a, 0x48), (0x22, 0x14, 0x2e, 255), (0x52, 0x3e, 0x63, 255), PD, 53, PL)
+inset(px, 43, 25, 18, 18, PD, PL, PF); inset(px, 43, 45, 18, 18, PD, PL, PF, PCHK)
+arrow(px, 78, 36, PL)
+inset(px, 111, 31, 26, 26, PD, PL, PF)
+im.save('art/spell_station_menu.png'); im.save(f'{GUI}/spell_station.png')
+# skill station: the casting tool on the left, its 4 spell slots in a row
+im, px = base((0x3a, 0x2a, 0x48), (0x22, 0x14, 0x2e, 255), (0x52, 0x3e, 0x63, 255), PD, 59, PL)
+inset(px, 21, 30, 26, 26, PD, PL, PF)
+for i in range(4): inset(px, 70 + i * 22, 34, 18, 18, PD, PL, PF, PCHK)
+im.save('art/skill_station_menu.png'); im.save(f'{GUI}/skill_station.png')

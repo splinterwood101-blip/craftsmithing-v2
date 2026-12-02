@@ -38,17 +38,29 @@ public final class ClientSetup {
                     ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
                     ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.MINION_MIND.get(),
                     ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get(),
-                    ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get()})
+                    ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(),
+                    ModRegistry.GLOVE_CORE.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GLOVE_COVER.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
             ItemProperties.register(ModRegistry.QUIVER.get(), Craftsmithing.id("full"), (s, l, en, seed) -> QuiverItem.arrowCount(s) > 0 ? 1 : 0);
             ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::inventoryButton);
+        NeoForge.EVENT_BUS.addListener(SpellKeys::tick);
+    }
+
+    @SubscribeEvent
+    public static void keys(net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent e) { e.register(SpellKeys.SWAP); }
+
+    @SubscribeEvent
+    public static void hud(net.neoforged.neoforge.client.event.RegisterGuiLayersEvent e) {
+        e.registerAbove(net.neoforged.neoforge.client.gui.VanillaGuiLayers.FOOD_LEVEL, com.craftsmithing.Craftsmithing.id("mana"), ClientMana::render);
     }
 
     @SubscribeEvent
     public static void screens(RegisterMenuScreensEvent e) {
         e.register(ModRegistry.SMITHING_MENU.get(), ClassStationScreen::new);
+        e.register(ModRegistry.SPELL_STATION_MENU.get(), PsycoScreens.Spell::new);
+        e.register(ModRegistry.SKILL_STATION_MENU.get(), PsycoScreens.Skill::new);
         e.register(ModRegistry.ALTAR_BIND_MENU.get(), AltarBindScreen::new);
         e.register(ModRegistry.QUIVER_MENU.get(), QuiverScreen::new);
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
@@ -67,13 +79,16 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get());
     }
 
     @SubscribeEvent
     public static void entities(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModRegistry.MATERIAL_MAN.get(), MaterialManRenderer::new);
         e.registerEntityRenderer(ModRegistry.LESSER_GOLEM.get(), LesserGolemRenderer::new);
+        e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
+        e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
+        e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);
     }
 
     /** loose bow strings take their wool colour */

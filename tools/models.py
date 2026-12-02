@@ -264,7 +264,7 @@ json.dump(model, open(f'{ASSETS}/models/item/bow_string.json', 'w'), indent=1)
 
 # ---------- stations ----------
 # one smithing station makes every class's parts (the old per-class stations are kept in blockbench/ for reference)
-for name, out in (('smithing_station_t1', 'smithing_station'), ('combination_station', 'combination_station'),
+for name, out in (('smithing_station_t1', 'smithing_station'), ('combination_station', 'combination_station'), ('skill_station', 'skill_station'),
                   ('summoning_altar_t1', 'summoning_altar')):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
@@ -438,7 +438,7 @@ for src, item in (('minion_mind', 'minion_mind'), ('minion_foundation', 'minion_
 # Animated models (GeckoLib files): every group is a bone; faces, pivots and keyframes are written into a Java class
 # that client/Rig.java plays. Keyframes are used exactly as stored: they turn the same way Minecraft does (checked
 # against the golem, whose powered-down legs point the way its eyes face, and Material Man's death fall).
-def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False):
+def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False, palettes=None, raw=False):
     m = load(src)
     if prep: prep(m)
     gdefs = {g['uuid']: g for g in m['groups']}
@@ -505,7 +505,9 @@ def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False):
     lines += ['', f'    private {java_name}() {{}}', '}', '']
     open(f'src/main/java/com/craftsmithing/client/{java_name}.java', 'w').write('\n'.join(lines))
     img = images(m)[tex_index]
-    for mat, pal in MATERIALS.items(): save_tex(keep_recolour(img, pal) if keep else recolour(img, pal), tex_out(mat))
+    if raw: save_tex(img, tex_out(None))  # painted as it should look (stations): no recolouring
+    else:
+        for mat, pal in (palettes or MATERIALS).items(): save_tex(keep_recolour(img, pal) if keep else recolour(img, pal), tex_out(mat))
     return m
 
 def man_part(chain):
@@ -594,4 +596,65 @@ def golem_part(chain):
 gm = load('lesser_golem')
 used = sorted({f['texture'] for e in gm['elements'] for f in e['faces'].values() if f.get('texture') is not None})
 rig('lesser_golem', 'LesserGolemRig', golem_part, lambda mat: f'entity/lesser_golem_{mat}', prep=golem_prep, tex_index=used[0], keep=True)
+
+# ---------- psyco-netic ----------
+# concepts colour a spell's greys; spells with no concept are purple (the mind colour, from the mana bar)
+CONCEPTS = {'none': ['#D9A6FF', '#B25CF0', '#8A1FD0', '#5E0896', '#3A0154']}
+for src, item in (('psyco_glove_core', 'glove_core'), ('psyco_glove_frame', 'glove_frame'), ('psyco_glove_cover', 'glove_cover')):
+    material_icons(src, item)
+def glove_part(chain):
+    if 'core' in chain: return 0
+    if 'fram' in chain: return 1
+    return 2  # the cover
+rig('psyco_glove', 'PsycoGloveRig', glove_part, lambda mat: f'entity/psyco_glove_{mat}', tex_index=1)
+gm = load('psyco_glove')
+gd = copy.deepcopy(HANDHELD); gd.update(copy.deepcopy(gm.get('display', {})))
+gd['gui'] = {'rotation': [25, -40, 0], 'translation': [0, -1, 0], 'scale': [1.1, 1.1, 1.1]}
+gd['fixed'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
+gd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.6, 0.6, 0.6]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:entity/psyco_glove_wood'},
+           'display': gd}, open(f'{ASSETS}/models/item/psyco_glove.json', 'w'), indent=1)
+# spell bases (paper) and the spells made from them
+for name in ('bolt_base', 'blast_base'):
+    bm = simple(name, name)
+    bm.setdefault('display', {})['gui'] = centre_gui(bm, 1.0); bm['display']['fixed'] = bm['display']['gui']
+    json.dump(bm, open(f'{ASSETS}/models/item/{name}.json', 'w'), indent=1)
+for name in ('bolt_spell', 'blast_spell'):
+    sm = load(name)
+    for concept, pal in CONCEPTS.items():
+        names = [save_tex(keep_recolour(img, pal), f'item/{name}_{concept}_{i}') for i, img in enumerate(images(sm))]
+        model = convert(sm, f'item/{name}_{concept}', names)
+        model.setdefault('display', {})['gui'] = centre_gui(model, 1.0); model['display']['fixed'] = model['display']['gui']
+        json.dump(model, open(f'{ASSETS}/models/item/{name}_{concept}.json', 'w'), indent=1)
+    json.dump({'parent': f'craftsmithing:item/{name}_none'}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+pbp = turned('psyco_blueprint', 'psyco_blueprint')
+for el in pbp['elements']:
+    if any(f['texture'] == '#1' for f in el['faces'].values()):
+        el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
+json.dump(pbp, open(f'{ASSETS}/models/item/psyco_blueprint.json', 'w'), indent=1)
+# the spells in flight
+rig('bolt', 'SpellBoltRig', lambda c: 0, lambda c: f'entity/spell_bolt_{c}', palettes=CONCEPTS, keep=True)
+rig('blast_wave', 'SpellBlastRig', lambda c: 0, lambda c: f'entity/spell_blast_{c}', palettes=CONCEPTS, keep=True)
+# the spell station: an animated block (drawn in code); the item is the still model
+def station_prep(m):  # the table isn't in a group: give it a still one so it's drawn too
+    loose = [n for n in m['outliner'] if isinstance(n, str)]
+    m['groups'].append({'name': 'table', 'uuid': 'station-table', 'origin': [0, 0, 0], 'rotation': [0, 0, 0]})
+    m['outliner'] = [{'uuid': 'station-table', 'children': loose}] + [n for n in m['outliner'] if not isinstance(n, str)]
+ss = rig('spell_station_t1', 'SpellStationRig', lambda c: 0, lambda c: 'block/spell_station', raw=True, prep=station_prep)
+convert(ss, 'item/spell_station', ['craftsmithing:block/spell_station'], shift=(8, 0, 8), parent='minecraft:block/block', display=False)
+json.dump({'textures': {'particle': 'craftsmithing:block/spell_station'}}, open(f'{ASSETS}/models/block/spell_station.json', 'w'))
+
+# the mana bar: the purple fade from mana_bar.png, made long and thin (81 x 5) to sit above the hunger bar.
+# empty bar on top (rows 0-4), full bar below (rows 6-10)
+src_bar = Image.open('art/mana_bar_source.png').convert('RGBA')
+fade = [src_bar.getpixel((x, 8)) for x in range(1, src_bar.width - 1)]
+bar = Image.new('RGBA', (128, 16), (0, 0, 0, 0))
+for x in range(81):
+    for y in range(5):
+        edge = x in (0, 80) or y in (0, 4)
+        c = fade[min(len(fade) - 1, (x - 1) * len(fade) // 79)] if not edge else (0, 0, 0, 255)
+        if not edge and y == 1: c = tuple(min(255, v + 28) for v in c[:3]) + (255,)  # a little shine on top
+        dark = (0, 0, 0, 255) if edge else (0x24, 0x1d, 0x2b, 255) if y > 1 else (0x30, 0x28, 0x38, 255)
+        bar.putpixel((x, y), dark); bar.putpixel((x, y + 6), c)
+bar.save(f'{ASSETS}/textures/gui/mana_bar.png')
 print('models done')

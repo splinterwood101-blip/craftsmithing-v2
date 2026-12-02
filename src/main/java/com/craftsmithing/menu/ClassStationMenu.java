@@ -72,16 +72,16 @@ public class ClassStationMenu extends AbstractContainerMenu {
 
     public ContainerLevelAccess access() { return access; }
 
-    /** wood/stone, plus string and wool (for bow strings) */
+    /** wood/stone, plus string and wool (for bow strings) and paper (for spell bases) */
     public boolean isMaterial(ItemStack s) {
-        return PartMaterial.of(s) != null || StringMaterial.of(s) != null;
+        return PartMaterial.of(s) != null || StringMaterial.of(s) != null || s.is(net.minecraft.world.item.Items.PAPER);
     }
 
     /** what option i would make from the material in the slot (or how it looks, if the material doesn't fit it) */
     public ItemStack preview(int i) {
         PartType t = options().get(i);
         String m = t.materialFrom(input.getItem(1));
-        return t.make(m != null ? m : t.stringPart ? StringMaterial.PLAIN : PartMaterial.WOOD.id);
+        return t.make(m != null ? m : t.stringPart ? StringMaterial.PLAIN : t.paperPart ? "paper" : PartMaterial.WOOD.id);
     }
 
     /** whether option i can be made from what's in the material slot */

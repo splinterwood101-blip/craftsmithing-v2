@@ -3,6 +3,8 @@
     "craftsmithing:combination_station",
     "craftsmithing:summoning_altar",
     "craftsmithing:golem_workshop",
-    "craftsmithing:smithing_station"
+    "craftsmithing:smithing_station",
+    "craftsmithing:spell_station",
+    "craftsmithing:skill_station"
   ]
 }

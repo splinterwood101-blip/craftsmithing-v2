@@ -62,6 +62,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     public void renderByItem(ItemStack stack, ItemDisplayContext ctx, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
         VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
         if (stack.getItem() instanceof com.craftsmithing.item.SummonStaffItem) { staff(stack, ps, buf, light); return; }
+        if (stack.getItem() instanceof com.craftsmithing.item.GloveItem) { glove(stack, ps, buf, light); return; }
         if (stack.getItem() instanceof CraftedBowItem) {
             SwordParts p = CraftedBowItem.parts(stack);
             int st = stage(stack, p.bowStats().drawTicks());
@@ -102,6 +103,29 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         PartMaterial[] mats = {p.bladeMat(), p.hiltMat(), p.gripMat()};
         rig.render(ps, i -> buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
                 Craftsmithing.id("textures/entity/summon_staff_" + mats[i].id + ".png"))), 3, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, anim, t);
+        ps.popPose();
+    }
+
+    /**
+     * The psyco-netic glove (PsycoGloveRig): core, frame and cover each in their own material. While it's recharging
+     * after a cast, its core spins ("casting spell").
+     */
+    private static void glove(ItemStack stack, PoseStack ps, MultiBufferSource buf, int light) {
+        SwordParts p = com.craftsmithing.item.GloveItem.parts(stack);
+        Rig rig = PsycoGloveRig.RIG;
+        Rig.Anim anim = null;
+        float t = 0;
+        Player pl = Minecraft.getInstance().player;
+        if (pl != null && (pl.getMainHandItem() == stack || pl.getOffhandItem() == stack) && pl.getCooldowns().isOnCooldown(stack.getItem())) {
+            anim = rig.anims.get("casting spell");
+            t = (pl.tickCount + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true)) / 20f;
+        }
+        ps.pushPose();
+        ps.translate(0.5, 0.51, 0.5); // where GeckoLib puts item models, as it was laid out in Blockbench
+        ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        PartMaterial[] mats = {p.bladeMat(), p.hiltMat(), p.gripMat()};
+        rig.render(ps, i -> buf.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
+                Craftsmithing.id("textures/entity/psyco_glove_" + mats[i].id + ".png"))), 3, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, anim, t);
         ps.popPose();
     }
 

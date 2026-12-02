@@ -33,9 +33,34 @@ public final class Packets {
     }
 
     /** Player -> server: switch the summoning altar between its parts tab and its bind tab. */
+    /** server → client: the player's mana and how much they can hold */
+    public record ManaSync(float mana, float max) implements CustomPacketPayload {
+        public static final Type<ManaSync> TYPE = new Type<>(Craftsmithing.id("mana"));
+        public static final StreamCodec<ByteBuf, ManaSync> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, ManaSync::mana, ByteBufCodecs.FLOAT, ManaSync::max, ManaSync::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** client → server: pick spell slot i on the casting tool in the main hand */
+    public record SelectSpell(int slot) implements CustomPacketPayload {
+        public static final Type<SelectSpell> TYPE = new Type<>(Craftsmithing.id("select_spell"));
+        public static final StreamCodec<ByteBuf, SelectSpell> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SelectSpell::slot, SelectSpell::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
+        r.playToClient(ManaSync.TYPE, ManaSync.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientMana.receive(p)));
+        r.playToServer(SelectSpell.TYPE, SelectSpell.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (!(ctx.player() instanceof ServerPlayer sp)) return;
+            net.minecraft.world.item.ItemStack s = sp.getMainHandItem();
+            if (!(s.getItem() instanceof com.craftsmithing.item.GloveItem) || p.slot() < 0 || p.slot() >= com.craftsmithing.item.GloveItem.SLOTS) return;
+            com.craftsmithing.item.GloveItem.select(s, p.slot());
+            String slot = com.craftsmithing.item.GloveItem.spells(s).get(p.slot());
+            com.craftsmithing.spell.Spell spell = com.craftsmithing.spell.Spell.ofSlot(slot);
+            sp.displayClientMessage(spell == null ? net.minecraft.network.chat.Component.translatable("screen.craftsmithing.empty_slot")
+                    : spell.displayName(com.craftsmithing.spell.Spell.conceptOfSlot(slot)).copy().withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+        }));
         r.playToServer(ChooseClass.TYPE, ChooseClass.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) choose(sp, p.classId());
         }));

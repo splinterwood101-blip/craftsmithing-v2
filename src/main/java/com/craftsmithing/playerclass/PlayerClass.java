@@ -21,7 +21,7 @@ public enum PlayerClass {
             List.of("Damage from a safe distance", "Picking off flying and far-away mobs", "Opening fights before enemies reach you"),
             List.of("Fragile when something gets close", "Tight spaces like caves and corridors", "Runs low without arrows")),
     PSYCO_NETIC("psyco_netic", "Psyco-netic", "✦", 0x7700FF,
-            List.of(() -> ModRegistry.NOVICE_WAND_BLUEPRINT.get(), () -> ModRegistry.MIND_CLEANSER.get()),
+            List.of(() -> ModRegistry.PSYCO_BLUEPRINT.get(), () -> ModRegistry.DREAM_CHARM.get()),
             List.of("Powers that hit groups and ignore armour", "Controlling the fight (slowing, pushing, stunning)", "Clearing bad effects with the mind cleanser"),
             List.of("Mana dependent: needs mana to cast spells and a good sleep to refill it", "Needs time and focus between casts",
                     "Elements aren't a catch-all: fire spells do badly against fire enemies",
