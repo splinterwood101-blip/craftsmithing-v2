@@ -644,6 +644,11 @@ ss = rig('spell_station_t1', 'SpellStationRig', lambda c: 0, lambda c: 'block/sp
 convert(ss, 'item/spell_station', ['craftsmithing:block/spell_station'], shift=(8, 0, 8), parent='minecraft:block/block', display=False)
 json.dump({'textures': {'particle': 'craftsmithing:block/spell_station'}}, open(f'{ASSETS}/models/block/spell_station.json', 'w'))
 
+# the dream charm (the user's "dream shard")
+dm = simple('dream_shard', 'dream_charm')
+dm.setdefault('display', {})['gui'] = centre_gui(dm, 1.0); dm['display']['fixed'] = dm['display']['gui']
+json.dump(dm, open(f'{ASSETS}/models/item/dream_charm.json', 'w'), indent=1)
+
 # ---------- class banners: standing and wall, each swaying ("idle"); drawn in code ----------
 def banner_prep(m):
     station_prep(m)  # the pole and crossbars aren't in a group: give them a still one
