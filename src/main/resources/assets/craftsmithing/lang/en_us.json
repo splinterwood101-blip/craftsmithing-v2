@@ -264,9 +264,10 @@
   "tooltip.craftsmithing.concept.rot": "Rots what it hits (constructs and spirits are immune)",
   "tooltip.craftsmithing.concept_use": "Put it with a spell base in a Spell Station (used up)",
   "effect.craftsmithing.rot": "Rot",
-  "screen.craftsmithing.research_earth": "Research earth",
-  "screen.craftsmithing.research_rot": "Research rot",
-  "screen.craftsmithing.research_help": "Earth: 10 dirt + 10 stone. Rot: 20 rotten flesh. Used up whatever happens.",
   "screen.craftsmithing.research_hold": "Steady the thought",
-  "message.craftsmithing.research.done": "You grasp the %s concept: %s"
+  "message.craftsmithing.research.done": "You grasp the %s concept: %s",
+  "screen.craftsmithing.research": "Research",
+  "screen.craftsmithing.research_pick": "Pick a concept",
+  "screen.craftsmithing.research_named": "Research %s",
+  "screen.craftsmithing.research_choose": "Pick a concept from the list to see what it needs. The materials are used up whatever happens."
 }

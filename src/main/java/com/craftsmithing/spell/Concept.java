@@ -38,6 +38,23 @@ public enum Concept {
 
     Concept(String id, int difficulty, float model, ChatFormatting colour) { this.id = id; this.difficulty = difficulty; this.model = model; this.colour = colour; }
 
+    /** what one research attempt costs: an amount of items matching a test (shown as {@code icon}) */
+    public record Need(String key, net.minecraft.world.item.Item icon, java.util.function.Predicate<net.minecraft.world.item.ItemStack> test, int count) {}
+
+    /** the materials for researching this concept (none for the plain concept, which can't be researched) */
+    public java.util.List<Need> needs() {
+        return switch (this) {
+            case EARTH -> java.util.List.of(
+                    new Need("dirt", net.minecraft.world.item.Items.DIRT, s -> s.is(net.minecraft.world.item.Items.DIRT), 10),
+                    new Need("stone", net.minecraft.world.item.Items.STONE, s -> s.is(net.minecraft.world.item.Items.STONE) || s.is(net.minecraft.world.item.Items.COBBLESTONE), 10));
+            case ROT -> java.util.List.of(new Need("rotten_flesh", net.minecraft.world.item.Items.ROTTEN_FLESH, s -> s.is(net.minecraft.world.item.Items.ROTTEN_FLESH), 20));
+            default -> java.util.List.of();
+        };
+    }
+
+    /** the concepts the research station lists */
+    public static java.util.List<Concept> researchable() { return java.util.Arrays.stream(values()).filter(c -> !c.needs().isEmpty()).toList(); }
+
     public static Concept byId(String id) {
         for (Concept c : values()) if (c.id.equals(id)) return c;
         return NONE;

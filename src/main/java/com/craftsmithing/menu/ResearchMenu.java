@@ -20,7 +20,7 @@ import net.minecraft.world.item.Items;
 import javax.annotation.Nullable;
 
 /**
- * The concept research station. Put the materials in (earth: 10 dirt + 10 stone, rot: 20 rotten flesh), press
+ * The concept research station. Pick a concept from the list, put its materials in (see Concept.needs), press
  * Research, and play "steady the thought". The materials are used up whatever the result; how well you held the
  * thought sets the concept's rank: unclear, clear or focused.
  */
@@ -40,43 +40,44 @@ public class ResearchMenu extends AbstractContainerMenu {
         super(ModRegistry.RESEARCH_MENU.get(), id);
         this.access = access;
         this.player = inv.player;
-        for (int i = 0; i < 2; i++) addSlot(new Slot(input, i, 35 + i * 18, 52) {
+        for (int i = 0; i < 2; i++) addSlot(new Slot(input, i, 8 + i * 18, 84) {
             @Override public boolean mayPlace(ItemStack s) { return material(s); }
             @Override public boolean mayPickup(Player p) { return pending == null; }
         });
-        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
-        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 142));
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 118 + r * 18));
+        for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 176));
     }
 
-    public static boolean material(ItemStack s) { return s.is(Items.DIRT) || s.is(Items.STONE) || s.is(Items.COBBLESTONE) || s.is(Items.ROTTEN_FLESH); }
-
-    private int count(java.util.function.Predicate<ItemStack> p) {
-        int n = 0;
-        for (int i = 0; i < 2; i++) if (p.test(input.getItem(i))) n += input.getItem(i).getCount();
-        return n;
+    /** anything some concept's research needs */
+    public static boolean material(ItemStack s) {
+        for (Concept c : Concept.researchable()) for (Concept.Need n : c.needs()) if (n.test().test(s)) return true;
+        return false;
     }
 
-    private static boolean stone(ItemStack s) { return s.is(Items.STONE) || s.is(Items.COBBLESTONE); }
+    /** how many of a need's items are in the slots */
+    public int have(Concept.Need n) {
+        int k = 0;
+        for (int i = 0; i < 2; i++) if (n.test().test(input.getItem(i))) k += input.getItem(i).getCount();
+        return k;
+    }
 
     public boolean canResearch(Concept c) {
-        return switch (c) {
-            case EARTH -> count(s -> s.is(Items.DIRT)) >= 10 && count(ResearchMenu::stone) >= 10;
-            case ROT -> count(s -> s.is(Items.ROTTEN_FLESH)) >= 20;
-            default -> false;
-        };
+        if (c.needs().isEmpty()) return false;
+        for (Concept.Need n : c.needs()) if (have(n) < n.count()) return false;
+        return true;
     }
 
-    private void take(java.util.function.Predicate<ItemStack> p, int n) {
-        for (int i = 0; i < 2 && n > 0; i++) if (p.test(input.getItem(i))) { int k = Math.min(n, input.getItem(i).getCount()); input.removeItem(i, k); n -= k; }
+    private void take(Concept.Need n) {
+        int left = n.count();
+        for (int i = 0; i < 2 && left > 0; i++) if (n.test().test(input.getItem(i))) { int k = Math.min(left, input.getItem(i).getCount()); input.removeItem(i, k); left -= k; }
     }
 
-    /** button 0: research earth, 1: research rot. The materials go now, whatever happens next. */
+    /** button id = the concept's ordinal. The materials go now, whatever happens next. */
     @Override
     public boolean clickMenuButton(Player p, int id) {
-        Concept c = id == 0 ? Concept.EARTH : id == 1 ? Concept.ROT : null;
+        Concept c = id >= 0 && id < Concept.values().length ? Concept.values()[id] : null;
         if (c == null || pending != null || !canResearch(c)) return false;
-        if (c == Concept.EARTH) { take(s -> s.is(Items.DIRT), 10); take(ResearchMenu::stone, 10); }
-        else take(s -> s.is(Items.ROTTEN_FLESH), 20);
+        for (Concept.Need n : c.needs()) take(n);
         pending = c;
         startedAt = p.level().getGameTime();
         broadcastChanges();
