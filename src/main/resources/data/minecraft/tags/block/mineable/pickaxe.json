@@ -5,6 +5,7 @@
     "craftsmithing:golem_workshop",
     "craftsmithing:smithing_station",
     "craftsmithing:spell_station",
-    "craftsmithing:skill_station"
+    "craftsmithing:skill_station",
+    "craftsmithing:concept_research_station"
   ]
 }

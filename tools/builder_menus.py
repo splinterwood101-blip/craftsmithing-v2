@@ -35,3 +35,9 @@ im, px = base((0x3a, 0x2a, 0x48), (0x22, 0x14, 0x2e, 255), (0x52, 0x3e, 0x63, 25
 inset(px, 21, 30, 26, 26, PD, PL, PF)
 for i in range(4): inset(px, 70 + i * 22, 34, 18, 18, PD, PL, PF, PCHK)
 im.save('art/skill_station_menu.png'); im.save(f'{GUI}/skill_station.png')
+
+# concept research station: grey stone like its model, two material slots under the help text
+RD, RL, RF = (0x1e, 0x1e, 0x22, 255), (0xB9, 0xB9, 0xB9, 255), (0x31, 0x31, 0x36, 255)
+im, px = base((0x45, 0x45, 0x4a), (0x2d, 0x2d, 0x31, 255), (0x5c, 0x5c, 0x62, 255), RD, 61, RL)
+for i in range(2): inset(px, 34 + i * 18, 51, 18, 18, RD, RL, RF)
+im.save('art/concept_research_menu.png'); im.save(f'{GUI}/concept_research_station.png')

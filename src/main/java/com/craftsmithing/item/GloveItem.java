@@ -107,7 +107,7 @@ public class GloveItem extends Item {
                 player.displayClientMessage(Component.translatable("message.craftsmithing.glove.no_mana").withStyle(ChatFormatting.LIGHT_PURPLE), true);
                 return InteractionResultHolder.fail(s);
             }
-            cast(sp, Spell.conceptOfSlot(slot), damage(s, sp), player, (ServerLevel) level);
+            cast(sp, Spell.conceptOfSlot(slot), Spell.rankOfSlot(slot), damage(s, sp), player, (ServerLevel) level);
             if (!player.getAbilities().instabuild) s.setDamageValue(s.getDamageValue() + 1);
         }
         player.getCooldowns().addCooldown(this, castTicks(s));
@@ -115,15 +115,16 @@ public class GloveItem extends Item {
         return InteractionResultHolder.sidedSuccess(s, level.isClientSide);
     }
 
-    private static void cast(Spell sp, String concept, float damage, Player p, ServerLevel level) {
+    private static void cast(Spell sp, String concept, int rank, float damage, Player p, ServerLevel level) {
+        if (!"none".equals(concept)) damage *= com.craftsmithing.spell.Concept.power(rank);
         switch (sp) {
             case BOLT -> {
-                SpellBolt b = new SpellBolt(level, p, damage, concept);
+                SpellBolt b = new SpellBolt(level, p, damage, concept, rank);
                 b.shootFromRotation(p, p.getXRot(), p.getYRot(), 0, 1.6f, 0.5f);
                 level.addFreshEntity(b);
                 level.playSound(null, p.blockPosition(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.6f, 1.6f);
             }
-            case BLAST -> SpellBlast.blast(level, p, damage, concept);
+            case BLAST -> SpellBlast.blast(level, p, damage, concept, rank);
         }
     }
 

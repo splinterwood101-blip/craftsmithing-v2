@@ -1,1 +1,17 @@
-{"parent": "craftsmithing:item/bolt_spell_none"}
+{
+ "parent": "craftsmithing:item/bolt_spell_none",
+ "overrides": [
+  {
+   "predicate": {
+    "craftsmithing:concept": 0.15
+   },
+   "model": "craftsmithing:item/bolt_spell_earth"
+  },
+  {
+   "predicate": {
+    "craftsmithing:concept": 0.25
+   },
+   "model": "craftsmithing:item/bolt_spell_rot"
+  }
+ ]
+}

@@ -47,10 +47,20 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** client → server: the concept research mini game ended; held is the share of the time the thought was held */
+    public record ResearchResult(float held) implements CustomPacketPayload {
+        public static final Type<ResearchResult> TYPE = new Type<>(Craftsmithing.id("research_result"));
+        public static final StreamCodec<ByteBuf, ResearchResult> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, ResearchResult::held, ResearchResult::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
         r.playToClient(ManaSync.TYPE, ManaSync.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientMana.receive(p)));
+        r.playToServer(ResearchResult.TYPE, ResearchResult.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player().containerMenu instanceof com.craftsmithing.menu.ResearchMenu m) m.finish(Math.max(0, Math.min(1, p.held())));
+        }));
         r.playToServer(SelectSpell.TYPE, SelectSpell.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer sp)) return;
             net.minecraft.world.item.ItemStack s = sp.getMainHandItem();

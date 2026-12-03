@@ -34,9 +34,14 @@ public enum Spell {
         return null;
     }
 
-    /** a glove slot holds "spell:concept", or "" when empty */
+    /** a glove slot holds "spell:concept:rank", or "" when empty */
     @Nullable
     public static Spell ofSlot(String slot) { return slot == null || slot.isEmpty() ? null : byId(slot.split(":")[0]); }
 
     public static String conceptOfSlot(String slot) { String[] p = slot.split(":"); return p.length > 1 ? p[1] : "none"; }
+
+    public static int rankOfSlot(String slot) {
+        String[] p = slot.split(":");
+        try { return p.length > 2 ? Integer.parseInt(p[2]) : 1; } catch (NumberFormatException e) { return 1; }
+    }
 }

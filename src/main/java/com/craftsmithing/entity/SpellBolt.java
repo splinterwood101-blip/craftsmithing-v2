@@ -26,6 +26,13 @@ public class SpellBolt extends ThrowableProjectile {
 
     public SpellBolt(EntityType<? extends SpellBolt> type, Level level) { super(type, level); }
 
+    private int rank = 1;
+
+    public SpellBolt(Level level, LivingEntity owner, float damage, String concept, int rank) {
+        this(level, owner, damage, concept);
+        this.rank = rank;
+    }
+
     public SpellBolt(Level level, LivingEntity owner, float damage, String concept) {
         super(ModRegistry.SPELL_BOLT.get(), owner, level);
         this.damage = damage;
@@ -33,6 +40,15 @@ public class SpellBolt extends ThrowableProjectile {
     }
 
     public String concept() { return entityData.get(CONCEPT); }
+
+    /** the concept's colour for particles */
+    public static Vector3f colour(String concept) {
+        return switch (concept) {
+            case "earth" -> new Vector3f(0.49f, 0.35f, 0.21f);
+            case "rot" -> new Vector3f(0.40f, 0.52f, 0.17f);
+            default -> PURPLE;
+        };
+    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) { b.define(CONCEPT, "none"); }
@@ -43,29 +59,30 @@ public class SpellBolt extends ThrowableProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) level().addParticle(new DustParticleOptions(PURPLE, 0.8f), getX(), getY() + 0.1, getZ(), 0, 0, 0);
+        if (level().isClientSide) level().addParticle(new DustParticleOptions(colour(concept()), 0.8f), getX(), getY() + 0.1, getZ(), 0, 0, 0);
         else if (tickCount > 40) discard();
     }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
-        hit.getEntity().hurt(damageSources().indirectMagic(this, getOwner()), damage);
+        if (hit.getEntity().hurt(damageSources().indirectMagic(this, getOwner()), damage) && hit.getEntity() instanceof LivingEntity le)
+            com.craftsmithing.spell.Concept.byId(concept()).onHit(le, rank, 0.4, position().subtract(getDeltaMovement()), false);
     }
 
     @Override
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel sl) {
-            sl.sendParticles(new DustParticleOptions(PURPLE, 1.2f), getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.05);
+            sl.sendParticles(new DustParticleOptions(colour(concept()), 1.2f), getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.05);
             sl.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 1f, 1.2f);
             discard();
         }
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag t) { super.addAdditionalSaveData(t); t.putFloat("Damage", damage); t.putString("Concept", concept()); }
+    public void addAdditionalSaveData(CompoundTag t) { super.addAdditionalSaveData(t); t.putFloat("Damage", damage); t.putString("Concept", concept()); t.putInt("Rank", rank); }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag t) { super.readAdditionalSaveData(t); damage = t.getFloat("Damage"); entityData.set(CONCEPT, t.getString("Concept")); }
+    public void readAdditionalSaveData(CompoundTag t) { super.readAdditionalSaveData(t); damage = t.getFloat("Damage"); entityData.set(CONCEPT, t.getString("Concept")); rank = t.contains("Rank") ? t.getInt("Rank") : 1; }
 }

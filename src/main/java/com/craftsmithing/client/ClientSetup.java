@@ -41,6 +41,8 @@ public final class ClientSetup {
                     ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(),
                     ModRegistry.GLOVE_CORE.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GLOVE_COVER.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
+            for (Item page : new Item[]{ModRegistry.BOLT_SPELL.get(), ModRegistry.BLAST_SPELL.get()})
+                ItemProperties.register(page, Craftsmithing.id("concept"), (s, l, en, seed) -> com.craftsmithing.spell.Concept.byId(com.craftsmithing.item.SpellPageItem.concept(s)).model);
             ItemProperties.register(ModRegistry.QUIVER.get(), Craftsmithing.id("full"), (s, l, en, seed) -> QuiverItem.arrowCount(s) > 0 ? 1 : 0);
             ItemProperties.register(ModRegistry.HEALING_POTION.get(), Craftsmithing.id("empty"), (s, l, en, seed) -> HealingPotionItem.empty(s) ? 1 : 0);
         });
@@ -61,6 +63,7 @@ public final class ClientSetup {
         e.register(ModRegistry.SMITHING_MENU.get(), ClassStationScreen::new);
         e.register(ModRegistry.SPELL_STATION_MENU.get(), PsycoScreens.Spell::new);
         e.register(ModRegistry.SKILL_STATION_MENU.get(), PsycoScreens.Skill::new);
+        e.register(ModRegistry.RESEARCH_MENU.get(), ResearchScreen::new);
         e.register(ModRegistry.ALTAR_BIND_MENU.get(), AltarBindScreen::new);
         e.register(ModRegistry.QUIVER_MENU.get(), QuiverScreen::new);
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/concept_research_station"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/concept_research_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/concept_research_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/concept_research_station",
+      "y": 270
+    }
+  }
+}

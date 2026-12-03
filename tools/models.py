@@ -264,7 +264,7 @@ json.dump(model, open(f'{ASSETS}/models/item/bow_string.json', 'w'), indent=1)
 
 # ---------- stations ----------
 # one smithing station makes every class's parts (the old per-class stations are kept in blockbench/ for reference)
-for name, out in (('smithing_station_t1', 'smithing_station'), ('combination_station', 'combination_station'), ('skill_station', 'skill_station'),
+for name, out in (('smithing_station_t1', 'smithing_station'), ('combination_station', 'combination_station'), ('skill_station', 'skill_station'), ('concept_research_station', 'concept_research_station'),
                   ('summoning_altar_t1', 'summoning_altar')):
     m = load(name)
     names = [save_tex(img, f'block/{out}_{i}') for i, img in enumerate(images(m))]
@@ -599,7 +599,9 @@ rig('lesser_golem', 'LesserGolemRig', golem_part, lambda mat: f'entity/lesser_go
 
 # ---------- psyco-netic ----------
 # concepts colour a spell's greys; spells with no concept are purple (the mind colour, from the mana bar)
-CONCEPTS = {'none': ['#D9A6FF', '#B25CF0', '#8A1FD0', '#5E0896', '#3A0154']}
+CONCEPTS = {'none': ['#D9A6FF', '#B25CF0', '#8A1FD0', '#5E0896', '#3A0154'],
+            'earth': ['#C9A27A', '#A47A4E', '#7E5A36', '#5A3F25', '#3A2817'],
+            'rot': ['#B6D36B', '#8DAF45', '#66852C', '#45601C', '#2B3E10']}
 for src, item in (('psyco_glove_core', 'glove_core'), ('psyco_glove_frame', 'glove_frame'), ('psyco_glove_cover', 'glove_cover')):
     material_icons(src, item)
 def glove_part(chain):
@@ -626,7 +628,10 @@ for name in ('bolt_spell', 'blast_spell'):
         model = convert(sm, f'item/{name}_{concept}', names)
         model.setdefault('display', {})['gui'] = centre_gui(model, 1.0); model['display']['fixed'] = model['display']['gui']
         json.dump(model, open(f'{ASSETS}/models/item/{name}_{concept}.json', 'w'), indent=1)
-    json.dump({'parent': f'craftsmithing:item/{name}_none'}, open(f'{ASSETS}/models/item/{name}.json', 'w'))
+    # which concept powers the page picks the colours (craftsmithing:concept: none 0, earth 1, rot 2)
+    json.dump({'parent': f'craftsmithing:item/{name}_none', 'overrides': [
+        {'predicate': {'craftsmithing:concept': (i + 0.5) / 10}, 'model': f'craftsmithing:item/{name}_{c}'} for i, c in enumerate(CONCEPTS) if c != 'none']},
+        open(f'{ASSETS}/models/item/{name}.json', 'w'), indent=1)
 pbp = turned('psyco_blueprint', 'psyco_blueprint')
 for el in pbp['elements']:
     if any(f['texture'] == '#1' for f in el['faces'].values()):
@@ -643,6 +648,18 @@ def station_prep(m):  # the table isn't in a group: give it a still one so it's 
 ss = rig('spell_station_t1', 'SpellStationRig', lambda c: 0, lambda c: 'block/spell_station', raw=True, prep=station_prep)
 convert(ss, 'item/spell_station', ['craftsmithing:block/spell_station'], shift=(8, 0, 8), parent='minecraft:block/block', display=False)
 json.dump({'textures': {'particle': 'craftsmithing:block/spell_station'}}, open(f'{ASSETS}/models/block/spell_station.json', 'w'))
+
+# concepts: the user's animated concept (9 frames), coloured per concept
+cm = load('concept')
+strip = images(cm)[0]
+for concept, pal in CONCEPTS.items():
+    if concept == 'none': continue
+    tex = save_tex(keep_recolour(strip, pal), f'item/{concept}_concept')
+    json.dump({'animation': {'frametime': 2}}, open(f'{ASSETS}/textures/item/{concept}_concept.png.mcmeta', 'w'))
+    model = convert(cm, f'item/{concept}_concept', [tex], shift=(8, 0, 8))
+    model.setdefault('display', {})['gui'] = centre_gui(model, 1.3); model['display']['fixed'] = model['display']['gui']
+    model['display']['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+    json.dump(model, open(f'{ASSETS}/models/item/{concept}_concept.json', 'w'), indent=1)
 
 # the dream charm (the user's "dream shard")
 dm = simple('dream_shard', 'dream_charm')

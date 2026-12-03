@@ -54,6 +54,9 @@ public final class ModRegistry {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Craftsmithing.MODID);
     public static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, Craftsmithing.MODID);
     public static final DeferredRegister<net.minecraft.world.level.block.entity.BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Craftsmithing.MODID);
+    public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Craftsmithing.MODID);
+    /** rot: like wither, for living and organic undead things (see Concept.canRot) */
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.minecraft.world.effect.MobEffect> ROT = MOB_EFFECTS.register("rot", com.craftsmithing.spell.RotEffect::new);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Craftsmithing.MODID);
 
     // ---------- data stored on items ----------
@@ -99,6 +102,9 @@ public final class ModRegistry {
     /** On a casting tool: which slot is selected */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> GLOVE_SLOT = COMPONENTS.register("glove_slot",
             () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** On a concept or a spell page made with one: the research rank (0 unclear, 1 clear, 2 focused) */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CONCEPT_RANK = COMPONENTS.register("concept_rank",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     /** On a spell page: the concept powering it ("none" for a plain spell) */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CONCEPT = COMPONENTS.register("concept",
             () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
@@ -133,6 +139,9 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("spell_station", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.SpellStationBlock.Entity::new, SPELL_STATION.get()).build(null));
     public static final DeferredBlock<StationBlock> SKILL_STATION = BLOCKS.register("skill_station", () -> new StationBlock(StationBlock.Kind.SKILL,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredBlock<StationBlock> CONCEPT_RESEARCH_STATION = BLOCKS.register("concept_research_station", () -> new StationBlock(StationBlock.Kind.RESEARCH,
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
+    public static final DeferredItem<BlockItem> CONCEPT_RESEARCH_STATION_ITEM = ITEMS.registerSimpleBlockItem("concept_research_station", CONCEPT_RESEARCH_STATION);
     public static final DeferredItem<BlockItem> SKILL_STATION_ITEM = ITEMS.registerSimpleBlockItem("skill_station", SKILL_STATION);
     /** the class banners: each class has a standing and a wall banner, placed from one item */
     public static final java.util.Map<String, DeferredBlock<com.craftsmithing.block.ClassBannerBlock>> BANNERS = new java.util.LinkedHashMap<>(), WALL_BANNERS = new java.util.LinkedHashMap<>();
@@ -214,6 +223,8 @@ public final class ModRegistry {
     public static final DeferredItem<com.craftsmithing.item.SpellPageItem> BLAST_SPELL = ITEMS.register("blast_spell", () -> new com.craftsmithing.item.SpellPageItem(com.craftsmithing.spell.Spell.BLAST, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlueprintItem> PSYCO_BLUEPRINT = ITEMS.register("psyco_blueprint",
             () -> new BlueprintItem(StationBlock.Kind.PSYCO, List.of(PartType.GLOVE_CORE, PartType.GLOVE_FRAME, PartType.GLOVE_COVER, PartType.BOLT_BASE, PartType.BLAST_BASE), new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.craftsmithing.item.ConceptItem> EARTH_CONCEPT = ITEMS.register("earth_concept", () -> new com.craftsmithing.item.ConceptItem(com.craftsmithing.spell.Concept.EARTH, new Item.Properties()));
+    public static final DeferredItem<com.craftsmithing.item.ConceptItem> ROT_CONCEPT = ITEMS.register("rot_concept", () -> new com.craftsmithing.item.ConceptItem(com.craftsmithing.spell.Concept.ROT, new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.GloveItem> PSYCO_GLOVE = ITEMS.register("psyco_glove", () -> new com.craftsmithing.item.GloveItem(new Item.Properties().stacksTo(1)));
     /** helps mana come back (in a Curios charm slot, or anywhere in the inventory without Curios) */
     public static final DeferredItem<Item> DREAM_CHARM = ITEMS.register("dream_charm", () -> new Item(new Item.Properties().stacksTo(1)) {
@@ -243,6 +254,8 @@ public final class ModRegistry {
             () -> new MenuType<>(com.craftsmithing.menu.SpellStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.SkillStationMenu>> SKILL_STATION_MENU = MENUS.register("skill_station",
             () -> new MenuType<>(com.craftsmithing.menu.SkillStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.ResearchMenu>> RESEARCH_MENU = MENUS.register("concept_research_station",
+            () -> new MenuType<>(com.craftsmithing.menu.ResearchMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<QuiverMenu>> QUIVER_MENU = MENUS.register("quiver",
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(QuiverMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<BackpackMenu>> BACKPACK_MENU = MENUS.register("backpack",
@@ -275,14 +288,15 @@ public final class ModRegistry {
                 out.accept(BACKPACK.get());
                 out.accept(HEALING_POTION.get()); out.accept(BUILDER_GLOVE.get());
                 out.accept(PSYCO_BLUEPRINT.get()); out.accept(DREAM_CHARM.get());
-                out.accept(SPELL_STATION_ITEM.get()); out.accept(SKILL_STATION_ITEM.get());
+                out.accept(SPELL_STATION_ITEM.get()); out.accept(SKILL_STATION_ITEM.get()); out.accept(CONCEPT_RESEARCH_STATION_ITEM.get());
+                for (int r = 0; r < 3; r++) { out.accept(com.craftsmithing.item.ConceptItem.make(com.craftsmithing.spell.Concept.EARTH, r)); out.accept(com.craftsmithing.item.ConceptItem.make(com.craftsmithing.spell.Concept.ROT, r)); }
                 for (var b : BANNER_ITEMS.values()) out.accept(b.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.GloveItem.make(m, m, m));
                 for (com.craftsmithing.spell.Spell sp : com.craftsmithing.spell.Spell.values()) out.accept(com.craftsmithing.item.SpellPageItem.make(sp, "none"));
             }).build());
 
     static void register(net.neoforged.bus.api.IEventBus bus) {
-        BLOCKS.register(bus); ITEMS.register(bus); COMPONENTS.register(bus); MENUS.register(bus); ATTACHMENTS.register(bus); TABS.register(bus); ENTITIES.register(bus); BLOCK_ENTITIES.register(bus);
+        BLOCKS.register(bus); ITEMS.register(bus); COMPONENTS.register(bus); MENUS.register(bus); ATTACHMENTS.register(bus); TABS.register(bus); ENTITIES.register(bus); BLOCK_ENTITIES.register(bus); MOB_EFFECTS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(MATERIAL_MAN.get(), MaterialMan.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_GOLEM.get(), com.craftsmithing.entity.LesserGolem.createAttributes().build()));
     }

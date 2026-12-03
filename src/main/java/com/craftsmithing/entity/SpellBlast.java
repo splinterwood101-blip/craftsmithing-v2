@@ -29,7 +29,10 @@ public class SpellBlast extends Entity {
 
     public String concept() { return entityData.get(CONCEPT); }
 
-    public static void blast(ServerLevel level, Player p, float damage, String concept) {
+    public static void blast(ServerLevel level, Player p, float damage, String concept) { blast(level, p, damage, concept, 1); }
+
+    public static void blast(ServerLevel level, Player p, float damage, String concept, int rank) {
+        com.craftsmithing.spell.Concept c = com.craftsmithing.spell.Concept.byId(concept);
         Vec3 look = p.getLookAngle().multiply(1, 0, 1).normalize();
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(RANGE))) {
             if (e == p || !e.isAlive() || e.isAlliedTo(p)) continue;
@@ -37,13 +40,13 @@ public class SpellBlast extends Entity {
             Vec3 flat = to.multiply(1, 0, 1);
             if (flat.length() > RANGE + e.getBbWidth() / 2 || Math.abs(to.y) > 2.5) continue;
             if (flat.lengthSqr() > 0.01 && flat.normalize().dot(look) < 0.5) continue; // about 120° wide in front
-            if (e.hurt(level.damageSources().indirectMagic(p, p), damage)) e.knockback(0.8, -look.x, -look.z);
+            if (e.hurt(level.damageSources().indirectMagic(p, p), damage)) c.onHit(e, rank, 0.8, p.position(), true);
         }
         SpellBlast fx = new SpellBlast(ModRegistry.SPELL_BLAST.get(), level);
         fx.entityData.set(CONCEPT, concept);
         fx.moveTo(p.getX() + look.x * 0.6, p.getEyeY() - 0.55, p.getZ() + look.z * 0.6, p.getYRot(), 0);
         level.addFreshEntity(fx);
-        level.sendParticles(new DustParticleOptions(SpellBolt.PURPLE, 1.5f), p.getX() + look.x * 2, p.getEyeY() - 0.4, p.getZ() + look.z * 2, 25, 1.2, 0.3, 1.2, 0.05);
+        level.sendParticles(new DustParticleOptions(SpellBolt.colour(concept), 1.5f), p.getX() + look.x * 2, p.getEyeY() - 0.4, p.getZ() + look.z * 2, 25, 1.2, 0.3, 1.2, 0.05);
         level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.35f, 1.6f);
     }
 

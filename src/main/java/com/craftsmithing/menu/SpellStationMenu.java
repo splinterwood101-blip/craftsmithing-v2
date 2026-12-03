@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 
 import javax.annotation.Nullable;
 
-/** The spell station: a spell base + a concept makes a spell page. With no concept the spell is plain (purple). */
+/** The spell station: a spell base + a concept makes a spell page (using up one of each). With no concept the spell is plain (purple). */
 public class SpellStationMenu extends AbstractContainerMenu {
     public static final int BASE = 0, CONCEPT = 1, RESULT = 2, INV_START = 3, INV_END = 39;
     private final ContainerLevelAccess access;
@@ -30,11 +30,12 @@ public class SpellStationMenu extends AbstractContainerMenu {
         super(ModRegistry.SPELL_STATION_MENU.get(), id);
         this.access = access;
         addSlot(new Slot(input, 0, 44, 26) { @Override public boolean mayPlace(ItemStack s) { return spellOf(s) != null; } });
-        addSlot(new Slot(input, 1, 44, 46) { @Override public boolean mayPlace(ItemStack s) { return false; } }); // concepts come later
+        addSlot(new Slot(input, 1, 44, 46) { @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof com.craftsmithing.item.ConceptItem; } });
         addSlot(new Slot(result, 0, 116, 36) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
             @Override public void onTake(Player p, ItemStack s) {
                 input.removeItem(0, 1);
+                if (input.getItem(1).getItem() instanceof com.craftsmithing.item.ConceptItem) input.removeItem(1, 1); // one concept powers one spell
                 setupResult();
                 super.onTake(p, s);
             }
@@ -57,7 +58,9 @@ public class SpellStationMenu extends AbstractContainerMenu {
 
     private void setupResult() {
         Spell sp = spellOf(input.getItem(0));
-        result.setItem(0, sp == null ? ItemStack.EMPTY : SpellPageItem.make(sp, "none"));
+        ItemStack c = input.getItem(1);
+        result.setItem(0, sp == null ? ItemStack.EMPTY : c.getItem() instanceof com.craftsmithing.item.ConceptItem ci
+                ? SpellPageItem.make(sp, ci.concept.id, com.craftsmithing.item.ConceptItem.rank(c)) : SpellPageItem.make(sp, "none"));
         broadcastChanges();
     }
 
@@ -76,6 +79,8 @@ public class SpellStationMenu extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
+        } else if (s.getItem() instanceof com.craftsmithing.item.ConceptItem) {
+            if (!moveItemStackTo(s, CONCEPT, CONCEPT + 1, false)) return ItemStack.EMPTY;
         } else if (spellOf(s) != null) {
             if (!moveItemStackTo(s, BASE, BASE + 1, false)) return ItemStack.EMPTY;
         } else if (index < INV_END - 9) {
