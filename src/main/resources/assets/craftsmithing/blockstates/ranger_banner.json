@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/ranger_banner"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/ranger_banner"
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/ranger_banner"
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/ranger_banner"
+    }
+  }
+}

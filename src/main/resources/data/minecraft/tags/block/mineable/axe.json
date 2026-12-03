@@ -1,3 +1,16 @@
 {
-  "values": []
+  "values": [
+    "craftsmithing:warrior_banner",
+    "craftsmithing:warrior_wall_banner",
+    "craftsmithing:ranger_banner",
+    "craftsmithing:ranger_wall_banner",
+    "craftsmithing:psyco_banner",
+    "craftsmithing:psyco_wall_banner",
+    "craftsmithing:summoner_banner",
+    "craftsmithing:summoner_wall_banner",
+    "craftsmithing:builder_banner",
+    "craftsmithing:builder_wall_banner",
+    "craftsmithing:scavenger_banner",
+    "craftsmithing:scavenger_wall_banner"
+  ]
 }

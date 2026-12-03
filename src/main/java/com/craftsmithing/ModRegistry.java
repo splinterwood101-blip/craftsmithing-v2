@@ -134,6 +134,23 @@ public final class ModRegistry {
     public static final DeferredBlock<StationBlock> SKILL_STATION = BLOCKS.register("skill_station", () -> new StationBlock(StationBlock.Kind.SKILL,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops().noOcclusion()));
     public static final DeferredItem<BlockItem> SKILL_STATION_ITEM = ITEMS.registerSimpleBlockItem("skill_station", SKILL_STATION);
+    /** the class banners: each class has a standing and a wall banner, placed from one item */
+    public static final java.util.Map<String, DeferredBlock<com.craftsmithing.block.ClassBannerBlock>> BANNERS = new java.util.LinkedHashMap<>(), WALL_BANNERS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, DeferredItem<BlockItem>> BANNER_ITEMS = new java.util.LinkedHashMap<>();
+    static {
+        for (String cls : List.of("warrior", "ranger", "psyco", "summoner", "builder", "scavenger")) {
+            var standing = BLOCKS.register(cls + "_banner", () -> new com.craftsmithing.block.ClassBannerBlock(cls, false,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+            var wall = BLOCKS.register(cls + "_wall_banner", () -> new com.craftsmithing.block.ClassBannerBlock(cls, true,
+                    BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD).noOcclusion().noCollission().ignitedByLava()
+                            .dropsLike(BANNERS.get(cls).get())));
+            BANNERS.put(cls, standing); WALL_BANNERS.put(cls, wall);
+            BANNER_ITEMS.put(cls, ITEMS.register(cls + "_banner", () -> new net.minecraft.world.item.StandingAndWallBlockItem(standing.get(), wall.get(), new Item.Properties(), net.minecraft.core.Direction.DOWN)));
+        }
+    }
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ClassBannerBlock.Entity>> BANNER_BE =
+            BLOCK_ENTITIES.register("class_banner", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ClassBannerBlock.Entity::new,
+                    java.util.stream.Stream.concat(BANNERS.values().stream(), WALL_BANNERS.values().stream()).map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
     public static final DeferredItem<BlockItem> COMBINATION_STATION_ITEM = ITEMS.registerSimpleBlockItem("combination_station", COMBINATION_STATION);
 
     // ---------- parts, blueprints, weapons ----------
@@ -259,6 +276,7 @@ public final class ModRegistry {
                 out.accept(HEALING_POTION.get()); out.accept(BUILDER_GLOVE.get());
                 out.accept(PSYCO_BLUEPRINT.get()); out.accept(DREAM_CHARM.get());
                 out.accept(SPELL_STATION_ITEM.get()); out.accept(SKILL_STATION_ITEM.get());
+                for (var b : BANNER_ITEMS.values()) out.accept(b.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.GloveItem.make(m, m, m));
                 for (com.craftsmithing.spell.Spell sp : com.craftsmithing.spell.Spell.values()) out.accept(com.craftsmithing.item.SpellPageItem.make(sp, "none"));
             }).build());

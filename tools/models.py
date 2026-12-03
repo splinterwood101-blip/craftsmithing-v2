@@ -644,6 +644,37 @@ ss = rig('spell_station_t1', 'SpellStationRig', lambda c: 0, lambda c: 'block/sp
 convert(ss, 'item/spell_station', ['craftsmithing:block/spell_station'], shift=(8, 0, 8), parent='minecraft:block/block', display=False)
 json.dump({'textures': {'particle': 'craftsmithing:block/spell_station'}}, open(f'{ASSETS}/models/block/spell_station.json', 'w'))
 
+# ---------- class banners: standing and wall, each swaying ("idle"); drawn in code ----------
+def banner_prep(m):
+    station_prep(m)  # the pole and crossbars aren't in a group: give them a still one
+    gd = {g['uuid']: g for g in m['groups']}
+    def tilt(node, rot, origin):  # a group's own tilt (the cloth leans out 10°) goes onto its cubes
+        if isinstance(node, str):
+            e = next(x for x in m['elements'] if x['uuid'] == node)
+            if rot and any(rot) and not any(e.get('rotation') or [0, 0, 0]): e['rotation'] = list(rot); e['origin'] = list(origin)
+            return
+        g = gd[node['uuid']]
+        for c in node['children']: tilt(c, g.get('rotation') if any(g.get('rotation') or [0, 0, 0]) else rot, g['origin'] if any(g.get('rotation') or [0, 0, 0]) else origin)
+    for n in m['outliner']: tilt(n, None, None)
+BANNERS = ('warrior', 'ranger', 'psyco', 'summoner', 'builder', 'scavenger')
+for cls in BANNERS:
+    for kind in ('banner', 'wall_banner'):
+        name = f'{cls}_{kind}'
+        bm = load(name)
+        used = sorted({f['texture'] for e in bm['elements'] for f in e['faces'].values() if f.get('texture') is not None})
+        java = ''.join(w.capitalize() for w in name.split('_')) + 'Rig'
+        rm = rig(name, java, lambda c: 0, lambda c, n=name: f'block/{n}', prep=banner_prep, tex_index=used[0], raw=True)
+        convert(rm, f'item/{name}', [f'craftsmithing:block/{name}'] * len(images(rm)), shift=(8, 0, 8), parent='minecraft:block/block', display=False)
+        json.dump({'textures': {'particle': f'craftsmithing:block/{name}'}}, open(f'{ASSETS}/models/block/{name}.json', 'w'))
+    it = json.load(open(f'{ASSETS}/models/item/{cls}_banner.json'))
+    it['display'] = {'gui': {'rotation': [20, 200, 0], 'translation': [0, -3, 0], 'scale': [0.5, 0.5, 0.5]},
+                     'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.3, 0.3, 0.3]},
+                     'fixed': {'rotation': [0, 180, 0], 'translation': [0, -3, 0], 'scale': [0.5, 0.5, 0.5]},
+                     'thirdperson_righthand': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [0.375, 0.375, 0.375]},
+                     'firstperson_righthand': {'rotation': [0, 135, 0], 'translation': [0, 0, 0], 'scale': [0.4, 0.4, 0.4]},
+                     'firstperson_lefthand': {'rotation': [0, 135, 0], 'translation': [0, 0, 0], 'scale': [0.4, 0.4, 0.4]}}
+    json.dump(it, open(f'{ASSETS}/models/item/{cls}_banner.json', 'w'), indent=1)
+
 # the mana bar: the purple fade from mana_bar.png, made long and thin (81 x 5) to sit above the hunger bar.
 # empty bar on top (rows 0-4), full bar below (rows 6-10)
 src_bar = Image.open('art/mana_bar_source.png').convert('RGBA')

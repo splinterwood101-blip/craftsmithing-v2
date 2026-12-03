@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/builder_wall_banner"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/builder_wall_banner"
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/builder_wall_banner"
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/builder_wall_banner"
+    }
+  }
+}

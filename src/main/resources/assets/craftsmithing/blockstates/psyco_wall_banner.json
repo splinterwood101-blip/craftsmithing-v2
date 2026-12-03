@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/psyco_wall_banner"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/psyco_wall_banner"
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/psyco_wall_banner"
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/psyco_wall_banner"
+    }
+  }
+}

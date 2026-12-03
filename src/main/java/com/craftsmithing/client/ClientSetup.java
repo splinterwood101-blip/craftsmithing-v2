@@ -89,6 +89,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);
+        e.registerBlockEntityRenderer(ModRegistry.BANNER_BE.get(), BannerRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

@@ -236,5 +236,17 @@
   "screen.craftsmithing.slot.concept": "Concept (coming later: empty makes a plain spell)",
   "screen.craftsmithing.slot.casting_tool": "Casting tool",
   "screen.craftsmithing.slot.spell": "Spell slot %s",
-  "screen.craftsmithing.skill_help": "Put spells in the tool. Taking one out costs %s XP."
+  "screen.craftsmithing.skill_help": "Put spells in the tool. Taking one out costs %s XP.",
+  "block.craftsmithing.warrior_banner": "Warrior Banner",
+  "block.craftsmithing.warrior_wall_banner": "Warrior Banner",
+  "block.craftsmithing.ranger_banner": "Ranger Banner",
+  "block.craftsmithing.ranger_wall_banner": "Ranger Banner",
+  "block.craftsmithing.psyco_banner": "Psyco-netic Banner",
+  "block.craftsmithing.psyco_wall_banner": "Psyco-netic Banner",
+  "block.craftsmithing.summoner_banner": "Summoner Banner",
+  "block.craftsmithing.summoner_wall_banner": "Summoner Banner",
+  "block.craftsmithing.builder_banner": "Builder Banner",
+  "block.craftsmithing.builder_wall_banner": "Builder Banner",
+  "block.craftsmithing.scavenger_banner": "Scavenger Banner",
+  "block.craftsmithing.scavenger_wall_banner": "Scavenger Banner"
 }

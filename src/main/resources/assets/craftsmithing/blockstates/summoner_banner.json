@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/summoner_banner"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/summoner_banner"
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/summoner_banner"
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/summoner_banner"
+    }
+  }
+}

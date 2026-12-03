@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "craftsmithing:block/scavenger_banner"
+    },
+    "facing=east": {
+      "model": "craftsmithing:block/scavenger_banner"
+    },
+    "facing=south": {
+      "model": "craftsmithing:block/scavenger_banner"
+    },
+    "facing=west": {
+      "model": "craftsmithing:block/scavenger_banner"
+    }
+  }
+}
