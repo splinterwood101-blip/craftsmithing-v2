@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "craftsmithing:block/tin_ore"
+    }
+  }
+}

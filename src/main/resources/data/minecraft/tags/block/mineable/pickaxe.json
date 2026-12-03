@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "craftsmithing:combination_station",
     "craftsmithing:summoning_altar",
@@ -6,6 +7,20 @@
     "craftsmithing:smithing_station",
     "craftsmithing:spell_station",
     "craftsmithing:skill_station",
-    "craftsmithing:concept_research_station"
+    "craftsmithing:concept_research_station",
+    "craftsmithing:tin_ore",
+    "craftsmithing:deepslate_tin_ore",
+    "craftsmithing:tin_block",
+    "craftsmithing:raw_tin_block",
+    "craftsmithing:lead_ore",
+    "craftsmithing:deepslate_lead_ore",
+    "craftsmithing:lead_block",
+    "craftsmithing:raw_lead_block",
+    "craftsmithing:silver_ore",
+    "craftsmithing:deepslate_silver_ore",
+    "craftsmithing:silver_block",
+    "craftsmithing:raw_silver_block",
+    "craftsmithing:forge",
+    "craftsmithing:forge_part"
   ]
 }

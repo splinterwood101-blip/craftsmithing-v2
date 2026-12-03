@@ -160,6 +160,37 @@ public final class ModRegistry {
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ClassBannerBlock.Entity>> BANNER_BE =
             BLOCK_ENTITIES.register("class_banner", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ClassBannerBlock.Entity::new,
                     java.util.stream.Stream.concat(BANNERS.values().stream(), WALL_BANNERS.values().stream()).map(DeferredBlock::get).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    // ---------- metals: tin, lead and silver (copper, iron and gold are Minecraft's) ----------
+    public static final List<String> NEW_METALS = List.of("tin", "lead", "silver");
+    public static final java.util.Map<String, DeferredBlock<net.minecraft.world.level.block.Block>> ORES = new java.util.LinkedHashMap<>(), DEEPSLATE_ORES = new java.util.LinkedHashMap<>(),
+            METAL_BLOCKS = new java.util.LinkedHashMap<>(), RAW_BLOCKS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, DeferredItem<Item>> RAW = new java.util.LinkedHashMap<>(), INGOTS = new java.util.LinkedHashMap<>(), NUGGETS = new java.util.LinkedHashMap<>();
+    static {
+        for (String m : NEW_METALS) {
+            ORES.put(m, BLOCKS.registerSimpleBlock(m + "_ore", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_ORE)));
+            DEEPSLATE_ORES.put(m, BLOCKS.registerSimpleBlock("deepslate_" + m + "_ore", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE_IRON_ORE)));
+            METAL_BLOCKS.put(m, BLOCKS.registerSimpleBlock(m + "_block", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK)));
+            RAW_BLOCKS.put(m, BLOCKS.registerSimpleBlock("raw_" + m + "_block", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.RAW_IRON_BLOCK)));
+            for (var b : List.of(ORES.get(m), DEEPSLATE_ORES.get(m), METAL_BLOCKS.get(m), RAW_BLOCKS.get(m))) ITEMS.registerSimpleBlockItem(b);
+            RAW.put(m, ITEMS.registerSimpleItem("raw_" + m));
+            INGOTS.put(m, ITEMS.registerSimpleItem(m + "_ingot"));
+            NUGGETS.put(m, ITEMS.registerSimpleItem(m + "_nugget"));
+        }
+    }
+
+    // ---------- the tier 1 forge (a multiblock: see forge/ForgeLayout) ----------
+    public static final DeferredBlock<com.craftsmithing.block.ForgeBlock> FORGE = BLOCKS.register("forge", () -> new com.craftsmithing.block.ForgeBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f, 6f).sound(SoundType.DEEPSLATE_BRICKS).noOcclusion()
+                    .lightLevel(st -> st.getValue(com.craftsmithing.block.ForgeBlock.LIT) ? 13 : 0)));
+    public static final DeferredBlock<com.craftsmithing.block.ForgePartBlock> FORGE_PART = BLOCKS.register("forge_part", () -> new com.craftsmithing.block.ForgePartBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f, 6f).sound(SoundType.DEEPSLATE_BRICKS).noOcclusion()));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ForgeBlock.Entity>> FORGE_BE =
+            BLOCK_ENTITIES.register("forge", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgeBlock.Entity::new, FORGE.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ForgePartBlock.Entity>> FORGE_PART_BE =
+            BLOCK_ENTITIES.register("forge_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgePartBlock.Entity::new, FORGE_PART.get()).build(null));
+    public static final DeferredItem<com.craftsmithing.item.ForgeBlueprintItem> FORGE_BLUEPRINT = ITEMS.register("forge_blueprint",
+            () -> new com.craftsmithing.item.ForgeBlueprintItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
+
     public static final DeferredItem<BlockItem> COMBINATION_STATION_ITEM = ITEMS.registerSimpleBlockItem("combination_station", COMBINATION_STATION);
 
     // ---------- parts, blueprints, weapons ----------
@@ -263,6 +294,9 @@ public final class ModRegistry {
     public static final DeferredHolder<MenuType<?>, MenuType<CombinationStationMenu>> COMBINATION_MENU = MENUS.register("combination_station",
             () -> new MenuType<>(CombinationStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.ForgeMenu>> FORGE_MENU = MENUS.register("forge",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.craftsmithing.menu.ForgeMenu::new));
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.craftsmithing")).icon(() -> CraftedSwordItem.make(PartMaterial.STONE, PartMaterial.WOOD, PartMaterial.WOOD))
             .displayItems((p, out) -> {
@@ -293,6 +327,11 @@ public final class ModRegistry {
                 for (var b : BANNER_ITEMS.values()) out.accept(b.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.GloveItem.make(m, m, m));
                 for (com.craftsmithing.spell.Spell sp : com.craftsmithing.spell.Spell.values()) out.accept(com.craftsmithing.item.SpellPageItem.make(sp, "none"));
+                out.accept(FORGE_BLUEPRINT.get());
+                for (String m : NEW_METALS) {
+                    out.accept(ORES.get(m).get()); out.accept(DEEPSLATE_ORES.get(m).get()); out.accept(RAW.get(m).get()); out.accept(RAW_BLOCKS.get(m).get());
+                    out.accept(INGOTS.get(m).get()); out.accept(NUGGETS.get(m).get()); out.accept(METAL_BLOCKS.get(m).get());
+                }
             }).build());
 
     static void register(net.neoforged.bus.api.IEventBus bus) {

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "craftsmithing:tin_ore",
+    "craftsmithing:deepslate_tin_ore",
+    "craftsmithing:tin_block",
+    "craftsmithing:raw_tin_block",
+    "craftsmithing:lead_ore",
+    "craftsmithing:deepslate_lead_ore",
+    "craftsmithing:lead_block",
+    "craftsmithing:raw_lead_block"
+  ]
+}

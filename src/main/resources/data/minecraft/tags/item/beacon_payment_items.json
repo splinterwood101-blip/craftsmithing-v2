@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "craftsmithing:tin_ingot",
+    "craftsmithing:lead_ingot",
+    "craftsmithing:silver_ingot"
+  ]
+}

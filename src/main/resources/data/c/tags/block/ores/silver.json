@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "craftsmithing:silver_ore",
+    "craftsmithing:deepslate_silver_ore"
+  ]
+}

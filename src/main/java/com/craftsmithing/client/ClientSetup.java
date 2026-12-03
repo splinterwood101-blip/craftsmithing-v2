@@ -48,6 +48,7 @@ public final class ClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::inventoryButton);
         NeoForge.EVENT_BUS.addListener(SpellKeys::tick);
+        NeoForge.EVENT_BUS.addListener(ForgeGhost::render);
     }
 
     @SubscribeEvent
@@ -69,6 +70,7 @@ public final class ClientSetup {
         e.register(ModRegistry.BACKPACK_MENU.get(), BackpackScreen::new);
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
         e.register(ModRegistry.WORKSHOP_MENU.get(), GolemWorkshopScreen::new);
+        e.register(ModRegistry.FORGE_MENU.get(), ForgeScreen::new);
     }
 
     @SubscribeEvent
@@ -93,6 +95,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);
         e.registerBlockEntityRenderer(ModRegistry.BANNER_BE.get(), BannerRenderer::new);
+        e.registerBlockEntityRenderer(ModRegistry.FORGE_BE.get(), ForgeRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

@@ -26,6 +26,7 @@ public class Craftsmithing {
         NeoForge.EVENT_BUS.addListener(Craftsmithing::respawn);
         NeoForge.EVENT_BUS.addListener(Craftsmithing::slept);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.mana.Mana::tick);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.forge.ForgeEvents::rightClick);
     }
 
     /** First time in a world (no class yet): show the class picker. Every time: tell the player's game their class. */

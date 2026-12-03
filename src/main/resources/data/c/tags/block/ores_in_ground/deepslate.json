@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "craftsmithing:deepslate_tin_ore",
+    "craftsmithing:deepslate_lead_ore",
+    "craftsmithing:deepslate_silver_ore"
+  ]
+}

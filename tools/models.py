@@ -710,4 +710,15 @@ for x in range(81):
         dark = (0, 0, 0, 255) if edge else (0x24, 0x1d, 0x2b, 255) if y > 1 else (0x30, 0x28, 0x38, 255)
         bar.putpixel((x, y), dark); bar.putpixel((x, y + 6), c)
 bar.save(f'{ASSETS}/textures/gui/mana_bar.png')
+
+# ---------- the tier 1 forge: unlit and burning (its fire is animated), drawn in code from the block atlas ----------
+rig('forge_t1_unlit', 'ForgeUnlitRig', lambda c: 0, lambda c: 'block/forge_unlit', raw=True, prep=station_prep)
+rig('forge_t1_active', 'ForgeActiveRig', lambda c: 0, lambda c: 'block/forge_active', raw=True, prep=station_prep)
+json.dump({'animation': {'frametime': 3}}, open(f'{ASSETS}/textures/block/forge_active.png.mcmeta', 'w'))
+# the forge blueprint: the drawing sheet lifted a hair off the paper, like the other blueprints
+fbp = turned('forge_blueprint', 'forge_blueprint')
+for el in fbp['elements']:
+    if any(f['texture'] == '#1' for f in el['faces'].values()):
+        el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
+json.dump(fbp, open(f'{ASSETS}/models/item/forge_blueprint.json', 'w'), indent=1)
 print('models done')
