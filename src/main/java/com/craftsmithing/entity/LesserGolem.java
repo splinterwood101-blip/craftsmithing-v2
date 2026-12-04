@@ -66,6 +66,16 @@ public class LesserGolem extends TamableAnimal {
     private static final double GUARD_RANGE = 16;
     /** attack animation lengths in ticks: attacking, attacking_2, attack_3 */
     public static final int[] ATTACK_TICKS = {15, 10, 20};
+    /** Treat Time at the bounding station: 0 not playing, else BoundingStationBlock.Entity's phase */
+    private static final EntityDataAccessor<Integer> BOND = SynchedEntityData.defineId(LesserGolem.class, EntityDataSerializers.INT);
+    /** client: ticks since the bond phase last changed, for its animation */
+    public int bondTicks;
+    private int lastBond;
+    public int bond() { return entityData.get(BOND); }
+    public void setBond(int s) { entityData.set(BOND, s); }
+    /** XP its core has earned at the bounding station; it goes with the core when it drops */
+    private int coreXp;
+    public int addCoreXp(int n) { coreXp += n; return coreXp; }
     private int attackTicks = 20;
     @Nullable private BlockPos home;
     /** client: which attack animation is playing and how many ticks are left */
@@ -81,7 +91,7 @@ public class LesserGolem extends TamableAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(LOWER, "wood").define(TORSO, "wood").define(ARMS, "wood").define(LEGS, "wood").define(CORE, "").define(GUARDING, false);
+        b.define(LOWER, "wood").define(TORSO, "wood").define(ARMS, "wood").define(LEGS, "wood").define(CORE, "").define(GUARDING, false).define(BOND, 0);
     }
 
     /** a fresh body from the workshop: powered down until it gets a core */
@@ -182,7 +192,11 @@ public class LesserGolem extends TamableAnimal {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) { if (attackAnim > 0) attackAnim--; return; }
+        if (level().isClientSide) {
+            if (attackAnim > 0) attackAnim--;
+            if (bond() != lastBond) { lastBond = bond(); bondTicks = 0; } else bondTicks++;
+            return;
+        }
         // a guard won't chase too far from its spot
         if (home != null && getTarget() != null && getTarget().distanceToSqr(home.getCenter()) > (GUARD_RANGE + 4) * (GUARD_RANGE + 4)) setTarget(null);
     }
@@ -225,6 +239,7 @@ public class LesserGolem extends TamableAnimal {
         if (!powered() && held.is(ModRegistry.SMALL_GOLEM_CORE.get())) {
             if (!client) {
                 entityData.set(CORE, PartItem.material(held).id);
+                coreXp = held.getOrDefault(ModRegistry.TRAINING_XP.get(), 0);
                 setTame(true, false);
                 setOwnerUUID(player.getUUID());
                 applyStats();
@@ -284,7 +299,11 @@ public class LesserGolem extends TamableAnimal {
 
     @Override
     public void die(DamageSource src) {
-        if (!level().isClientSide && core() != null) spawnAtLocation(PartType.SMALL_GOLEM_CORE.make(core()));
+        if (!level().isClientSide && core() != null) {
+            ItemStack c = PartType.SMALL_GOLEM_CORE.make(core());
+            if (coreXp > 0) c.set(ModRegistry.TRAINING_XP.get(), coreXp);
+            spawnAtLocation(c);
+        }
         skipDropExperience();
         super.die(src);
     }
@@ -306,7 +325,7 @@ public class LesserGolem extends TamableAnimal {
     public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
         t.putString("Lower", entityData.get(LOWER)); t.putString("Torso", entityData.get(TORSO)); t.putString("Arms", entityData.get(ARMS));
-        t.putString("Legs", entityData.get(LEGS)); t.putString("Core", entityData.get(CORE)); t.putBoolean("Guarding", guarding());
+        t.putString("Legs", entityData.get(LEGS)); t.putString("Core", entityData.get(CORE)); t.putBoolean("Guarding", guarding()); t.putInt("CoreXp", coreXp);
         if (home != null) t.put("Home", NbtUtils.writeBlockPos(home));
     }
 
@@ -314,7 +333,7 @@ public class LesserGolem extends TamableAnimal {
     public void readAdditionalSaveData(CompoundTag t) {
         super.readAdditionalSaveData(t);
         entityData.set(LOWER, t.getString("Lower")); entityData.set(TORSO, t.getString("Torso")); entityData.set(ARMS, t.getString("Arms"));
-        entityData.set(LEGS, t.getString("Legs")); entityData.set(CORE, t.getString("Core")); entityData.set(GUARDING, t.getBoolean("Guarding"));
+        entityData.set(LEGS, t.getString("Legs")); entityData.set(CORE, t.getString("Core")); entityData.set(GUARDING, t.getBoolean("Guarding")); coreXp = t.getInt("CoreXp");
         home = NbtUtils.readBlockPos(t, "Home").orElse(null);
         attackTicks = GolemStats.of(lower(), torso(), arms(), legs(), core()).attackTicks();
     }

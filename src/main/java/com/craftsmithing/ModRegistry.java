@@ -208,6 +208,15 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("forge", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgeBlock.Entity::new, FORGE.get()).build(null));
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ForgePartBlock.Entity>> FORGE_PART_BE =
             BLOCK_ENTITIES.register("forge_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgePartBlock.Entity::new, FORGE_PART.get()).build(null));
+    // ---------- the tier 1 bounding station (see bonding/BondLayout) ----------
+    public static final DeferredBlock<com.craftsmithing.block.BoundingStationBlock> BOUNDING_STATION = BLOCKS.register("bounding_station", () -> new com.craftsmithing.block.BoundingStationBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
+    public static final DeferredBlock<com.craftsmithing.block.BoundingSeatBlock> BOUNDING_SEAT = BLOCKS.register("bounding_seat", () -> new com.craftsmithing.block.BoundingSeatBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8f).sound(SoundType.WOOL).noOcclusion()));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.BoundingStationBlock.Entity>> BOUNDING_STATION_BE =
+            BLOCK_ENTITIES.register("bounding_station", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.BoundingStationBlock.Entity::new, BOUNDING_STATION.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.BoundingSeatBlock.Entity>> BOUNDING_SEAT_BE =
+            BLOCK_ENTITIES.register("bounding_seat", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.BoundingSeatBlock.Entity::new, BOUNDING_SEAT.get()).build(null));
     // ---------- the tier 1 training yard (see training/YardLayout) ----------
     public static final DeferredBlock<com.craftsmithing.block.TrainingYardBlock> TRAINING_YARD = BLOCKS.register("training_yard", () -> new com.craftsmithing.block.TrainingYardBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion()));

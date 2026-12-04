@@ -68,6 +68,31 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** server → client: Treat Time at a bounding station. phase 0 = over (close the screen), 1 = it wants treat
+     *  `wanted` (an index into Bonding.FOODS/MATERIALS) and you have `ticks` to pick from options o0-o2, 2 = picked/missed, wait */
+    public record BondState(int phase, int wanted, int o0, int o1, int o2, int ticks, boolean golem) implements CustomPacketPayload {
+        public static final Type<BondState> TYPE = new Type<>(Craftsmithing.id("bond_state"));
+        public static final StreamCodec<ByteBuf, BondState> CODEC = StreamCodec.of((buf, v) -> {
+            buf.writeByte(v.phase); buf.writeByte(v.wanted); buf.writeByte(v.o0); buf.writeByte(v.o1); buf.writeByte(v.o2);
+            buf.writeInt(v.ticks); buf.writeBoolean(v.golem);
+        }, buf -> new BondState(buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readInt(), buf.readBoolean()));
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** client → server: picked treat option 0-2 */
+    public record BondPick(int option) implements CustomPacketPayload {
+        public static final Type<BondPick> TYPE = new Type<>(Craftsmithing.id("bond_pick"));
+        public static final StreamCodec<ByteBuf, BondPick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, BondPick::option, BondPick::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** client → server: Escape was pressed, stop Treat Time */
+    public record StopBonding(boolean unused) implements CustomPacketPayload {
+        public static final Type<StopBonding> TYPE = new Type<>(Craftsmithing.id("stop_bonding"));
+        public static final StreamCodec<ByteBuf, StopBonding> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, StopBonding::unused, StopBonding::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
@@ -75,6 +100,15 @@ public final class Packets {
         r.playToClient(TrainingState.TYPE, TrainingState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientTraining.receive(p.active())));
         r.playToServer(StopTraining.TYPE, StopTraining.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.training.Training.stop(sp);
+        }));
+        r.playToClient(BondState.TYPE, BondState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.receive(p)));
+        r.playToServer(BondPick.TYPE, BondPick.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            var be = com.craftsmithing.bonding.Bonding.station(ctx.player());
+            if (be != null) be.pick(ctx.player(), p.option());
+        }));
+        r.playToServer(StopBonding.TYPE, StopBonding.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            var be = com.craftsmithing.bonding.Bonding.station(ctx.player());
+            if (be != null) be.stop();
         }));
         r.playToServer(ResearchResult.TYPE, ResearchResult.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof com.craftsmithing.menu.ResearchMenu m) m.finish(Math.max(0, Math.min(1, p.held())));

@@ -24,6 +24,9 @@ public class LesserGolemRenderer extends EntityRenderer<LesserGolem> {
     public LesserGolemRenderer(EntityRendererProvider.Context ctx) { super(ctx); shadowRadius = 0.5f; }
 
     public static ResourceLocation texture(PartMaterial m) { return Craftsmithing.id("textures/entity/lesser_golem_" + m.id + ".png"); }
+    public static ResourceLocation happy(PartMaterial m) { return Craftsmithing.id("textures/entity/lesser_golem_" + m.id + "_happy.png"); }
+    /** Treat Time animations, by BoundingStationBlock.Entity phase */
+    static final String[] BOND = {null, "wanting_item", "eating", "happy", "wrong"};
 
     @Override
     public ResourceLocation getTextureLocation(LesserGolem e) { return texture(e.torso()); }
@@ -41,14 +44,16 @@ public class LesserGolemRenderer extends EntityRenderer<LesserGolem> {
         Rig.Anim anim; float t = age;
         if (e.deathTime > 0) { anim = rig.anims.get("death"); t = (e.deathTime + pt) / 20f; }
         else if (!e.powered()) anim = rig.anims.get("powerd_down/on the station");
+        else if (e.bond() > 0 && e.bond() < BOND.length) { anim = rig.anims.get(BOND[e.bond()]); t = (e.bondTicks + pt) / 20f; }
         else if (e.attackAnim > 0) { anim = rig.anims.get(ATTACKS[e.attackKind]); t = (LesserGolem.ATTACK_TICKS[e.attackKind] - e.attackAnim + pt) / 20f; }
-        else if (e.isInSittingPose()) anim = rig.anims.get("resting");
+        else if (e.isInSittingPose()) anim = rig.anims.get("sitting");
         else if (e.walkAnimation.speed(pt) > 0.05f) anim = rig.anims.get("walking");
         else anim = rig.anims.get(e.guarding() ? "idle" : "idle_2");
         PartMaterial core = e.core();
         PartMaterial[] mats = {e.lower(), e.torso(), e.arms(), e.legs(), core == null ? PartMaterial.WOOD : core};
         // part 4 is the core: left out while there isn't one
-        rig.render(ps, p -> buf.getBuffer(RenderType.entityCutoutNoCull(texture(mats[p]))), core == null ? 4 : 5, light, LivingEntityRenderer.getOverlayCoords(e, 0), anim, t);
+        boolean glad = e.bond() == 2 || e.bond() == 3;
+        rig.render(ps, p -> buf.getBuffer(RenderType.entityCutoutNoCull(glad ? happy(mats[p]) : texture(mats[p]))), core == null ? 4 : 5, light, LivingEntityRenderer.getOverlayCoords(e, 0), anim, t);
         ps.popPose();
         super.render(e, yaw, pt, ps, buf, light);
     }

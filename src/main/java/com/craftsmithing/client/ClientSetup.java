@@ -99,6 +99,7 @@ public final class ClientSetup {
         e.registerBlockEntityRenderer(ModRegistry.BANNER_BE.get(), BannerRenderer::new);
         e.registerBlockEntityRenderer(ModRegistry.FORGE_BE.get(), ForgeRenderer::new);
         e.registerBlockEntityRenderer(ModRegistry.TRAINING_YARD_BE.get(), TrainingYardRenderer::new);
+        e.registerBlockEntityRenderer(ModRegistry.BOUNDING_STATION_BE.get(), BoundingStationRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

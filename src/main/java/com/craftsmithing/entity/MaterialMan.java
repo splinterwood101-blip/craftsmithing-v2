@@ -45,6 +45,13 @@ public class MaterialMan extends TamableAnimal {
     private static final EntityDataAccessor<String> MIND = SynchedEntityData.defineId(MaterialMan.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> FOUNDATION = SynchedEntityData.defineId(MaterialMan.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> LIMBS = SynchedEntityData.defineId(MaterialMan.class, EntityDataSerializers.STRING);
+    /** Treat Time at the bounding station: 0 not playing, else BoundingStationBlock.Entity's phase */
+    private static final EntityDataAccessor<Integer> BOND = SynchedEntityData.defineId(MaterialMan.class, EntityDataSerializers.INT);
+    /** client: ticks since the bond phase last changed, for its animation */
+    public int bondTicks;
+    private int lastBond;
+    public int bond() { return entityData.get(BOND); }
+    public void setBond(int s) { entityData.set(BOND, s); }
     private int attackTicks = 20, respawnTicks = 600;
     /** client: counts down while the attack animation plays */
     public int attackAnim;
@@ -59,7 +66,7 @@ public class MaterialMan extends TamableAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(MIND, "wood").define(FOUNDATION, "wood").define(LIMBS, "wood");
+        b.define(MIND, "wood").define(FOUNDATION, "wood").define(LIMBS, "wood").define(BOND, 0);
     }
 
     /** called once when summoned: who owns him and what he's made of */
@@ -99,7 +106,11 @@ public class MaterialMan extends TamableAnimal {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) { if (attackAnim > 0) attackAnim--; return; }
+        if (level().isClientSide) {
+            if (attackAnim > 0) attackAnim--;
+            if (bond() != lastBond) { lastBond = bond(); bondTicks = 0; } else bondTicks++;
+            return;
+        }
         // summons only stay while their owner is here and still carries a bound staff
         if (tickCount % 20 == 0) {
             LivingEntity owner = getOwner();

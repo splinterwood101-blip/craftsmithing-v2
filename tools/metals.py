@@ -124,11 +124,11 @@ for g, (count, size, lo, hi) in GEMS.items():
                                                                     'features': f'craftsmithing:ore_{g}', 'step': 'underground_ores'})
 
 # the forge: drawn in code, so its blocks only need a particle texture
-for b in ('forge', 'forge_part', 'training_yard', 'training_dummy_part'):
+for b in ('forge', 'forge_part', 'training_yard', 'training_dummy_part', 'bounding_station', 'bounding_seat'):
     put(f'{A}/models/block/{b}.json', {'textures': {'particle': 'minecraft:block/deepslate_bricks'}})
     put(f'{A}/blockstates/{b}.json', {'multipart': [{'apply': {'model': f'craftsmithing:block/{b}'}}]})  # every state looks the same
 pickaxe += ['craftsmithing:forge', 'craftsmithing:forge_part']
-merge_tag(f'{D}/minecraft/tags/block/mineable/axe.json', ['craftsmithing:training_yard', 'craftsmithing:training_dummy_part'])
+merge_tag(f'{D}/minecraft/tags/block/mineable/axe.json', ['craftsmithing:training_yard', 'craftsmithing:training_dummy_part', 'craftsmithing:bounding_station', 'craftsmithing:bounding_seat'])
 merge_tag(f'{D}/minecraft/tags/block/mineable/pickaxe.json', pickaxe)
 merge_tag(f'{D}/minecraft/tags/block/needs_stone_tool.json', stone)
 merge_tag(f'{D}/minecraft/tags/block/needs_iron_tool.json', iron)
@@ -192,6 +192,25 @@ lang.update({
     'message.craftsmithing.training.wrong_side': 'Wrong side! The dummy got you',
     'message.craftsmithing.training.dummy': '<Training Dummy> %s',
     'message.craftsmithing.training.dummy.rest': "You're worn out! Go get some sleep and come back with more energy.",
+    'station.craftsmithing.bounding_station': 'Bounding Station',
+    'station.craftsmithing.bounding_station.needs': '5 Planks, 2 Blocks of Topaz, 2 Blocks of Sapphire (on opposite corners), then 2 Wool on top either side of the middle. Build it by crouching and right-clicking a wool.',
+    'block.craftsmithing.bounding_station': 'Bounding Station', 'block.craftsmithing.bounding_seat': 'Bounding Station',
+    'message.craftsmithing.bonding.missing': '%s blocks are still missing or wrong for the bounding station',
+    'message.craftsmithing.bonding.built': 'The bounding station is built! Bring your Material Man or golem and right-click a seat',
+    'message.craftsmithing.bonding.start': 'Treat Time with your %s! Pick the treat it wants. Press Escape to stop',
+    'message.craftsmithing.bonding.busy': 'Someone else is playing here',
+    'message.craftsmithing.bonding.floor': "The bounding station's floor isn't whole",
+    'message.craftsmithing.bonding.no_minion': 'Bring your Material Man or a powered golem of yours close by first',
+    'message.craftsmithing.bonding.none_left': "You don't have any of that left",
+    'message.craftsmithing.bonding.right_staff': 'Yum! Staff XP: %s',
+    'message.craftsmithing.bonding.right_core': 'Yum! Core XP: %s',
+    'message.craftsmithing.bonding.wrong': "That's not what it wanted!",
+    'message.craftsmithing.bonding.too_slow': 'Too slow! It got grumpy waiting',
+    'message.craftsmithing.bonding.speaks': '<%s> %s',
+    'message.craftsmithing.bonding.tired': "I'm so tired... let's play again after you get some sleep.",
+    'screen.craftsmithing.bonding': 'Treat Time',
+    'screen.craftsmithing.bonding.pick': 'What does it want? Click a treat or press 1-3',
+    'screen.craftsmithing.bonding.wait': '...',
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })

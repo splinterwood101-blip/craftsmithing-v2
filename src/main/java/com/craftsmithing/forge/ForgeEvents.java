@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Crouch + right-click a blast furnace (forge) or a pumpkin (training yard) with an empty hand to build the station. */
+/** Crouch + right-click a blast furnace (forge), a pumpkin (training yard) or a wool seat (bounding station) with an empty hand to build the station. */
 public final class ForgeEvents {
     public static void rightClick(PlayerInteractEvent.RightClickBlock e) {
         Player p = e.getEntity();
@@ -22,6 +22,7 @@ public final class ForgeEvents {
         BlockPos pos = e.getPos();
         if (e.getHand() != InteractionHand.MAIN_HAND || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return;
         if (com.craftsmithing.training.YardLayout.fits(com.craftsmithing.training.YardLayout.Role.HEAD, level.getBlockState(pos), true)) { yard(e, p, level, pos); return; }
+        if (level.getBlockState(pos).is(net.minecraft.tags.BlockTags.WOOL)) { bounding(e, p, level, pos); return; }
         if (!level.getBlockState(pos).is(Blocks.BLAST_FURNACE)) return;
         Direction facing = ForgeLayout.bestFacing(level, pos);
         int wrong = ForgeLayout.wrong(level, pos, facing);
@@ -52,6 +53,24 @@ public final class ForgeEvents {
         level.playSound(null, head, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
         if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, head.getX() + 0.5, head.getY(), head.getZ() + 0.5, 20, 0.8, 1.2, 0.8, 0.02);
         p.displayClientMessage(Component.translatable("message.craftsmithing.training.built"), true);
+    }
+
+    /** crouch + right-click one of the bounding station's wool seats: build it */
+    private static void bounding(PlayerInteractEvent.RightClickBlock e, Player p, Level level, BlockPos wool) {
+        Object[] found = com.craftsmithing.bonding.BondLayout.find(level, wool, p.position());
+        if (found == null) return;   // just wool
+        BlockPos anchor = (BlockPos) found[0];
+        Direction facing = (Direction) found[1];
+        int wrong = com.craftsmithing.bonding.BondLayout.wrong(level, anchor, facing);
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+        if (level.isClientSide) return;
+        if (wrong > 0) { p.displayClientMessage(Component.translatable("message.craftsmithing.bonding.missing", wrong), true); return; }
+        com.craftsmithing.bonding.BondLayout.form(level, anchor, facing);
+        level.playSound(null, wool, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
+        level.playSound(null, wool, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 1.2f);
+        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, anchor.getX() + 0.5, anchor.getY() + 1.5, anchor.getZ() + 0.5, 8, 1.0, 0.4, 1.0, 0.02);
+        p.displayClientMessage(Component.translatable("message.craftsmithing.bonding.built"), true);
     }
 
     private ForgeEvents() {}

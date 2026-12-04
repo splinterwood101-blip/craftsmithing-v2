@@ -1,6 +1,7 @@
 package com.craftsmithing.station;
 
 import com.craftsmithing.ModRegistry;
+import com.craftsmithing.bonding.BondLayout;
 import com.craftsmithing.forge.ForgeLayout;
 import com.craftsmithing.training.YardLayout;
 import net.minecraft.core.BlockPos;
@@ -13,7 +14,7 @@ import java.util.List;
 
 /** The stations the Tier 1 Station Blueprints can show the outline of. */
 public enum StationPlan {
-    FORGE("forge"), TRAINING_YARD("training_yard");
+    FORGE("forge"), TRAINING_YARD("training_yard"), BOUNDING_STATION("bounding_station");
 
     public final String id;
     StationPlan(String id) { this.id = id; }
@@ -28,6 +29,20 @@ public enum StationPlan {
             for (ForgeLayout.Cell c : ForgeLayout.CELLS) {
                 BlockPos p = ForgeLayout.world(anchor, facing, c);
                 out.add(new Spot(p, ForgeLayout.shown(c.role(), facing), ForgeLayout.fits(c.role(), level.getBlockState(p))));
+            }
+        } else if (this == BOUNDING_STATION) {
+            int a = 0, b = 0;
+            for (BondLayout.Cell c : BondLayout.CELLS) {
+                BlockState s = level.getBlockState(BondLayout.world(anchor, facing, c));
+                if (BondLayout.fits(c.role(), s, true)) a++;
+                if (BondLayout.fits(c.role(), s, false)) b++;
+            }
+            boolean aTopaz = a >= b;
+            for (BondLayout.Cell c : BondLayout.CELLS) {
+                BlockPos p = BondLayout.world(anchor, facing, c);
+                BlockState now = level.getBlockState(p);
+                boolean ok = BondLayout.fits(c.role(), now, aTopaz) || (c.role().seat() && (now.is(ModRegistry.BOUNDING_STATION.get()) || now.is(ModRegistry.BOUNDING_SEAT.get())));
+                out.add(new Spot(p, BondLayout.shown(c.role(), aTopaz), ok));
             }
         } else {
             // the gem corners can go either way round: go by whichever way has more right already
@@ -51,9 +66,14 @@ public enum StationPlan {
 
     /** has the station here been built? */
     public boolean built(Level level, BlockPos anchor) {
-        return this == FORGE ? level.getBlockState(anchor).is(ModRegistry.FORGE.get()) : level.getBlockState(anchor.above()).is(ModRegistry.TRAINING_YARD.get());
+        if (this == FORGE) return level.getBlockState(anchor).is(ModRegistry.FORGE.get());
+        if (this == BOUNDING_STATION) {
+            for (Direction d : Direction.Plane.HORIZONTAL) if (level.getBlockState(anchor.above().relative(d)).is(ModRegistry.BOUNDING_STATION.get())) return true;
+            return false;
+        }
+        return level.getBlockState(anchor.above()).is(ModRegistry.TRAINING_YARD.get());
     }
 
     /** the block to crouch + right-click to build it */
-    public String keyBlock() { return this == FORGE ? "blast_furnace" : "pumpkin"; }
+    public String keyBlock() { return switch (this) { case FORGE -> "blast_furnace"; case TRAINING_YARD -> "pumpkin"; case BOUNDING_STATION -> "white_wool"; }; }
 }

@@ -514,7 +514,9 @@ def man_part(chain):
     if any('mind' in n for n in chain): return 0
     if any('foudation' in n or 'foundation' in n for n in chain): return 1
     return 2
-rig('material_man', 'MaterialManRig', man_part, lambda mat: f'entity/material_man_{mat}')
+# textures: [happy, normale]; the happy one is swapped in while he eats and cheers at the bounding station
+mmr = rig('material_man', 'MaterialManRig', man_part, lambda mat: f'entity/material_man_{mat}', tex_index=1)
+for mat, pal in MATERIALS.items(): save_tex(recolour(images(mmr)[0], pal), f'entity/material_man_{mat}_happy')
 
 def staff_part(chain):
     if any('holder' in n for n in chain): return 0
@@ -595,7 +597,9 @@ def golem_part(chain):
     return 0
 gm = load('lesser_golem')
 used = sorted({f['texture'] for e in gm['elements'] for f in e['faces'].values() if f.get('texture') is not None})
-rig('lesser_golem', 'LesserGolemRig', golem_part, lambda mat: f'entity/lesser_golem_{mat}', prep=golem_prep, tex_index=used[0], keep=True)
+# textures: [texture, happy]; the happy one is swapped in while it eats and cheers at the bounding station
+lgr = rig('lesser_golem', 'LesserGolemRig', golem_part, lambda mat: f'entity/lesser_golem_{mat}', prep=golem_prep, tex_index=0, keep=True)
+for mat, pal in MATERIALS.items(): save_tex(keep_recolour(images(lgr)[1], pal), f'entity/lesser_golem_{mat}_happy')
 
 # ---------- psyco-netic ----------
 # concepts colour a spell's greys; spells with no concept are purple (the mind colour, from the mana bar)
@@ -739,6 +743,13 @@ for g in ('ruby', 'topaz', 'sapphire', 'amber'):
             for d, t in tiles.items(): save_tex(t, f'block/{out}_{d}')
             model = {'parent': 'minecraft:block/cube', 'textures': {**{d: f'craftsmithing:block/{out}_{d}' for d in tiles}, 'particle': f'craftsmithing:block/{out}_north'}}
         json.dump(model, open(f'{ASSETS}/models/block/{out}.json', 'w'), indent=1)
+# ---------- the tier 1 bounding station's mat: drawn from the minion's seat; the player's seat group is turned round ----------
+def mat_prep(m):
+    banner_prep(m)
+    for g in m['groups']: g['rotation'] = [0, 0, 0]  # baked onto the cubes above
+rig('bounding_mat', 'BoundingMatRig', lambda c: 0, lambda c: 'block/bounding_mat', prep=mat_prep, tex_index=1, raw=True)
+json.dump({'textures': {'particle': 'craftsmithing:block/bounding_mat'}}, open(f'{ASSETS}/models/block/bounding_mat.json', 'w'))
+
 # ---------- the tier 1 training yard's dummy (its floor mat isn't in a group, so it's left out: the real floor blocks stay) ----------
 rig('training_yard_t1', 'TrainingYardRig', lambda c: 0, lambda c: 'block/training_yard', raw=True)
 
