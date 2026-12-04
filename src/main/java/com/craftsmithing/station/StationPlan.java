@@ -14,7 +14,7 @@ import java.util.List;
 
 /** The stations the Tier 1 Station Blueprints can show the outline of. */
 public enum StationPlan {
-    FORGE("forge"), TRAINING_YARD("training_yard"), BOUNDING_STATION("bounding_station");
+    FORGE("forge"), TRAINING_YARD("training_yard"), BOUNDING_STATION("bounding_station"), RESOURCE_GENERATOR("resource_generator");
 
     public final String id;
     StationPlan(String id) { this.id = id; }
@@ -29,6 +29,14 @@ public enum StationPlan {
             for (ForgeLayout.Cell c : ForgeLayout.CELLS) {
                 BlockPos p = ForgeLayout.world(anchor, facing, c);
                 out.add(new Spot(p, ForgeLayout.shown(c.role(), facing), ForgeLayout.fits(c.role(), level.getBlockState(p))));
+            }
+        } else if (this == RESOURCE_GENERATOR) {
+            for (com.craftsmithing.harvest.GenLayout.Cell c : com.craftsmithing.harvest.GenLayout.CELLS) {
+                if (c.role() == com.craftsmithing.harvest.GenLayout.Role.NODE) continue;   // the gap stays empty
+                BlockPos p = com.craftsmithing.harvest.GenLayout.world(anchor, facing, c);
+                BlockState now = level.getBlockState(p);
+                boolean ok = com.craftsmithing.harvest.GenLayout.fits(c.role(), now) || (c.role().built() && now.is(ModRegistry.GENERATOR_PART.get()));
+                out.add(new Spot(p, com.craftsmithing.harvest.GenLayout.shown(c.role()), ok));
             }
         } else if (this == BOUNDING_STATION) {
             int a = 0, b = 0;
@@ -67,6 +75,7 @@ public enum StationPlan {
     /** has the station here been built? */
     public boolean built(Level level, BlockPos anchor) {
         if (this == FORGE) return level.getBlockState(anchor).is(ModRegistry.FORGE.get());
+        if (this == RESOURCE_GENERATOR) return level.getBlockState(anchor.above()).is(ModRegistry.AMBER_GENERATOR.get());
         if (this == BOUNDING_STATION) {
             for (Direction d : Direction.Plane.HORIZONTAL) if (level.getBlockState(anchor.above().relative(d)).is(ModRegistry.BOUNDING_STATION.get())) return true;
             return false;
@@ -75,5 +84,5 @@ public enum StationPlan {
     }
 
     /** the block to crouch + right-click to build it */
-    public String keyBlock() { return switch (this) { case FORGE -> "blast_furnace"; case TRAINING_YARD -> "pumpkin"; case BOUNDING_STATION -> "white_wool"; }; }
+    public String keyBlock() { return switch (this) { case FORGE -> "block.minecraft.blast_furnace"; case TRAINING_YARD -> "block.minecraft.pumpkin"; case BOUNDING_STATION -> "block.minecraft.white_wool"; case RESOURCE_GENERATOR -> "block.craftsmithing.amber_block"; }; }
 }

@@ -743,6 +743,10 @@ for g in ('ruby', 'topaz', 'sapphire', 'amber'):
             for d, t in tiles.items(): save_tex(t, f'block/{out}_{d}')
             model = {'parent': 'minecraft:block/cube', 'textures': {**{d: f'craftsmithing:block/{out}_{d}' for d in tiles}, 'particle': f'craftsmithing:block/{out}_north'}}
         json.dump(model, open(f'{ASSETS}/models/block/{out}.json', 'w'), indent=1)
+# ---------- the tier 1 resource generator: drawn from the gap between its pillars ----------
+rig('resource_generator_t1', 'ResourceGeneratorRig', lambda c: 0, lambda c: 'block/resource_generator', prep=station_prep, raw=True)
+json.dump({'textures': {'particle': 'craftsmithing:block/resource_generator'}}, open(f'{ASSETS}/models/block/resource_generator.json', 'w'))
+
 # ---------- the tier 1 bounding station's mat: drawn from the minion's seat; the player's seat group is turned round ----------
 def mat_prep(m):
     banner_prep(m)

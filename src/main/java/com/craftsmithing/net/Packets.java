@@ -106,7 +106,7 @@ public final class Packets {
         r.playToClient(ManaSync.TYPE, ManaSync.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientMana.receive(p)));
         r.playToClient(TrainingState.TYPE, TrainingState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientTraining.receive(p.active())));
         r.playToServer(StopTraining.TYPE, StopTraining.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
-            if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.training.Training.stop(sp);
+            if (ctx.player() instanceof ServerPlayer sp) { com.craftsmithing.training.Training.stop(sp); com.craftsmithing.harvest.Harvesting.stop(sp); }
         }));
         r.playToClient(BondState.TYPE, BondState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.receive(p)));
         r.playToClient(BondLook.TYPE, BondLook.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.look(p.yaw(), p.pitch())));

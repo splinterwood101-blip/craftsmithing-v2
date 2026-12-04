@@ -29,6 +29,8 @@
     "craftsmithing:deepslate_sapphire_ore",
     "craftsmithing:sapphire_block",
     "craftsmithing:deepslate_ruby_ore",
-    "craftsmithing:ruby_block"
+    "craftsmithing:ruby_block",
+    "craftsmithing:resource_generator",
+    "craftsmithing:resource_generator_part"
   ]
 }

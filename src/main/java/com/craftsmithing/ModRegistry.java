@@ -208,6 +208,15 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("forge", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgeBlock.Entity::new, FORGE.get()).build(null));
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ForgePartBlock.Entity>> FORGE_PART_BE =
             BLOCK_ENTITIES.register("forge_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgePartBlock.Entity::new, FORGE_PART.get()).build(null));
+    // ---------- the tier 1 resource generator (see harvest/GenLayout) ----------
+    public static final DeferredBlock<com.craftsmithing.block.AmberGeneratorBlock> AMBER_GENERATOR = BLOCKS.register("resource_generator", () -> new com.craftsmithing.block.AmberGeneratorBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3f).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion().lightLevel(s -> 6)));
+    public static final DeferredBlock<com.craftsmithing.block.GeneratorPartBlock> GENERATOR_PART = BLOCKS.register("resource_generator_part", () -> new com.craftsmithing.block.GeneratorPartBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3f).sound(SoundType.POLISHED_DEEPSLATE).noOcclusion()));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.AmberGeneratorBlock.Entity>> AMBER_GENERATOR_BE =
+            BLOCK_ENTITIES.register("resource_generator", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.AmberGeneratorBlock.Entity::new, AMBER_GENERATOR.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.GeneratorPartBlock.Entity>> GENERATOR_PART_BE =
+            BLOCK_ENTITIES.register("resource_generator_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.GeneratorPartBlock.Entity::new, GENERATOR_PART.get()).build(null));
     // ---------- the tier 1 bounding station (see bonding/BondLayout) ----------
     public static final DeferredBlock<com.craftsmithing.block.BoundingStationBlock> BOUNDING_STATION = BLOCKS.register("bounding_station", () -> new com.craftsmithing.block.BoundingStationBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).strength(0.8f).sound(SoundType.WOOL).noOcclusion()));

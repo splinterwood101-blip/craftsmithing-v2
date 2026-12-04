@@ -85,7 +85,7 @@ public final class StationGhost {
         if (missing == 0 && !toldReady) {
             toldReady = true;
             mc.player.displayClientMessage(Component.translatable("message.craftsmithing.station.ready",
-                    Component.translatable("block.minecraft." + plan.keyBlock())), true);
+                    Component.translatable(plan.keyBlock())), true);
         } else if (missing > 0) toldReady = false;
     }
 

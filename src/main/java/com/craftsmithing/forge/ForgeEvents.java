@@ -23,6 +23,7 @@ public final class ForgeEvents {
         if (e.getHand() != InteractionHand.MAIN_HAND || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return;
         if (com.craftsmithing.training.YardLayout.fits(com.craftsmithing.training.YardLayout.Role.HEAD, level.getBlockState(pos), true)) { yard(e, p, level, pos); return; }
         if (level.getBlockState(pos).is(net.minecraft.tags.BlockTags.WOOL)) { bounding(e, p, level, pos); return; }
+        if (level.getBlockState(pos).is(com.craftsmithing.ModRegistry.GEM_BLOCKS.get("amber").get())) { generator(e, p, level, pos); return; }
         if (!level.getBlockState(pos).is(Blocks.BLAST_FURNACE)) return;
         Direction facing = ForgeLayout.bestFacing(level, pos);
         int wrong = ForgeLayout.wrong(level, pos, facing);
@@ -71,6 +72,24 @@ public final class ForgeEvents {
         level.playSound(null, wool, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1f, 1.2f);
         if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HEART, anchor.getX() + 0.5, anchor.getY() + 1.5, anchor.getZ() + 0.5, 8, 1.0, 0.4, 1.0, 0.02);
         p.displayClientMessage(Component.translatable("message.craftsmithing.bonding.built"), true);
+    }
+
+    /** crouch + right-click the amber on top of one of the resource generator's pillars: build it */
+    private static void generator(PlayerInteractEvent.RightClickBlock e, Player p, Level level, BlockPos top) {
+        Object[] found = com.craftsmithing.harvest.GenLayout.find(level, top, p.position());
+        if (found == null) return;   // just amber
+        BlockPos anchor = (BlockPos) found[0];
+        Direction facing = (Direction) found[1];
+        int wrong = com.craftsmithing.harvest.GenLayout.wrong(level, anchor, facing);
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+        if (level.isClientSide) return;
+        if (wrong > 0) { p.displayClientMessage(Component.translatable("message.craftsmithing.harvest.missing", wrong), true); return; }
+        com.craftsmithing.harvest.GenLayout.form(level, anchor, facing);
+        level.playSound(null, top, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1f, 0.8f);
+        level.playSound(null, top, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.6f, 1.4f);
+        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.WAX_ON, anchor.getX() + 0.5, anchor.getY() + 1.5, anchor.getZ() + 0.5, 30, 1.0, 0.8, 1.0, 0.5);
+        p.displayClientMessage(Component.translatable("message.craftsmithing.harvest.built"), true);
     }
 
     private ForgeEvents() {}

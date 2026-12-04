@@ -101,6 +101,7 @@ public final class ClientSetup {
         e.registerBlockEntityRenderer(ModRegistry.FORGE_BE.get(), ForgeRenderer::new);
         e.registerBlockEntityRenderer(ModRegistry.TRAINING_YARD_BE.get(), TrainingYardRenderer::new);
         e.registerBlockEntityRenderer(ModRegistry.BOUNDING_STATION_BE.get(), BoundingStationRenderer::new);
+        e.registerBlockEntityRenderer(ModRegistry.AMBER_GENERATOR_BE.get(), AmberGeneratorRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

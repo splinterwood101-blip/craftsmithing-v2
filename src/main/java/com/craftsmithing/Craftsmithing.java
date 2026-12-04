@@ -28,6 +28,7 @@ public class Craftsmithing {
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.mana.Mana::tick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.forge.ForgeEvents::rightClick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.training.Training::leftClick);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.harvest.Harvesting::leftClick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.training.Training::arrow);
     }
 

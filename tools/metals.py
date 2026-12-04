@@ -124,11 +124,12 @@ for g, (count, size, lo, hi) in GEMS.items():
                                                                     'features': f'craftsmithing:ore_{g}', 'step': 'underground_ores'})
 
 # the forge: drawn in code, so its blocks only need a particle texture
-for b in ('forge', 'forge_part', 'training_yard', 'training_dummy_part', 'bounding_station', 'bounding_seat'):
+for b in ('forge', 'forge_part', 'training_yard', 'training_dummy_part', 'bounding_station', 'bounding_seat', 'resource_generator', 'resource_generator_part'):
     put(f'{A}/models/block/{b}.json', {'textures': {'particle': 'minecraft:block/deepslate_bricks'}})
     put(f'{A}/blockstates/{b}.json', {'multipart': [{'apply': {'model': f'craftsmithing:block/{b}'}}]})  # every state looks the same
 pickaxe += ['craftsmithing:forge', 'craftsmithing:forge_part']
 merge_tag(f'{D}/minecraft/tags/block/mineable/axe.json', ['craftsmithing:training_yard', 'craftsmithing:training_dummy_part', 'craftsmithing:bounding_station', 'craftsmithing:bounding_seat'])
+pickaxe += ['craftsmithing:resource_generator', 'craftsmithing:resource_generator_part']
 merge_tag(f'{D}/minecraft/tags/block/mineable/pickaxe.json', pickaxe)
 merge_tag(f'{D}/minecraft/tags/block/needs_stone_tool.json', stone)
 merge_tag(f'{D}/minecraft/tags/block/needs_iron_tool.json', iron)
@@ -212,6 +213,22 @@ lang.update({
     'screen.craftsmithing.bonding': 'Treat Time',
     'screen.craftsmithing.bonding.pick': 'What does it want? Click a treat or press 1-3',
     'screen.craftsmithing.bonding.wait': '...',
+    'station.craftsmithing.resource_generator': 'Resource Generator',
+    'station.craftsmithing.resource_generator.needs': '8 Polished Deepslate, 5 Blocks of Amber: a row of 3 amber down the middle of the floor, a polished deepslate pillar each side of the middle with amber on top. Build it by crouching and right-clicking an amber on a pillar.',
+    'block.craftsmithing.resource_generator': 'Resource Generator', 'block.craftsmithing.resource_generator_part': 'Resource Generator',
+    'message.craftsmithing.harvest.missing': '%s blocks are still missing or wrong for the resource generator',
+    'message.craftsmithing.harvest.built': 'The resource generator is built! Right-click it with a pickaxe you made to start harvesting',
+    'message.craftsmithing.harvest.start': 'Harvesting! Break the block when it glows. Press Escape to stop',
+    'message.craftsmithing.harvest.busy': 'Someone else is harvesting here',
+    'message.craftsmithing.harvest.need_tool': 'Hold a pickaxe you made to harvest',
+    'message.craftsmithing.harvest.floor': "The resource generator's floor isn't whole",
+    'message.craftsmithing.harvest.harvested': 'Harvested! Tool XP: %s',
+    'message.craftsmithing.harvest.perfect': 'Perfect! Tool XP: %s',
+    'message.craftsmithing.harvest.lucky': 'Perfect, and a lucky %s! Tool XP: %s',
+    'message.craftsmithing.harvest.too_early': "Too early! It wasn't ripe yet",
+    'message.craftsmithing.harvest.too_slow': 'Too slow! It crumbled away',
+    'message.craftsmithing.harvest.wrong_tool': "Wrong tool! It crumbled away",
+    'message.craftsmithing.harvest.tired': "You're worn out! Go get some sleep before harvesting again.",
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })
