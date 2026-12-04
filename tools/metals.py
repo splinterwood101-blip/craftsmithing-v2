@@ -124,10 +124,11 @@ for g, (count, size, lo, hi) in GEMS.items():
                                                                     'features': f'craftsmithing:ore_{g}', 'step': 'underground_ores'})
 
 # the forge: drawn in code, so its blocks only need a particle texture
-for b in ('forge', 'forge_part'):
+for b in ('forge', 'forge_part', 'training_yard', 'training_dummy_part'):
     put(f'{A}/models/block/{b}.json', {'textures': {'particle': 'minecraft:block/deepslate_bricks'}})
     put(f'{A}/blockstates/{b}.json', {'multipart': [{'apply': {'model': f'craftsmithing:block/{b}'}}]})  # every state looks the same
 pickaxe += ['craftsmithing:forge', 'craftsmithing:forge_part']
+merge_tag(f'{D}/minecraft/tags/block/mineable/axe.json', ['craftsmithing:training_yard', 'craftsmithing:training_dummy_part'])
 merge_tag(f'{D}/minecraft/tags/block/mineable/pickaxe.json', pickaxe)
 merge_tag(f'{D}/minecraft/tags/block/needs_stone_tool.json', stone)
 merge_tag(f'{D}/minecraft/tags/block/needs_iron_tool.json', iron)
@@ -152,12 +153,19 @@ for g in GEMS:
 lang.update({
     'block.craftsmithing.forge': 'Forge', 'block.craftsmithing.forge_part': 'Forge',
     'container.craftsmithing.forge': 'Forge',
-    'item.craftsmithing.forge_blueprint': 'Forge Blueprint',
-    'tooltip.craftsmithing.forge_blueprint.0': 'Right-click the ground to see where each block goes',
-    'tooltip.craftsmithing.forge_blueprint.1': '24 Deepslate Bricks, 1 Blast Furnace, 2 Glass, 3 Cauldrons',
-    'tooltip.craftsmithing.forge_blueprint.2': 'Crouch + right-click the blast furnace with an empty hand to build it',
-    'message.craftsmithing.forge.outline': 'Forge outline shown (crouch + right-click with the blueprint to hide it)',
-    'message.craftsmithing.forge.ready': 'Every block is in place: crouch + right-click the blast furnace with an empty hand',
+    'item.craftsmithing.forge_blueprint': 'Tier 1 Station Blueprints',
+    'tooltip.craftsmithing.station_blueprints.0': 'Right-click the air to pick a station',
+    'tooltip.craftsmithing.station_blueprints.1': 'Right-click the ground to see where each block goes',
+    'tooltip.craftsmithing.station_blueprints.2': 'Crouch + right-click its key block with an empty hand to build it',
+    'tooltip.craftsmithing.station_blueprints.chosen': 'Showing: %s',
+    'screen.craftsmithing.station_pick': 'Tier 1 Station Blueprints',
+    'station.craftsmithing.forge': 'Forge',
+    'station.craftsmithing.forge.needs': '24 Deepslate Bricks, 1 Blast Furnace, 2 Glass, 3 Cauldrons. Build it by crouching and right-clicking the blast furnace.',
+    'station.craftsmithing.training_yard': 'Training Yard',
+    'station.craftsmithing.training_yard.needs': '6 Hay Bales, 2 Blocks of Ruby, 2 Blocks of Emerald, 3 Fences, 1 Pumpkin. Build it by crouching and right-clicking the pumpkin.',
+    'message.craftsmithing.station.chosen': 'Blueprints: %s',
+    'message.craftsmithing.station.outline': '%s outline shown (crouch + right-click with the blueprints to hide it)',
+    'message.craftsmithing.station.ready': 'Every block is in place: crouch + right-click the %s with an empty hand',
     'message.craftsmithing.forge.wrong': '%s blocks are still missing or wrong for the forge',
     'message.craftsmithing.forge.built': 'The forge is built! Fill it with lava to light it',
     'message.craftsmithing.forge.empty': 'The forge has no molten metal',
@@ -171,6 +179,19 @@ lang.update({
     'tooltip.craftsmithing.forge.click_layer': 'Click a metal to pour it next',
     'tooltip.craftsmithing.forge.how_to_pour': 'Right-click a mould on the side of the forge to pour',
     'tooltip.craftsmithing.forge.lava': 'Lava bucket',
+    'block.craftsmithing.training_yard': 'Training Dummy', 'block.craftsmithing.training_dummy_part': 'Training Dummy',
+    'tooltip.craftsmithing.training_xp': 'Training XP: %s',
+    'message.craftsmithing.training.wrong': '%s blocks are still missing or wrong for the training yard',
+    'message.craftsmithing.training.built': 'The training yard is built! Right-click the dummy with a sword or bow you made to train',
+    'message.craftsmithing.training.start': 'Training! Hit the part of the dummy that winds up. Press Escape to stop',
+    'message.craftsmithing.training.busy': 'Someone else is training here',
+    'message.craftsmithing.training.need_weapon': 'Hold a sword or bow you made to train',
+    'message.craftsmithing.training.floor': "The training yard's floor isn't whole",
+    'message.craftsmithing.training.blocked': 'Blocked! Weapon XP: %s',
+    'message.craftsmithing.training.too_slow': 'Too slow! The dummy got you',
+    'message.craftsmithing.training.wrong_side': 'Wrong side! The dummy got you',
+    'message.craftsmithing.training.dummy': '<Training Dummy> %s',
+    'message.craftsmithing.training.dummy.rest': "You're worn out! Go get some sleep and come back with more energy.",
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })

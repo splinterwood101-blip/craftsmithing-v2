@@ -12,7 +12,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /**
  * Mana. 100 at most; it comes back slowly by itself (0.5 a second), faster with the dream charm (+0.5).
  * After the first day without sleep, the most you can hold drops by 10 for every extra day awake (down to 50).
- * Sleeping through the night fills it right up.
+ * Training at the training yard wears you out, lowering the most you can hold further (down to 0).
+ * Sleeping through the night fills it right up and takes away the tiredness.
  */
 public final class Mana {
     public static final float MAX = 100, MIN_MAX = 50, REGEN = 0.5f, CHARM_REGEN = 0.5f;
@@ -24,7 +25,16 @@ public final class Mana {
         if (!(p instanceof ServerPlayer sp)) return MAX;
         int awake = sp.getStats().getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         int days = awake / 24000;
-        return Math.max(MIN_MAX, MAX - 10 * Math.max(0, days - 1));
+        return Math.max(0, Math.max(MIN_MAX, MAX - 10 * Math.max(0, days - 1)) - fatigue(p));
+    }
+
+    /** how worn out training has left you: this much off your most mana until you sleep */
+    public static float fatigue(Player p) { return p.getData(ModRegistry.FATIGUE.get()); }
+
+    /** training tires you out: your most mana drops by this much until you sleep */
+    public static void tire(Player p, float amount) {
+        p.setData(ModRegistry.FATIGUE.get(), Math.min(MAX, fatigue(p) + amount));
+        if (p instanceof ServerPlayer sp) sync(sp);
     }
 
     public static float get(Player p) {
@@ -48,7 +58,7 @@ public final class Mana {
     }
 
     /** sleeping through the night: full again */
-    public static void refill(Player p) { set(p, -1); }
+    public static void refill(Player p) { p.setData(ModRegistry.FATIGUE.get(), 0f); set(p, -1); }
 
     public static void sync(ServerPlayer p) { PacketDistributor.sendToPlayer(p, new Packets.ManaSync(get(p), max(p))); }
 

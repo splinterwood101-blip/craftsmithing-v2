@@ -484,7 +484,7 @@ def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False, pa
                 flat = []
                 for k in ks:
                     dp = k['data_points'][0]
-                    v = [float(str(dp.get(ax, 0) or 0)) for ax in 'xyz']
+                    v = [float(str(dp.get(ax, 0)).strip() or 0) for ax in 'xyz']  # an empty box in Blockbench counts as 0
                     flat += [k['time']] + v
                 chans[index[uid]][ci] = flat
         anims[a['name']] = (a['length'], a['loop'] == 'loop', chans)
@@ -739,4 +739,7 @@ for g in ('ruby', 'topaz', 'sapphire', 'amber'):
             for d, t in tiles.items(): save_tex(t, f'block/{out}_{d}')
             model = {'parent': 'minecraft:block/cube', 'textures': {**{d: f'craftsmithing:block/{out}_{d}' for d in tiles}, 'particle': f'craftsmithing:block/{out}_north'}}
         json.dump(model, open(f'{ASSETS}/models/block/{out}.json', 'w'), indent=1)
+# ---------- the tier 1 training yard's dummy (its floor mat isn't in a group, so it's left out: the real floor blocks stay) ----------
+rig('training_yard_t1', 'TrainingYardRig', lambda c: 0, lambda c: 'block/training_yard', raw=True)
+
 print('models done')

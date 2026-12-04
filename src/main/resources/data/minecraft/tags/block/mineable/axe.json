@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "craftsmithing:warrior_banner",
     "craftsmithing:warrior_wall_banner",
@@ -11,6 +12,8 @@
     "craftsmithing:builder_banner",
     "craftsmithing:builder_wall_banner",
     "craftsmithing:scavenger_banner",
-    "craftsmithing:scavenger_wall_banner"
+    "craftsmithing:scavenger_wall_banner",
+    "craftsmithing:training_yard",
+    "craftsmithing:training_dummy_part"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "craftsmithing:block/training_dummy_part"
+      }
+    }
+  ]
+}

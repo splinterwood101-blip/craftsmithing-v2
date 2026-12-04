@@ -14,13 +14,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
-/** Crouch + right-click a blast furnace with an empty hand to build the forge round it. */
+/** Crouch + right-click a blast furnace (forge) or a pumpkin (training yard) with an empty hand to build the station. */
 public final class ForgeEvents {
     public static void rightClick(PlayerInteractEvent.RightClickBlock e) {
         Player p = e.getEntity();
         Level level = e.getLevel();
         BlockPos pos = e.getPos();
         if (e.getHand() != InteractionHand.MAIN_HAND || !p.isShiftKeyDown() || !p.getMainHandItem().isEmpty()) return;
+        if (com.craftsmithing.training.YardLayout.fits(com.craftsmithing.training.YardLayout.Role.HEAD, level.getBlockState(pos), true)) { yard(e, p, level, pos); return; }
         if (!level.getBlockState(pos).is(Blocks.BLAST_FURNACE)) return;
         Direction facing = ForgeLayout.bestFacing(level, pos);
         int wrong = ForgeLayout.wrong(level, pos, facing);
@@ -34,6 +35,23 @@ public final class ForgeEvents {
         level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.6f, 0.6f);
         if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.LARGE_SMOKE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 1.2, 1.0, 1.2, 0.02);
         p.displayClientMessage(Component.translatable("message.craftsmithing.forge.built"), true);
+    }
+
+    /** crouch + right-click the training dummy's pumpkin head: build the training yard */
+    private static void yard(PlayerInteractEvent.RightClickBlock e, Player p, Level level, BlockPos head) {
+        BlockPos anchor = head.below(3);
+        Direction facing = com.craftsmithing.training.YardLayout.facing(level, head, p.position());
+        int wrong = com.craftsmithing.training.YardLayout.wrong(level, anchor, facing);
+        if (wrong > 8) return;   // just a pumpkin
+        e.setCanceled(true);
+        e.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+        if (level.isClientSide) return;
+        if (wrong > 0) { p.displayClientMessage(Component.translatable("message.craftsmithing.training.wrong", wrong), true); return; }
+        com.craftsmithing.training.YardLayout.form(level, anchor, facing);
+        level.playSound(null, head, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.BLOCKS, 1f, 0.6f);
+        level.playSound(null, head, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1f, 0.8f);
+        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, head.getX() + 0.5, head.getY(), head.getZ() + 0.5, 20, 0.8, 1.2, 0.8, 0.02);
+        p.displayClientMessage(Component.translatable("message.craftsmithing.training.built"), true);
     }
 
     private ForgeEvents() {}

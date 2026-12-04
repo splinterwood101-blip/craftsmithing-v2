@@ -54,10 +54,28 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** server → client: you started (true) or stopped (false) training at a training yard */
+    public record TrainingState(boolean active) implements CustomPacketPayload {
+        public static final Type<TrainingState> TYPE = new Type<>(Craftsmithing.id("training_state"));
+        public static final StreamCodec<ByteBuf, TrainingState> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, TrainingState::active, TrainingState::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** client → server: Escape was pressed, stop training */
+    public record StopTraining(boolean unused) implements CustomPacketPayload {
+        public static final Type<StopTraining> TYPE = new Type<>(Craftsmithing.id("stop_training"));
+        public static final StreamCodec<ByteBuf, StopTraining> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, StopTraining::unused, StopTraining::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
         r.playToClient(ManaSync.TYPE, ManaSync.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientMana.receive(p)));
+        r.playToClient(TrainingState.TYPE, TrainingState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientTraining.receive(p.active())));
+        r.playToServer(StopTraining.TYPE, StopTraining.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.training.Training.stop(sp);
+        }));
         r.playToServer(ResearchResult.TYPE, ResearchResult.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player().containerMenu instanceof com.craftsmithing.menu.ResearchMenu m) m.finish(Math.max(0, Math.min(1, p.held())));
         }));

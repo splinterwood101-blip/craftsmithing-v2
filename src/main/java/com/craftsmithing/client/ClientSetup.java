@@ -48,7 +48,9 @@ public final class ClientSetup {
         });
         NeoForge.EVENT_BUS.addListener(ClientSetup::inventoryButton);
         NeoForge.EVENT_BUS.addListener(SpellKeys::tick);
-        NeoForge.EVENT_BUS.addListener(ForgeGhost::render);
+        NeoForge.EVENT_BUS.addListener(StationGhost::render);
+        NeoForge.EVENT_BUS.addListener(ClientTraining::screen);
+        NeoForge.EVENT_BUS.addListener(ClientTraining::tooltip);
     }
 
     @SubscribeEvent
@@ -96,6 +98,7 @@ public final class ClientSetup {
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);
         e.registerBlockEntityRenderer(ModRegistry.BANNER_BE.get(), BannerRenderer::new);
         e.registerBlockEntityRenderer(ModRegistry.FORGE_BE.get(), ForgeRenderer::new);
+        e.registerBlockEntityRenderer(ModRegistry.TRAINING_YARD_BE.get(), TrainingYardRenderer::new);
     }
 
     /** loose bow strings take their wool colour */

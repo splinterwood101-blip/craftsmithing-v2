@@ -61,6 +61,9 @@ public final class ModRegistry {
 
     // ---------- data stored on items ----------
     /** On a part: what it's made of ("wood", "stone"). */
+    /** training XP a weapon has earned at the training yard */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> TRAINING_XP = COMPONENTS.register("training_xp",
+            () -> DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MATERIAL = COMPONENTS.register("material",
             () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
     /** On a finished sword: its three parts. */
@@ -117,6 +120,8 @@ public final class ModRegistry {
     /** the player's mana (-1 = full) */
     public static final Supplier<AttachmentType<Float>> MANA = ATTACHMENTS.register("mana",
             () -> AttachmentType.builder(() -> -1f).serialize(Codec.FLOAT).build());
+    public static final Supplier<AttachmentType<Float>> FATIGUE = ATTACHMENTS.register("fatigue",
+            () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).build());
     public static final Supplier<AttachmentType<String>> PLAYER_CLASS = ATTACHMENTS.register("player_class",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
@@ -203,6 +208,15 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("forge", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgeBlock.Entity::new, FORGE.get()).build(null));
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.ForgePartBlock.Entity>> FORGE_PART_BE =
             BLOCK_ENTITIES.register("forge_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.ForgePartBlock.Entity::new, FORGE_PART.get()).build(null));
+    // ---------- the tier 1 training yard (see training/YardLayout) ----------
+    public static final DeferredBlock<com.craftsmithing.block.TrainingYardBlock> TRAINING_YARD = BLOCKS.register("training_yard", () -> new com.craftsmithing.block.TrainingYardBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredBlock<com.craftsmithing.block.YardPartBlock> YARD_PART = BLOCKS.register("training_dummy_part", () -> new com.craftsmithing.block.YardPartBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(1f).sound(SoundType.GRASS).noOcclusion()));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.TrainingYardBlock.Entity>> TRAINING_YARD_BE =
+            BLOCK_ENTITIES.register("training_yard", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.TrainingYardBlock.Entity::new, TRAINING_YARD.get()).build(null));
+    public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.YardPartBlock.Entity>> YARD_PART_BE =
+            BLOCK_ENTITIES.register("training_dummy_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.YardPartBlock.Entity::new, YARD_PART.get()).build(null));
     public static final DeferredItem<com.craftsmithing.item.ForgeBlueprintItem> FORGE_BLUEPRINT = ITEMS.register("forge_blueprint",
             () -> new com.craftsmithing.item.ForgeBlueprintItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
