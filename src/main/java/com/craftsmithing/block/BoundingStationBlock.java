@@ -103,6 +103,7 @@ public class BoundingStationBlock extends BaseEntityBlock {
         private long phaseAt, deadline;
         private int streak;
         private boolean wasSitting;
+        @Nullable private UUID seat;
         @Nullable private net.minecraft.world.level.block.state.BlockState[] originals;
 
         public Entity(BlockPos pos, BlockState state) { super(ModRegistry.BOUNDING_STATION_BE.get(), pos, state); }
@@ -143,13 +144,42 @@ public class BoundingStationBlock extends BaseEntityBlock {
             m.moveTo(seat().x, seat().y, seat().z, yaw, 0);
             m.setYBodyRot(yaw); m.setYHeadRot(yaw);
             level.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1f, 1f);
+            sitDown(p, m);
             Bonding.say(p, "start", Bonding.name(m));
             newRound();
+        }
+
+        /** the player sits on their seat, turned to look at the minion and the treat over its head */
+        private void sitDown(Player p, TamableAnimal m) {
+            if (!(level instanceof ServerLevel sl) || !(p instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+            BlockPos chair = worldPosition.relative(facing().getClockWise(), 2);
+            com.craftsmithing.entity.BondSeat s = ModRegistry.BOND_SEAT.get().create(sl);
+            if (s == null) return;
+            double sy = chair.getY() + 5 / 16.0;
+            float yaw = facing().getCounterClockWise().toYRot();
+            s.moveTo(chair.getX() + 0.5, sy, chair.getZ() + 0.5, yaw, 0);
+            sl.addFreshEntity(s);
+            p.stopRiding();
+            p.startRiding(s, true);
+            seat = s.getUUID();
+            // from their eyes (sitting) to a bit above the minion's head, so the treat shows too
+            double eye = sy - 0.6 + p.getEyeHeight();
+            double dy = worldPosition.getY() + 1.5 - eye, dist = 2.0;
+            float pitch = (float) -Math.toDegrees(Math.atan2(dy, dist));
+            p.setYRot(yaw); p.setXRot(pitch); p.setYHeadRot(yaw);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, new com.craftsmithing.net.Packets.BondLook(yaw, pitch));
+        }
+
+        @Nullable private net.minecraft.world.entity.Entity seatEntity() {
+            return seat != null && level instanceof ServerLevel sl ? sl.getEntity(seat) : null;
         }
 
         public void stop() {
             Player p = playerEntity();
             TamableAnimal m = minionEntity();
+            var s = seatEntity();
+            if (s != null) { s.ejectPassengers(); s.discard(); }
+            seat = null;
             if (m != null) { m.setOrderedToSit(wasSitting); m.setInSittingPose(wasSitting); setBond(m, 0); }
             if (p != null) Bonding.send(p, 0, 0, options, 0, false);
             if (player != null) Bonding.SESSIONS.remove(player);
@@ -217,6 +247,8 @@ public class BoundingStationBlock extends BaseEntityBlock {
             Player p = playerEntity();
             TamableAnimal m = minionEntity();
             if (p == null || m == null || !p.isAlive() || p.distanceToSqr(worldPosition.getCenter()) > 8 * 8) { stop(); return; }
+            // crouching gets them out of the seat, which stops the game too
+            if (seat != null && (p.getVehicle() == null || !seat.equals(p.getVehicle().getUUID()))) { stop(); return; }
             // keep it in its seat
             if (m.position().distanceToSqr(seat()) > 0.04) m.teleportTo(seat().x, seat().y, seat().z);
             float yaw = facing().getClockWise().toYRot();

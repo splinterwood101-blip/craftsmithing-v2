@@ -92,6 +92,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void entities(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModRegistry.MATERIAL_MAN.get(), MaterialManRenderer::new);
+        e.registerEntityRenderer(ModRegistry.BOND_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerEntityRenderer(ModRegistry.LESSER_GOLEM.get(), LesserGolemRenderer::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);

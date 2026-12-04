@@ -79,6 +79,13 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** server → client: you just sat down at a bounding station: turn to look at your minion */
+    public record BondLook(float yaw, float pitch) implements CustomPacketPayload {
+        public static final Type<BondLook> TYPE = new Type<>(Craftsmithing.id("bond_look"));
+        public static final StreamCodec<ByteBuf, BondLook> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, BondLook::yaw, ByteBufCodecs.FLOAT, BondLook::pitch, BondLook::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** client → server: picked treat option 0-2 */
     public record BondPick(int option) implements CustomPacketPayload {
         public static final Type<BondPick> TYPE = new Type<>(Craftsmithing.id("bond_pick"));
@@ -102,6 +109,7 @@ public final class Packets {
             if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.training.Training.stop(sp);
         }));
         r.playToClient(BondState.TYPE, BondState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.receive(p)));
+        r.playToClient(BondLook.TYPE, BondLook.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.look(p.yaw(), p.pitch())));
         r.playToServer(BondPick.TYPE, BondPick.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             var be = com.craftsmithing.bonding.Bonding.station(ctx.player());
             if (be != null) be.pick(ctx.player(), p.option());

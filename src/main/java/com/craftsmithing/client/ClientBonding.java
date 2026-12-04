@@ -19,5 +19,13 @@ public final class ClientBonding {
         mc.setScreen(screen);
     }
 
+    /** sat down at the station: face the minion */
+    public static void look(float yaw, float pitch) {
+        var pl = Minecraft.getInstance().player;
+        if (pl == null) return;
+        pl.setYRot(yaw); pl.yRotO = yaw; pl.setYHeadRot(yaw); pl.yHeadRotO = yaw; pl.setYBodyRot(yaw);
+        pl.setXRot(pitch); pl.xRotO = pitch;
+    }
+
     private ClientBonding() {}
 }

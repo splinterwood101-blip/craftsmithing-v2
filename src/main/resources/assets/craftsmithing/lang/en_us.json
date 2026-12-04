@@ -365,7 +365,7 @@
   "block.craftsmithing.bounding_seat": "Bounding Station",
   "message.craftsmithing.bonding.missing": "%s blocks are still missing or wrong for the bounding station",
   "message.craftsmithing.bonding.built": "The bounding station is built! Bring your Material Man or golem and right-click a seat",
-  "message.craftsmithing.bonding.start": "Treat Time with your %s! Pick the treat it wants. Press Escape to stop",
+  "message.craftsmithing.bonding.start": "Treat Time with your %s! Pick the treat it wants. Press Escape or crouch to stop",
   "message.craftsmithing.bonding.busy": "Someone else is playing here",
   "message.craftsmithing.bonding.floor": "The bounding station's floor isn't whole",
   "message.craftsmithing.bonding.no_minion": "Bring your Material Man or a powered golem of yours close by first",
@@ -378,5 +378,6 @@
   "message.craftsmithing.bonding.tired": "I'm so tired... let's play again after you get some sleep.",
   "screen.craftsmithing.bonding": "Treat Time",
   "screen.craftsmithing.bonding.pick": "What does it want? Click a treat or press 1-3",
-  "screen.craftsmithing.bonding.wait": "..."
+  "screen.craftsmithing.bonding.wait": "...",
+  "entity.craftsmithing.bond_seat": "Seat"
 }

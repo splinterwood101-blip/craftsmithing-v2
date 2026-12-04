@@ -301,6 +301,9 @@ public final class ModRegistry {
             tip.add(net.minecraft.network.chat.Component.translatable("tooltip.craftsmithing.dream_charm").withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
         }
     });
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.BondSeat>> BOND_SEAT = ENTITIES.register("bond_seat",
+            () -> net.minecraft.world.entity.EntityType.Builder.<com.craftsmithing.entity.BondSeat>of(com.craftsmithing.entity.BondSeat::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.01f, 0.01f).noSummon().clientTrackingRange(8).build("bond_seat"));
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.SpellBolt>> SPELL_BOLT = ENTITIES.register("spell_bolt",
             () -> net.minecraft.world.entity.EntityType.Builder.<com.craftsmithing.entity.SpellBolt>of(com.craftsmithing.entity.SpellBolt::new, net.minecraft.world.entity.MobCategory.MISC)
                     .sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(5).build("spell_bolt"));
