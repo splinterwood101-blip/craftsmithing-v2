@@ -42,8 +42,7 @@ public class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         int x = leftPos, y = topPos;
         g.blit(TEX, x, y, 0, 0, imageWidth, imageHeight);
         if (menu.burn() > 0) {
-            g.blit(TEX, x + 9, y + 80, 176, 32, 77, 22);   // glowing firebox
-            g.blit(TEX, x + 38, y + 82, 38, 82, 18, 18);   // the lava slot back on top
+            g.blit(TEX, x + 9, y + 80, 176, 32, 29, 22);   // the firebox left of the lava slot glows; the right side keeps the flame gauge
             int h = (int) Math.ceil(14.0 * menu.burn() / menu.burnMax());
             g.blit(TEX, x + 62, y + 84 + 14 - h, 176, 14 - h, 14, h);
         }
@@ -124,6 +123,10 @@ public class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
             if (t.size() > 1) lines.add(Component.translatable("tooltip.craftsmithing.forge.click_layer").withStyle(s -> s.withColor(0x8FD17A)));
             if (!t.isEmpty()) lines.add(Component.translatable("tooltip.craftsmithing.forge.how_to_pour").withStyle(s -> s.withColor(0x8FD17A)));
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        } else if (lx >= 60 && lx < 78 && ly >= 82 && ly < 100) {
+            int left = menu.burn() * 100 / menu.burnMax(), secs = menu.burn() / 20;
+            g.renderComponentTooltip(font, menu.burn() <= 0 ? List.of(Component.translatable("tooltip.craftsmithing.forge.no_heat"))
+                    : List.of(Component.translatable("tooltip.craftsmithing.forge.heat", left, secs / 60, String.format("%02d", secs % 60))), mouseX, mouseY);
         } else if (lx >= 38 && lx < 56 && ly >= 82 && ly < 100 && menu.getSlot(ForgeBlock.Entity.FUEL).getItem().isEmpty()) {
             g.renderComponentTooltip(font, List.of(Component.translatable("tooltip.craftsmithing.forge.lava")), mouseX, mouseY);
         }

@@ -52,7 +52,8 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
         ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
         ps.translate(0, 0, 16);   // the model's middle is one block behind the blast furnace
         TextureAtlasSprite body = sprite(lit ? ACTIVE : UNLIT);
-        VertexConsumer vc = body.wrap(buf.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS)));
+        // drawn from both sides: the converted faces wind the other way round from what Minecraft's culling expects
+        VertexConsumer vc = body.wrap(buf.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)));
         (lit ? ForgeActiveRig.RIG : ForgeUnlitRig.RIG).render(ps, p -> vc, 1, outside, OverlayTexture.NO_OVERLAY, null, 0);
 
         long now = be.getLevel().getGameTime();

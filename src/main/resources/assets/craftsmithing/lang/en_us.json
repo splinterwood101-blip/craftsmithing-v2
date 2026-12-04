@@ -318,5 +318,7 @@
   "tooltip.craftsmithing.forge.total": "Total: %s / %s ingots",
   "tooltip.craftsmithing.forge.click_layer": "Click a metal to pour it next",
   "tooltip.craftsmithing.forge.how_to_pour": "Right-click a mould on the side of the forge to pour",
-  "tooltip.craftsmithing.forge.lava": "Lava bucket"
+  "tooltip.craftsmithing.forge.lava": "Lava bucket",
+  "tooltip.craftsmithing.forge.heat": "Lava left: %s%% (%s:%s)",
+  "tooltip.craftsmithing.forge.no_heat": "Cold: add a lava bucket"
 }
