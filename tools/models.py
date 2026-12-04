@@ -496,11 +496,11 @@ def rig(src, java_name, part_of, tex_out, prep=None, tex_index=0, keep=False, pa
              '            new float[][]{' + ', '.join(arr(gdefs[u]['origin']) for u in order) + '},',
              '            new int[]{' + ', '.join(str(part_index(u)) for u in order) + '},',
              '            new float[][]{' + ',\n                    '.join(arr(quads[u]) for u in order) + '},',
-             '            java.util.Map.of(']
+             '            java.util.Map.ofEntries(']
     entries = []
     for name, (length, loop, chans) in anims.items():
         cs = ', '.join('{' + ', '.join('null' if c is None else 'new float[]' + arr(c) for c in bone) + '}' for bone in chans)
-        entries.append(f'                    "{name}", new Rig.Anim({f(length)}, {str(loop).lower()}, new float[][][]{{{cs}}})')
+        entries.append(f'                    java.util.Map.entry("{name}", new Rig.Anim({f(length)}, {str(loop).lower()}, new float[][][]{{{cs}}}))')
     lines.append(',\n'.join(entries) + '));')
     lines += ['', f'    private {java_name}() {{}}', '}', '']
     open(f'src/main/java/com/craftsmithing/client/{java_name}.java', 'w').write('\n'.join(lines))
