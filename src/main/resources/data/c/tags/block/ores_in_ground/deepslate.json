@@ -3,6 +3,10 @@
   "values": [
     "craftsmithing:deepslate_tin_ore",
     "craftsmithing:deepslate_lead_ore",
-    "craftsmithing:deepslate_silver_ore"
+    "craftsmithing:deepslate_silver_ore",
+    "craftsmithing:deepslate_amber_ore",
+    "craftsmithing:deepslate_topaz_ore",
+    "craftsmithing:deepslate_sapphire_ore",
+    "craftsmithing:deepslate_ruby_ore"
   ]
 }

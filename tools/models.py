@@ -721,4 +721,22 @@ for el in fbp['elements']:
     if any(f['texture'] == '#1' for f in el['faces'].values()):
         el['from'][2] = round(el['from'][2] - 0.02, 3); el['to'][2] = round(el['to'][2] + 0.02, 3)
 json.dump(fbp, open(f'{ASSETS}/models/item/forge_blueprint.json', 'w'), indent=1)
+
+# ---------- gems: 3D items (picture on the north side, like the blueprints), and their ores and blocks ----------
+for g in ('ruby', 'topaz', 'sapphire', 'amber'):
+    turned(g, g)
+    for src, out in ((f'deepslate_{g}_ore', f'deepslate_{g}_ore'), (f'{g}_block', f'{g}_block')):
+        m = load(src)
+        img = images(m)[0]
+        k = img.width / m['resolution']['width']
+        faces = m['elements'][0]['faces']
+        tiles = {d: img.crop(tuple(int(v * k) for v in f['uv'])) for d, f in faces.items()}
+        distinct = {t.tobytes(): d for d, t in tiles.items()}
+        if len(distinct) == 1:
+            save_tex(tiles['north'], f'block/{out}')
+            model = {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'craftsmithing:block/{out}'}}
+        else:   # some sides differ: one texture per side
+            for d, t in tiles.items(): save_tex(t, f'block/{out}_{d}')
+            model = {'parent': 'minecraft:block/cube', 'textures': {**{d: f'craftsmithing:block/{out}_{d}' for d in tiles}, 'particle': f'craftsmithing:block/{out}_north'}}
+        json.dump(model, open(f'{ASSETS}/models/block/{out}.json', 'w'), indent=1)
 print('models done')

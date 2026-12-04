@@ -4,6 +4,14 @@
     "craftsmithing:silver_ore",
     "craftsmithing:deepslate_silver_ore",
     "craftsmithing:silver_block",
-    "craftsmithing:raw_silver_block"
+    "craftsmithing:raw_silver_block",
+    "craftsmithing:deepslate_amber_ore",
+    "craftsmithing:amber_block",
+    "craftsmithing:deepslate_topaz_ore",
+    "craftsmithing:topaz_block",
+    "craftsmithing:deepslate_sapphire_ore",
+    "craftsmithing:sapphire_block",
+    "craftsmithing:deepslate_ruby_ore",
+    "craftsmithing:ruby_block"
   ]
 }

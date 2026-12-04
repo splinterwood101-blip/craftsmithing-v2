@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/topaz"
+    }
+  ],
+  "result": {
+    "id": "craftsmithing:topaz",
+    "count": 9
+  }
+}

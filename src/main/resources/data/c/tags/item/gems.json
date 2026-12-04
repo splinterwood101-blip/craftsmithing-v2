@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#c:gems/amber",
+    "#c:gems/topaz",
+    "#c:gems/sapphire",
+    "#c:gems/ruby"
+  ]
+}

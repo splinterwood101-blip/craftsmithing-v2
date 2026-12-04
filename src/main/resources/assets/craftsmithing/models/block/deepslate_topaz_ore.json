@@ -1,0 +1,12 @@
+{
+ "parent": "minecraft:block/cube",
+ "textures": {
+  "north": "craftsmithing:block/deepslate_topaz_ore_north",
+  "east": "craftsmithing:block/deepslate_topaz_ore_east",
+  "south": "craftsmithing:block/deepslate_topaz_ore_south",
+  "west": "craftsmithing:block/deepslate_topaz_ore_west",
+  "up": "craftsmithing:block/deepslate_topaz_ore_up",
+  "down": "craftsmithing:block/deepslate_topaz_ore_down",
+  "particle": "craftsmithing:block/deepslate_topaz_ore_north"
+ }
+}

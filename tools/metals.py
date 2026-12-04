@@ -91,6 +91,38 @@ for m, (tool, size, count, lo, hi) in METALS.items():
     put(f'{D}/craftsmithing/neoforge/biome_modifier/ore_{m}.json', {'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld',
                                                                     'features': f'craftsmithing:ore_{m}', 'step': 'underground_ores'})
 
+
+# ---------- gems: deepslate ores that drop the gem (like diamonds), and 9-gem blocks ----------
+GEMS = {  # name: (veins per chunk, vein size, lowest, highest)
+    'amber': (6, 6, -24, 0), 'topaz': (4, 5, -40, -8), 'sapphire': (3, 4, -56, -24), 'ruby': (2, 4, -64, -40)}
+for g, (count, size, lo, hi) in GEMS.items():
+    ore, blk = f'deepslate_{g}_ore', f'{g}_block'
+    for b in (ore, blk): state(b); block_item(b)
+    ore_loot(ore, g); drops_self(blk)
+    pickaxe += [f'craftsmithing:{ore}', f'craftsmithing:{blk}']; iron += [f'craftsmithing:{ore}', f'craftsmithing:{blk}']
+    for t, vals in {f'ores/{g}': [ore], f'storage_blocks/{g}': [blk]}.items():
+        put(f'{D}/c/tags/block/{t}.json', {'replace': False, 'values': [f'craftsmithing:{v}' for v in vals]})
+        merge_tag(f'{D}/c/tags/block/{t.split("/")[0]}.json', [f'#c:{t}'])
+    merge_tag(f'{D}/c/tags/block/ores_in_ground/deepslate.json', [f'craftsmithing:{ore}'])
+    for t, vals in {f'ores/{g}': [ore], f'gems/{g}': [g], f'storage_blocks/{g}': [blk]}.items():
+        put(f'{D}/c/tags/item/{t}.json', {'replace': False, 'values': [f'craftsmithing:{v}' for v in vals]})
+        merge_tag(f'{D}/c/tags/item/{t.split("/")[0]}.json', [f'#c:{t}'])
+    recipe(f'{blk}', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'pattern': ['###', '###', '###'],
+                     'key': {'#': {'tag': f'c:gems/{g}'}}, 'result': {'id': f'craftsmithing:{blk}'}})
+    recipe(f'{g}_from_block', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': [{'tag': f'c:storage_blocks/{g}'}],
+                              'result': {'id': f'craftsmithing:{g}', 'count': 9}})
+    for how, t in (('smelting', 200), ('blasting', 100)):
+        recipe(f'{g}_from_{how}_ore', {'type': f'minecraft:{how}', 'category': 'misc', 'ingredient': {'tag': f'c:ores/{g}'},
+                                       'result': {'id': f'craftsmithing:{g}'}, 'experience': 1.0, 'cookingtime': t})
+    put(f'{D}/craftsmithing/worldgen/configured_feature/ore_{g}.json', {'type': 'minecraft:ore', 'config': {'size': size, 'discard_chance_on_air_exposure': 0.5, 'targets': [
+        {'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:deepslate_ore_replaceables'}, 'state': {'Name': f'craftsmithing:{ore}'}}]}})
+    put(f'{D}/craftsmithing/worldgen/placed_feature/ore_{g}.json', {'feature': f'craftsmithing:ore_{g}', 'placement': [
+        {'type': 'minecraft:count', 'count': count}, {'type': 'minecraft:in_square'},
+        {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:trapezoid', 'min_inclusive': {'absolute': lo}, 'max_inclusive': {'absolute': hi}}},
+        {'type': 'minecraft:biome'}]})
+    put(f'{D}/craftsmithing/neoforge/biome_modifier/ore_{g}.json', {'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld',
+                                                                    'features': f'craftsmithing:ore_{g}', 'step': 'underground_ores'})
+
 # the forge: drawn in code, so its blocks only need a particle texture
 for b in ('forge', 'forge_part'):
     put(f'{A}/models/block/{b}.json', {'textures': {'particle': 'minecraft:block/deepslate_bricks'}})
@@ -114,6 +146,9 @@ for m in METALS:
                  f'block.craftsmithing.{m}_block': f'Block of {M}', f'block.craftsmithing.raw_{m}_block': f'Block of Raw {M}',
                  f'item.craftsmithing.raw_{m}': f'Raw {M}', f'item.craftsmithing.{m}_ingot': f'{M} Ingot', f'item.craftsmithing.{m}_nugget': f'{M} Nugget'})
 for m in ('copper', 'iron', 'gold', 'tin', 'lead', 'silver'): lang[f'metal.craftsmithing.{m}'] = f'Molten {m.capitalize()}'
+for g in GEMS:
+    G = g.capitalize()
+    lang.update({f'item.craftsmithing.{g}': G, f'block.craftsmithing.deepslate_{g}_ore': f'Deepslate {G} Ore', f'block.craftsmithing.{g}_block': f'Block of {G}'})
 lang.update({
     'block.craftsmithing.forge': 'Forge', 'block.craftsmithing.forge_part': 'Forge',
     'container.craftsmithing.forge': 'Forge',

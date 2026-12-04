@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "tag": "c:ores/sapphire"
+  },
+  "result": {
+    "id": "craftsmithing:sapphire"
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

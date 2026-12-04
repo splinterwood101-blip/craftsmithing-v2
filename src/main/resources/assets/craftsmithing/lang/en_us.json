@@ -320,5 +320,17 @@
   "tooltip.craftsmithing.forge.how_to_pour": "Right-click a mould on the side of the forge to pour",
   "tooltip.craftsmithing.forge.lava": "Lava bucket",
   "tooltip.craftsmithing.forge.heat": "Lava left: %s%% (%s:%s)",
-  "tooltip.craftsmithing.forge.no_heat": "Cold: add a lava bucket"
+  "tooltip.craftsmithing.forge.no_heat": "Cold: add a lava bucket",
+  "item.craftsmithing.amber": "Amber",
+  "block.craftsmithing.deepslate_amber_ore": "Deepslate Amber Ore",
+  "block.craftsmithing.amber_block": "Block of Amber",
+  "item.craftsmithing.topaz": "Topaz",
+  "block.craftsmithing.deepslate_topaz_ore": "Deepslate Topaz Ore",
+  "block.craftsmithing.topaz_block": "Block of Topaz",
+  "item.craftsmithing.sapphire": "Sapphire",
+  "block.craftsmithing.deepslate_sapphire_ore": "Deepslate Sapphire Ore",
+  "block.craftsmithing.sapphire_block": "Block of Sapphire",
+  "item.craftsmithing.ruby": "Ruby",
+  "block.craftsmithing.deepslate_ruby_ore": "Deepslate Ruby Ore",
+  "block.craftsmithing.ruby_block": "Block of Ruby"
 }

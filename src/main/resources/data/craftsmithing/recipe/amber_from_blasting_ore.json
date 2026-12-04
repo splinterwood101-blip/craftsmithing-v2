@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "ingredient": {
+    "tag": "c:ores/amber"
+  },
+  "result": {
+    "id": "craftsmithing:amber"
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

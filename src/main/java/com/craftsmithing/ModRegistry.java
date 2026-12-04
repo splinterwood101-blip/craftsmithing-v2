@@ -178,6 +178,21 @@ public final class ModRegistry {
         }
     }
 
+    // ---------- gems: ruby, topaz, sapphire, amber (deepslate ores only; used later for socketing and armour trims) ----------
+    public static final List<String> GEMS = List.of("ruby", "topaz", "sapphire", "amber");
+    public static final java.util.Map<String, DeferredBlock<net.minecraft.world.level.block.Block>> GEM_ORES = new java.util.LinkedHashMap<>(), GEM_BLOCKS = new java.util.LinkedHashMap<>();
+    public static final java.util.Map<String, DeferredItem<Item>> GEM_ITEMS = new java.util.LinkedHashMap<>();
+    static {
+        for (String g : GEMS) {
+            GEM_ORES.put(g, BLOCKS.register("deepslate_" + g + "_ore", () -> new net.minecraft.world.level.block.DropExperienceBlock(
+                    net.minecraft.util.valueproviders.UniformInt.of(3, 7), BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DEEPSLATE_DIAMOND_ORE))));
+            GEM_BLOCKS.put(g, BLOCKS.registerSimpleBlock(g + "_block", BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.DIAMOND_BLOCK)));
+            ITEMS.registerSimpleBlockItem(GEM_ORES.get(g));
+            ITEMS.registerSimpleBlockItem(GEM_BLOCKS.get(g));
+            GEM_ITEMS.put(g, ITEMS.registerSimpleItem(g));
+        }
+    }
+
     // ---------- the tier 1 forge (a multiblock: see forge/ForgeLayout) ----------
     public static final DeferredBlock<com.craftsmithing.block.ForgeBlock> FORGE = BLOCKS.register("forge", () -> new com.craftsmithing.block.ForgeBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(3.5f, 6f).sound(SoundType.DEEPSLATE_BRICKS).noOcclusion()
@@ -328,6 +343,7 @@ public final class ModRegistry {
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.GloveItem.make(m, m, m));
                 for (com.craftsmithing.spell.Spell sp : com.craftsmithing.spell.Spell.values()) out.accept(com.craftsmithing.item.SpellPageItem.make(sp, "none"));
                 out.accept(FORGE_BLUEPRINT.get());
+                for (String g : GEMS) { out.accept(GEM_ORES.get(g).get()); out.accept(GEM_ITEMS.get(g).get()); out.accept(GEM_BLOCKS.get(g).get()); }
                 for (String m : NEW_METALS) {
                     out.accept(ORES.get(m).get()); out.accept(DEEPSLATE_ORES.get(m).get()); out.accept(RAW.get(m).get()); out.accept(RAW_BLOCKS.get(m).get());
                     out.accept(INGOTS.get(m).get()); out.accept(NUGGETS.get(m).get()); out.accept(METAL_BLOCKS.get(m).get());

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "c:storage_blocks/amber"
+    }
+  ],
+  "result": {
+    "id": "craftsmithing:amber",
+    "count": 9
+  }
+}
