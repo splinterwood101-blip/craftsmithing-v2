@@ -47,6 +47,16 @@ public enum PartType {
 
     public PartItem item() { return item.get(); }
 
+    /** ingots of metal it takes to cast at the forge (0: can't be cast, it's string or paper) */
+    public int ingots() {
+        return switch (this) {
+            case SWORD_BLADE, BOW_LIMBS, STAFF_FOCUS, MINION_FOUNDATION, MINION_LIMBS, REPAIR_HAMMER_HEAD, GLOVE_CORE -> 2;
+            case PICKAXE_HEAD, SMALL_GOLEM_CORE -> 3;
+            case SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER -> 1;
+            case BOW_STRING, BOLT_BASE, BLAST_BASE -> 0;
+        };
+    }
+
     public ItemStack make(PartMaterial material) { return make(material.id); }
 
     public ItemStack make(String materialId) {

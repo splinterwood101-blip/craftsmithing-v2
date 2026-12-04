@@ -50,6 +50,11 @@ public class ForgePartBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(com.craftsmithing.ModRegistry.PART_MOULD.get())) {
+            ForgeBlock.Entity f = forge(level, pos);
+            if (f != null && !level.isClientSide) ForgeBlock.openCasting(level, f.getBlockPos(), player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (state.getValue(SHAPE) == 0) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (hand != InteractionHand.MAIN_HAND) return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide) {

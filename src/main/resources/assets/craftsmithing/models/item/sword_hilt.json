@@ -688,6 +688,42 @@
     "craftsmithing:material": 1
    },
    "model": "craftsmithing:item/part/sword_hilt_stone"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 2
+   },
+   "model": "craftsmithing:item/part/sword_hilt_copper"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 3
+   },
+   "model": "craftsmithing:item/part/sword_hilt_tin"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 4
+   },
+   "model": "craftsmithing:item/part/sword_hilt_iron"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 5
+   },
+   "model": "craftsmithing:item/part/sword_hilt_lead"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 6
+   },
+   "model": "craftsmithing:item/part/sword_hilt_gold"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 7
+   },
+   "model": "craftsmithing:item/part/sword_hilt_silver"
   }
  ]
 }

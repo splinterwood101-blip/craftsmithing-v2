@@ -235,6 +235,8 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("training_yard", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.TrainingYardBlock.Entity::new, TRAINING_YARD.get()).build(null));
     public static final java.util.function.Supplier<net.minecraft.world.level.block.entity.BlockEntityType<com.craftsmithing.block.YardPartBlock.Entity>> YARD_PART_BE =
             BLOCK_ENTITIES.register("training_dummy_part", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(com.craftsmithing.block.YardPartBlock.Entity::new, YARD_PART.get()).build(null));
+    public static final DeferredItem<com.craftsmithing.item.PartMouldItem> PART_MOULD = ITEMS.register("part_mould",
+            () -> new com.craftsmithing.item.PartMouldItem(new Item.Properties().stacksTo(16)));
     public static final DeferredItem<com.craftsmithing.item.ForgeBlueprintItem> FORGE_BLUEPRINT = ITEMS.register("forge_blueprint",
             () -> new com.craftsmithing.item.ForgeBlueprintItem(new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON)));
 
@@ -344,6 +346,8 @@ public final class ModRegistry {
     public static final DeferredHolder<MenuType<?>, MenuType<CombinationStationMenu>> COMBINATION_MENU = MENUS.register("combination_station",
             () -> new MenuType<>(CombinationStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.CastingMenu>> CASTING_MENU = MENUS.register("casting",
+            () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.craftsmithing.menu.CastingMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<com.craftsmithing.menu.ForgeMenu>> FORGE_MENU = MENUS.register("forge",
             () -> net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create(com.craftsmithing.menu.ForgeMenu::new));
 
@@ -352,6 +356,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
+                out.accept(PART_MOULD.get());
                 out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
                 for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m));

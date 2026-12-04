@@ -73,6 +73,7 @@ public final class ClientSetup {
         e.register(ModRegistry.COMBINATION_MENU.get(), CombinationStationScreen::new);
         e.register(ModRegistry.WORKSHOP_MENU.get(), GolemWorkshopScreen::new);
         e.register(ModRegistry.FORGE_MENU.get(), ForgeScreen::new);
+        e.register(ModRegistry.CASTING_MENU.get(), CastingScreen::new);
     }
 
     @SubscribeEvent

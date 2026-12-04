@@ -79,6 +79,20 @@ public class ForgeBlock extends BaseEntityBlock {
         return open(level, pos, player);
     }
 
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                                                  net.minecraft.world.InteractionHand hand, BlockHitResult hit) {
+        if (stack.is(ModRegistry.PART_MOULD.get())) { openCasting(level, pos, player); return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide); }
+        return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    /** right-clicked with a part mould: the casting screen */
+    public static void openCasting(Level level, BlockPos pos, Player player) {
+        if (player instanceof ServerPlayer sp)
+            sp.openMenu(new SimpleMenuProvider((id, inv, p) -> new com.craftsmithing.menu.CastingMenu(id, inv, pos), Component.translatable("container.craftsmithing.casting")),
+                    buf -> buf.writeBlockPos(pos));
+    }
+
     public static InteractionResult open(Level level, BlockPos pos, Player player) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (player instanceof ServerPlayer sp)
@@ -237,6 +251,9 @@ public class ForgeBlock extends BaseEntityBlock {
             for (int i = 0; i < 3; i++) if (phase(i, level.getGameTime()) == 3)
                 Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), new ItemStack(i == 0 ? moulds[i].metal.block() : moulds[i].metal.ingot()));
         }
+
+        /** metal was taken out for casting */
+        public void castChanged() { sync(); }
 
         private void sync() {
             setChanged();

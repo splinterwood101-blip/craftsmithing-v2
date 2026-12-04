@@ -39,7 +39,7 @@ import java.util.function.Consumer;
 public class RepairHammerItem extends Item {
     public static final float HEAL = 8;
     /** durability each mend costs, by head material [wood, stone] */
-    private static final int[] HEAL_COST = {10, 7};
+    private static final int[] HEAL_COST = {10, 7, 7, 8, 5, 5, 6, 5};
     private static final int COOLDOWN = 20;
 
     public RepairHammerItem(Properties p) { super(p); }

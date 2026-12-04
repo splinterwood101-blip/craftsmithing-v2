@@ -229,8 +229,22 @@ lang.update({
     'message.craftsmithing.harvest.too_slow': 'Too slow! It crumbled away',
     'message.craftsmithing.harvest.wrong_tool': "Wrong tool! It crumbled away",
     'message.craftsmithing.harvest.tired': "You're worn out! Go get some sleep before harvesting again.",
+    'material.craftsmithing.copper': 'Copper', 'material.craftsmithing.tin': 'Tin', 'material.craftsmithing.iron': 'Iron',
+    'material.craftsmithing.lead': 'Lead', 'material.craftsmithing.gold': 'Gold', 'material.craftsmithing.silver': 'Silver',
+    'item.craftsmithing.part_mould': 'Part Mould',
+    'tooltip.craftsmithing.part_mould': 'Right-click the forge with it to cast metal parts',
+    'container.craftsmithing.casting': 'Casting',
+    'screen.craftsmithing.casting.need_mould': 'Mould',
+    'screen.craftsmithing.casting.empty': 'No molten metal in the forge',
+    'screen.craftsmithing.casting.next': 'Pours next: %s (%s ingots)',
+    'tooltip.craftsmithing.casting.cost': 'Costs %s ingots',
+    'message.craftsmithing.casting.no_mould': 'Put a part mould in first',
+    'message.craftsmithing.casting.not_enough': 'That takes %s ingots of %s',
+    'message.craftsmithing.casting.take_first': 'Take out the part that was cast first',
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })
 json.dump(lang, open(lang_path, 'w'), indent=2, ensure_ascii=False)
+put(f'{D}/craftsmithing/recipe/part_mould.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['CCC', 'CCC', 'CCC'],
+                                                 'key': {'C': {'item': 'minecraft:clay_ball'}}, 'result': {'id': 'craftsmithing:part_mould', 'count': 1}})
 print('metals done')

@@ -16,6 +16,13 @@ GREYS = ['#E6E6E6', '#B9B9B9', '#8F8F8F', '#666666', '#3D3D3D']
 MATERIALS = {
     'wood': ['#C8A46A', '#AF8A55', '#8F6E40', '#6B5130', '#47351F'],
     'stone': ['#B5B5B5', '#9A9A9A', '#7E7E7E', '#5F5F5F', '#3E3E3E'],
+    # metals (cast at the forge); same order as PartMaterial
+    'copper': ['#F3B08C', '#DE8960', '#BC6640', '#8F482D', '#5E2E1D'],
+    'tin': ['#EEF1F2', '#CDD4D9', '#A8B2BA', '#7E8991', '#545D64'],
+    'iron': ['#FFFFFF', '#E2E2E2', '#C2C2C2', '#949494', '#636363'],
+    'lead': ['#A2A6C0', '#8488A3', '#686B85', '#4D4F65', '#333443'],
+    'gold': ['#FFF5A8', '#FCE24A', '#E8BC2C', '#B9881C', '#7A5810'],
+    'silver': ['#F6FAFF', '#D9E3F1', '#B6C3D6', '#8E9BB0', '#606B80'],
 }
 
 
@@ -289,6 +296,9 @@ def turned(name, out):
     json.dump(m, open(f'{ASSETS}/models/item/{out}.json', 'w'), indent=1)
     return m
 
+# the part mould: right-click the forge with it to cast metal parts. Its face is also drawn big in the casting screen.
+turned('mould', 'part_mould')
+save_tex(images(load('mould'))[0].crop((0, 0, 12, 12)), 'gui/part_mould_face')
 bp = turned('sword_blueprint', 'common_sword_blueprint')
 turned('pickaxe_blueprint', 'common_pickaxe_blueprint')
 # The bow blueprint's drawing is a see-through sheet in the same spot as the paper; lift it a hair off the paper

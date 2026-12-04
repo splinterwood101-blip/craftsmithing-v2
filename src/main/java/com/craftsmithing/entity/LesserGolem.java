@@ -292,7 +292,7 @@ public class LesserGolem extends TamableAnimal {
     /** gives back a plank or cobblestone for each part of an unpowered body */
     private void dismantle() {
         for (PartMaterial m : new PartMaterial[]{lower(), torso(), arms(), legs()})
-            spawnAtLocation(new ItemStack(m == PartMaterial.STONE ? Items.COBBLESTONE : Items.OAK_PLANKS));
+            spawnAtLocation(new ItemStack(m.forgeMetal() != null ? m.forgeMetal().block() : m == PartMaterial.STONE ? Items.COBBLESTONE : Items.OAK_PLANKS));
         level().playSound(null, blockPosition(), SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1f, 0.8f);
         discard();
     }

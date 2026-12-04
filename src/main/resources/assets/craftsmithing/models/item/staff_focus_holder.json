@@ -814,6 +814,42 @@
     "craftsmithing:material": 1
    },
    "model": "craftsmithing:item/part_icon/staff_focus_holder_stone"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 2
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_copper"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 3
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_tin"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 4
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_iron"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 5
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_lead"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 6
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_gold"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 7
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_silver"
   }
  ]
 }

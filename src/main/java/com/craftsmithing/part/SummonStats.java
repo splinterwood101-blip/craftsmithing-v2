@@ -16,20 +16,20 @@ public final class SummonStats {
     public record Minion(float health, float armor, float damage, float speed, int attackTicks, int respawnTicks) {}
 
     public static Staff staff(PartMaterial holder, PartMaterial focus, PartMaterial grip) {
-        float dmg = holder == PartMaterial.STONE ? 4f : 3f;
-        int summon = focus == PartMaterial.STONE ? 30 : 40;
-        float bonus = focus == PartMaterial.STONE ? 0.15f : 0f;
+        float dmg = 3f + holder.grade();
+        int summon = focus == PartMaterial.GOLD ? 20 : Math.max(20, 40 - 10 * focus.grade());
+        float bonus = 0.15f * focus.grade() + (focus == PartMaterial.GOLD ? 0.3f : 0f);   // gold: good for magic
         return new Staff(dmg, summon, bonus, Math.round(grip.durability * 2.5f));
     }
 
     public static Minion minion(PartMaterial mind, PartMaterial foundation, PartMaterial limbs, float damageBonus) {
-        boolean m = mind == PartMaterial.STONE, f = foundation == PartMaterial.STONE, l = limbs == PartMaterial.STONE;
-        float health = (f ? 20 : 14) + (l ? 6 : 4);
-        float armor = f ? 4 : 2;
-        float damage = (l ? 4f : 3f) * (1 + damageBonus);
-        float speed = l ? 0.32f : 0.30f;
-        int attack = m ? 15 : 20;
-        int seconds = (m ? 20 : 15) + (f ? 20 : 15) + (l ? 20 : 15) - (m ? 20 : 10);
+        int m = mind.grade(), f = foundation.grade(), l = limbs.grade();
+        float health = 14 + 6 * f + 4 + 2 * l;
+        float armor = 2 + 2 * f;
+        float damage = (3f + l) * (1 + damageBonus);
+        float speed = 0.30f + 0.02f * l - (limbs == PartMaterial.LEAD ? 0.04f : 0) + (limbs == PartMaterial.TIN || limbs == PartMaterial.COPPER ? 0.02f : 0);
+        int attack = Math.max(8, 20 - 5 * m - (mind == PartMaterial.TIN || mind == PartMaterial.COPPER ? 2 : 0));
+        int seconds = (15 + 5 * m) + (15 + 5 * f) + (15 + 5 * l) - (10 + 10 * m);
         return new Minion(health, armor, damage, speed, attack, Math.max(10, seconds) * 20);
     }
 

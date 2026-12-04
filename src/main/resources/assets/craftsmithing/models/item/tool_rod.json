@@ -1237,6 +1237,42 @@
     "craftsmithing:material": 1
    },
    "model": "craftsmithing:item/part_icon/tool_rod_stone"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 2
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_copper"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 3
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_tin"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 4
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_iron"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 5
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_lead"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 6
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_gold"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 7
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_silver"
   }
  ]
 }

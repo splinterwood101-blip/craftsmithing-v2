@@ -37,10 +37,10 @@ import java.util.function.Consumer;
 public class GloveItem extends Item {
     public static final int SLOTS = 4;
     /** by core material [wood, stone] */
-    private static final int[] CAST_TICKS = {20, 26};
-    private static final float[] BOLT_DAMAGE = {3, 4}, BLAST_DAMAGE = {6, 8};
+    private static final int[] CAST_TICKS = {20, 26, 18, 16, 24, 30, 14, 20};
+    private static final float[] BOLT_DAMAGE = {3, 4, 4, 4.5f, 5, 5.5f, 6.5f, 5}, BLAST_DAMAGE = {6, 8, 8, 9, 10, 11, 13, 10};
     /** by frame and cover material [wood, stone]: together 150 (wood) to 250 (stone) casts */
-    private static final int[] PART_DURABILITY = {75, 125};
+    private static final int[] PART_DURABILITY = {75, 125, 110, 90, 180, 220, 50, 150};
 
     public GloveItem(Properties p) { super(p); }
 
