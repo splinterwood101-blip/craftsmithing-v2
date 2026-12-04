@@ -52,12 +52,16 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
         ps.scale(1 / 16f, 1 / 16f, 1 / 16f);
         ps.translate(0, 0, 16);   // the model's middle is one block behind the blast furnace
         TextureAtlasSprite body = sprite(lit ? ACTIVE : UNLIT);
+        ps.pushPose();
+        ps.translate(0, 0.05f, 0);   // a hair up, so its bottom doesn't flicker against the ground under it
         // drawn from both sides: the converted faces wind the other way round from what Minecraft's culling expects
         VertexConsumer vc = body.wrap(buf.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)));
         (lit ? ForgeActiveRig.RIG : ForgeUnlitRig.RIG).render(ps, p -> vc, 1, outside, OverlayTexture.NO_OVERLAY, null, 0);
+        ps.popPose();
 
         long now = be.getLevel().getGameTime();
         VertexConsumer metal = buf.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
+        pool(ps, metal, be);
         for (int i = 0; i < 3; i++) {
             ForgeBlock.Mould m = be.moulds[i];
             if (m.empty()) continue;
@@ -78,6 +82,39 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
             }
         }
         ps.popPose();
+    }
+
+    /**
+     * The molten metal inside the forge, seen through the windows: the metals stacked like in the forge's screen, from
+     * the floor up to just below the windows when nearly empty and near their top when full.
+     */
+    private static void pool(PoseStack ps, VertexConsumer vc, ForgeBlock.Entity be) {
+        if (be.tank.isEmpty()) return;
+        TextureAtlasSprite s = sprite(ForgeScreen.MOLTEN);
+        float frac = Math.min(1, be.total() / (float) ForgeBlock.Entity.CAPACITY);
+        float floor = 0.5f, top = 17 + 13 * frac, y = floor;
+        int total = Math.max(1, be.total());
+        for (int i = 0; i < be.tank.size(); i++) {
+            ForgeBlock.Entity.Stack m = be.tank.get(i);
+            float h = i == be.tank.size() - 1 ? top - y : (top - floor) * m.amount / total;
+            box(ps, vc, s, -23.5f, y, -23.5f, 23.5f, y + h, 23.5f, m.metal.colour, i == be.tank.size() - 1);
+            y += h;
+        }
+    }
+
+    /** the sides (and top, if asked) of a block of molten metal */
+    private static void box(PoseStack ps, VertexConsumer vc, TextureAtlasSprite s, float x0, float y0, float z0, float x1, float y1, float z1, int c, boolean lid) {
+        PoseStack.Pose p = ps.last();
+        int L = LightTexture.FULL_BRIGHT;
+        float u0 = s.getU0(), u1 = s.getU1(), v0 = s.getV0(), v1 = s.getV0() + (s.getV1() - s.getV0()) * Math.min(1, (y1 - y0) / 16f);
+        float[][] sides = {{x0, z0, x1, z0, 0, -1}, {x1, z1, x0, z1, 0, 1}, {x0, z1, x0, z0, -1, 0}, {x1, z0, x1, z1, 1, 0}};
+        for (float[] q : sides) {
+            vertex(p, vc, q[0], y1, q[1], u0, v0, c, L, q[4], 0, q[5]);
+            vertex(p, vc, q[0], y0, q[1], u0, v1, c, L, q[4], 0, q[5]);
+            vertex(p, vc, q[2], y0, q[3], u1, v1, c, L, q[4], 0, q[5]);
+            vertex(p, vc, q[2], y1, q[3], u1, v0, c, L, q[4], 0, q[5]);
+        }
+        if (lid) quadUp(ps, vc, s, x0, z0, x1, z1, y1, c, L);
     }
 
     /** the texture of the metal once it has set */
