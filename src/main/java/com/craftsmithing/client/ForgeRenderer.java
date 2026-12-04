@@ -29,7 +29,7 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
     private static final ResourceLocation UNLIT = Craftsmithing.id("block/forge_unlit"), ACTIVE = Craftsmithing.id("block/forge_active");
     /** each mould in model pixels: x0, z0, x1, z1 of the metal, its floor and full heights, and the pipe's centre z above it */
     private static final float[][] MOULDS = {
-            {-39, -22, -26, -12, 1, 15, -17},
+            {-39, -23, -25, -9, 1, 15, -17},
             {-40, -6, -25, 6, 11, 12.5f, 0},
             {-40, 11, -25, 23, 11, 12.5f, 16}};
 
