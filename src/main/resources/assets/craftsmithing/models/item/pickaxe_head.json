@@ -594,5 +594,6 @@
    },
    "model": "craftsmithing:item/part_icon/pickaxe_head_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

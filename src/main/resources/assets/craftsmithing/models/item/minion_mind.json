@@ -448,5 +448,6 @@
    },
    "model": "craftsmithing:item/part_icon/minion_mind_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

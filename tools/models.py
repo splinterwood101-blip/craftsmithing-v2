@@ -769,3 +769,6 @@ json.dump({'textures': {'particle': 'craftsmithing:block/bounding_mat'}}, open(f
 rig('training_yard_t1', 'TrainingYardRig', lambda c: 0, lambda c: 'block/training_yard', raw=True)
 
 print('models done')
+
+import gui_light
+gui_light.fix()

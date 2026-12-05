@@ -851,5 +851,6 @@
    },
    "model": "craftsmithing:item/part_icon/staff_focus_holder_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

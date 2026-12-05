@@ -725,5 +725,6 @@
    },
    "model": "craftsmithing:item/part/sword_hilt_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

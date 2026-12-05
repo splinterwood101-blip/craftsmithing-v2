@@ -443,5 +443,6 @@
    },
    "model": "craftsmithing:item/part_icon/small_golem_core_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

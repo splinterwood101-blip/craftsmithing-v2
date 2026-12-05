@@ -1405,5 +1405,6 @@
    },
    "model": "craftsmithing:item/part_icon/glove_frame_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

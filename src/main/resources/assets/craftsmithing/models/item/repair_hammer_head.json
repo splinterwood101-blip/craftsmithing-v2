@@ -1308,5 +1308,6 @@
    },
    "model": "craftsmithing:item/part_icon/repair_hammer_head_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

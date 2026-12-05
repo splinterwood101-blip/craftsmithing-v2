@@ -249,3 +249,6 @@ json.dump(lang, open(lang_path, 'w'), indent=2, ensure_ascii=False)
 put(f'{D}/craftsmithing/recipe/part_mould.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['CCC', 'CCC', 'CCC'],
                                                  'key': {'C': {'item': 'minecraft:clay_ball'}}, 'result': {'id': 'craftsmithing:part_mould', 'count': 1}})
 print('metals done')
+
+import gui_light
+gui_light.fix()

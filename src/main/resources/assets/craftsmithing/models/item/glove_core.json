@@ -987,5 +987,6 @@
    },
    "model": "craftsmithing:item/part_icon/glove_core_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

@@ -589,5 +589,6 @@
    },
    "model": "craftsmithing:item/part/sword_blade_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

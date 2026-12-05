@@ -1274,5 +1274,6 @@
    },
    "model": "craftsmithing:item/part_icon/tool_rod_silver"
   }
- ]
+ ],
+ "gui_light": "front"
 }

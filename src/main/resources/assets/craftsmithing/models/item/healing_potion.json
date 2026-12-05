@@ -298,5 +298,6 @@
    },
    "model": "craftsmithing:item/healing_potion_empty"
   }
- ]
+ ],
+ "gui_light": "front"
 }
