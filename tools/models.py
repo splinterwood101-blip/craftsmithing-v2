@@ -299,6 +299,7 @@ def turned(name, out):
 # the part mould: right-click the forge with it to cast metal parts. Its face is also drawn big in the casting screen.
 turned('mould', 'part_mould')
 save_tex(images(load('mould'))[0].crop((0, 0, 12, 12)), 'gui/part_mould_face')
+save_tex(images(load('mould'))[0].crop((0, 0, 12, 12)), 'block/part_mould_face')  # drawn in the forge's casting benches
 bp = turned('sword_blueprint', 'common_sword_blueprint')
 turned('pickaxe_blueprint', 'common_pickaxe_blueprint')
 # The bow blueprint's drawing is a see-through sheet in the same spot as the paper; lift it a hair off the paper

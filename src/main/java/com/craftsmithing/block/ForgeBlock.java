@@ -110,7 +110,14 @@ public class ForgeBlock extends BaseEntityBlock {
     /** a mould: what's in it and when it was poured */
     public static final class Mould {
         public Metal metal; public long pouredAt;
+        /** a part mould sits in it (cast from the casting screen), or null for a plain ingot/block mould */
+        @org.jetbrains.annotations.Nullable public com.craftsmithing.part.PartType part;
         public boolean empty() { return metal == null; }
+        /** what comes out once it's set */
+        public java.util.List<ItemStack> result(int i) {
+            if (part != null) return java.util.List.of(part.make(com.craftsmithing.part.PartMaterial.ofMetal(metal)), new ItemStack(ModRegistry.PART_MOULD.get()));
+            return java.util.List.of(new ItemStack(i == 0 ? metal.block() : metal.ingot()));
+        }
     }
 
     public static class Entity extends BlockEntity {
@@ -222,9 +229,8 @@ public class ForgeBlock extends BaseEntityBlock {
             Mould m = moulds[i];
             int phase = phase(i, level.getGameTime());
             if (phase == 3) {
-                ItemStack out = new ItemStack(i == 0 ? m.metal.block() : m.metal.ingot());
-                if (!player.getInventory().add(out)) player.drop(out, false);
-                m.metal = null;
+                for (ItemStack out : m.result(i)) if (!player.getInventory().add(out)) player.drop(out, false);
+                m.metal = null; m.part = null;
                 level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6f, 0.9f);
                 sync();
                 return;
@@ -248,12 +254,30 @@ public class ForgeBlock extends BaseEntityBlock {
         /** the forge is being taken apart: items and finished moulds come out; molten metal is lost */
         public void spill(Level level, BlockPos pos) {
             for (int i = 0; i < SLOTS; i++) Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), items.getStackInSlot(i));
-            for (int i = 0; i < 3; i++) if (phase(i, level.getGameTime()) == 3)
-                Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), new ItemStack(i == 0 ? moulds[i].metal.block() : moulds[i].metal.ingot()));
+            for (int i = 0; i < 3; i++) {
+                if (phase(i, level.getGameTime()) == 3) for (ItemStack s : moulds[i].result(i)) Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), s);
+                else if (moulds[i].part != null) Containers.dropItemStack(level, pos.getX(), pos.getY() + 1, pos.getZ(), new ItemStack(ModRegistry.PART_MOULD.get()));
+            }
         }
 
-        /** metal was taken out for casting */
-        public void castChanged() { sync(); }
+        /**
+         * Casting a part: the part mould goes into an empty casting bench (an ingot mould first, else the block mould)
+         * and the given metal fills it. Returns the bench used, or -1 if they're all busy.
+         */
+        public int castPart(com.craftsmithing.part.PartType t, Metal metal) {
+            if (level == null) return -1;
+            for (int i : new int[]{1, 2, 0}) {
+                if (!moulds[i].empty()) continue;
+                moulds[i].metal = metal; moulds[i].part = t; moulds[i].pouredAt = level.getGameTime();
+                level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.8f, 1.2f);
+                level.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.3f, 1.4f);
+                sync();
+                return i;
+            }
+            return -1;
+        }
+
+        public boolean benchFree() { for (Mould m : moulds) if (m.empty()) return true; return false; }
 
         private void sync() {
             setChanged();
@@ -266,7 +290,7 @@ public class ForgeBlock extends BaseEntityBlock {
             for (Stack s : tank) { CompoundTag c = new CompoundTag(); c.putString("metal", s.metal.id); c.putInt("amount", s.amount); tl.add(c); }
             t.put("tank", tl);
             ListTag ml = new ListTag();
-            for (Mould m : moulds) { CompoundTag c = new CompoundTag(); if (m.metal != null) { c.putString("metal", m.metal.id); c.putLong("at", m.pouredAt); } ml.add(c); }
+            for (Mould m : moulds) { CompoundTag c = new CompoundTag(); if (m.metal != null) { c.putString("metal", m.metal.id); c.putLong("at", m.pouredAt); if (m.part != null) c.putString("part", m.part.id); } ml.add(c); }
             t.put("moulds", ml);
         }
 
@@ -280,6 +304,8 @@ public class ForgeBlock extends BaseEntityBlock {
             for (int i = 0; i < 3; i++) {
                 CompoundTag c = i < ml.size() ? ml.getCompound(i) : new CompoundTag();
                 moulds[i].metal = Metal.byId(c.getString("metal")); moulds[i].pouredAt = c.getLong("at");
+                moulds[i].part = null;
+                for (com.craftsmithing.part.PartType pt : com.craftsmithing.part.PartType.values()) if (pt.id.equals(c.getString("part"))) moulds[i].part = pt;
             }
         }
 

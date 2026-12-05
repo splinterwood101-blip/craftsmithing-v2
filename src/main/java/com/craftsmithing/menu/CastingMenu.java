@@ -4,7 +4,6 @@ import com.craftsmithing.ModRegistry;
 import com.craftsmithing.block.ForgeBlock;
 import com.craftsmithing.forge.Metal;
 import com.craftsmithing.item.BlueprintItem;
-import com.craftsmithing.part.PartMaterial;
 import com.craftsmithing.part.PartType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -25,14 +24,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Casting at the forge: put in a part mould and a blueprint, then click a part to cast it from the metal that pours
- * next. The mould and blueprint are never used up; they come back when the screen closes.
+ * Casting at the forge: put in a part mould and a blueprint, then click a part: the mould goes into a free casting
+ * bench on the side of the forge and the metal that pours next fills it. Right-click the bench once it has set to
+ * take the part and the mould back. The blueprint is never used up.
  */
 public class CastingMenu extends AbstractContainerMenu {
-    public static final int MOULD = 0, BLUEPRINT = 1, OUT = 2;
+    public static final int MOULD = 0, BLUEPRINT = 1;
     public final BlockPos pos;
     @Nullable private final ForgeBlock.Entity forge;
-    public final SimpleContainer box = new SimpleContainer(3) { @Override public void setChanged() { super.setChanged(); slotsChanged(this); } };
+    public final SimpleContainer box = new SimpleContainer(2) { @Override public void setChanged() { super.setChanged(); slotsChanged(this); } };
     /** [metal that pours next (ordinal + 1, 0 = none), how much of it in mB] */
     private final ContainerData data;
 
@@ -53,7 +53,6 @@ public class CastingMenu extends AbstractContainerMenu {
         };
         addSlot(new Slot(box, MOULD, 17, 26) { @Override public boolean mayPlace(ItemStack s) { return s.is(ModRegistry.PART_MOULD.get()); } @Override public int getMaxStackSize() { return 1; } });
         addSlot(new Slot(box, BLUEPRINT, 17, 54) { @Override public boolean mayPlace(ItemStack s) { return s.getItem() instanceof BlueprintItem; } @Override public int getMaxStackSize() { return 1; } });
-        addSlot(new Slot(box, OUT, 143, 40) { @Override public boolean mayPlace(ItemStack s) { return false; } });
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 104 + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inv, c, 8 + c * 18, 162));
         addDataSlots(data);
@@ -83,6 +82,7 @@ public class CastingMenu extends AbstractContainerMenu {
         if (forge == null || id < 0 || id >= parts.size()) return false;
         if (!hasMould()) { p.displayClientMessage(Component.translatable("message.craftsmithing.casting.no_mould"), true); return false; }
         if (forge.tank.isEmpty()) { p.displayClientMessage(Component.translatable("message.craftsmithing.forge.empty"), true); return false; }
+        if (!forge.benchFree()) { p.displayClientMessage(Component.translatable("message.craftsmithing.casting.bench_full"), true); return false; }
         PartType t = parts.get(id);
         ForgeBlock.Entity.Stack bottom = forge.tank.get(0);
         int need = t.ingots() * Metal.INGOT;
@@ -90,18 +90,13 @@ public class CastingMenu extends AbstractContainerMenu {
             p.displayClientMessage(Component.translatable("message.craftsmithing.casting.not_enough", t.ingots(), Component.translatable("metal.craftsmithing." + bottom.metal.id)), true);
             return false;
         }
-        ItemStack made = t.make(PartMaterial.ofMetal(bottom.metal));
-        ItemStack out = box.getItem(OUT);
-        if (!out.isEmpty() && (!ItemStack.isSameItemSameComponents(out, made) || out.getCount() >= out.getMaxStackSize())) {
-            p.displayClientMessage(Component.translatable("message.craftsmithing.casting.take_first"), true);
-            return false;
-        }
+        Metal metal = bottom.metal;
         bottom.amount -= need;
         if (bottom.amount <= 0) forge.tank.remove(0);
-        forge.castChanged();
-        if (out.isEmpty()) box.setItem(OUT, made); else out.grow(1);
-        p.level().playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.8f, 1.3f);
-        p.level().playSound(null, pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.4f, 1.5f);
+        // the mould goes into the casting bench and the metal pours into it
+        box.removeItem(MOULD, 1);
+        forge.castPart(t, metal);
+        p.displayClientMessage(Component.translatable("message.craftsmithing.casting.poured", Component.translatable("part.craftsmithing." + t.id)), true);
         return true;
     }
 
@@ -110,7 +105,7 @@ public class CastingMenu extends AbstractContainerMenu {
         Slot slot = slots.get(i);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack s = slot.getItem(), copy = s.copy();
-        if (i < 3) { if (!moveItemStackTo(s, 3, slots.size(), true)) return ItemStack.EMPTY; }
+        if (i < 2) { if (!moveItemStackTo(s, 2, slots.size(), true)) return ItemStack.EMPTY; }
         else if (s.is(ModRegistry.PART_MOULD.get())) { if (!moveItemStackTo(s, MOULD, MOULD + 1, false)) return ItemStack.EMPTY; }
         else if (s.getItem() instanceof BlueprintItem) { if (!moveItemStackTo(s, BLUEPRINT, BLUEPRINT + 1, false)) return ItemStack.EMPTY; }
         else return ItemStack.EMPTY;

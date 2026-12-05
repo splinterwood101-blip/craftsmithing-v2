@@ -30,8 +30,9 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
     /** each mould in model pixels: x0, z0, x1, z1 of the metal, its floor and full heights, and the pipe's centre z above it */
     private static final float[][] MOULDS = {
             {-39, -23, -25, -9, 1, 15, -17},
-            {-40, -6, -25, 6, 11, 12.5f, 0},
-            {-40, 11, -25, 23, 11, 12.5f, 16}};
+            {-39, -6.8f, -25, 6.8f, 11, 12.5f, 0},
+            {-39, 9.2f, -25, 22.8f, 11, 12.5f, 16}};
+    private static final ResourceLocation MOULD_FACE = Craftsmithing.id("block/part_mould_face");
 
     public ForgeRenderer(BlockEntityRendererProvider.Context ctx) {}
 
@@ -71,6 +72,7 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
             float fill = Math.min(1, t / pour);
             float h = r[4] + (r[5] - r[4]) * fill;
             boolean done = t >= pour + cool;
+            if (m.part != null) { partMould(ps, buf, metal, m, r, t, pour, cool, outside, be.getLevel()); continue; }
             if (done) {
                 quadUp(ps, metal, sprite(solid(m.metal)), r[0], r[1], r[2], r[3], h, 0xFFFFFFFF, outside);
             } else {
@@ -81,6 +83,28 @@ public class ForgeRenderer implements BlockEntityRenderer<ForgeBlock.Entity> {
                 if (t < pour) stream(ps, metal, sprite(ForgeScreen.MOLTEN), -29, r[6], h, 16, m.metal.colour);
             }
         }
+        ps.popPose();
+    }
+
+    /** a part mould sitting in a casting bench: the clay plate, metal filling its hole, then the finished part lying in it */
+    private static void partMould(PoseStack ps, MultiBufferSource buf, VertexConsumer vc, ForgeBlock.Mould m, float[] r, float t, int pour, int cool, int light,
+                                  net.minecraft.world.level.Level level) {
+        float cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2, half = Math.min(r[2] - r[0], r[3] - r[1]) / 2 - 0.5f, y = r[4] + 0.6f;
+        quadUp(ps, vc, sprite(MOULD_FACE), cx - half, cz - half, cx + half, cz + half, y, 0xFFFFFFFF, light);
+        if (t < pour + cool) {
+            float fill = Math.min(1, t / pour), heat = t < pour ? 1 : 1 - (t - pour) / cool;
+            float in = half * 0.6f * fill;
+            int c = shade(m.metal.colour, 0.45f + 0.55f * heat);
+            quadUp(ps, vc, sprite(ForgeScreen.MOLTEN), cx - in, cz - in, cx + in, cz + in, y + 0.05f, c, heat > 0.3f ? LightTexture.FULL_BRIGHT : light);
+            if (t < pour) stream(ps, vc, sprite(ForgeScreen.MOLTEN), -29, r[6], y, 16, m.metal.colour);
+            return;
+        }
+        ps.pushPose();
+        ps.translate(cx, y + 0.3f, cz);
+        ps.scale(16 * 0.7f, 16 * 0.7f, 16 * 0.7f);
+        ps.mulPose(Axis.XP.rotationDegrees(90));
+        Minecraft.getInstance().getItemRenderer().renderStatic(m.part.make(com.craftsmithing.part.PartMaterial.ofMetal(m.metal)),
+                net.minecraft.world.item.ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, ps, buf, level, 0);
         ps.popPose();
     }
 

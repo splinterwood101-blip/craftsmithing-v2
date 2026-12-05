@@ -42,7 +42,7 @@ public class CastingScreen extends AbstractContainerScreen<CastingMenu> {
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFFC6C6C6);
         g.fill(x, y, x + imageWidth, y + 1, 0xFFFFFFFF); g.fill(x, y, x + 1, y + imageHeight, 0xFFFFFFFF);
         g.fill(x, y + imageHeight - 1, x + imageWidth, y + imageHeight, 0xFF555555); g.fill(x + imageWidth - 1, y, x + imageWidth, y + imageHeight, 0xFF555555);
-        slot(g, x + 17, y + 26); slot(g, x + 17, y + 54); slot(g, x + 143, y + 40);
+        slot(g, x + 17, y + 26); slot(g, x + 17, y + 54);
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) slot(g, x + 8 + c * 18, y + 104 + r * 18);
         for (int c = 0; c < 9; c++) slot(g, x + 8 + c * 18, y + 162);
 

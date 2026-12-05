@@ -1,5 +1,1 @@
-{
-  "textures": {
-    "particle": "minecraft:block/deepslate_bricks"
-  }
-}
+{"textures": {"particle": "craftsmithing:block/resource_generator"}}

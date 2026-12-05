@@ -240,7 +240,8 @@ lang.update({
     'tooltip.craftsmithing.casting.cost': 'Costs %s ingots',
     'message.craftsmithing.casting.no_mould': 'Put a part mould in first',
     'message.craftsmithing.casting.not_enough': 'That takes %s ingots of %s',
-    'message.craftsmithing.casting.take_first': 'Take out the part that was cast first',
+    'message.craftsmithing.casting.bench_full': 'Every casting bench is busy: take out what has set first',
+    'message.craftsmithing.casting.poured': 'Poured a %s into the casting bench: right-click it once it has set',
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })
