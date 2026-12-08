@@ -26,7 +26,12 @@ public final class PalAnims {
 
     public static void init() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1000,
-                player -> new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP));
+                player -> {
+                    PlayerAnimationController c = new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP);
+                    // in first person you see your arms and the tool move the way they do from the outside
+                    c.setFirstPersonMode(com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL);
+                    return c;
+                });
     }
 
     static void play(AbstractClientPlayer p, String anim) {

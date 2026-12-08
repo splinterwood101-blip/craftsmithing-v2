@@ -86,6 +86,13 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** client → server: I swung my harvester tool and played attack animation `anim`: show the others */
+    public record ToolSwing(String anim) implements CustomPacketPayload {
+        public static final Type<ToolSwing> TYPE = new Type<>(Craftsmithing.id("tool_swing"));
+        public static final StreamCodec<ByteBuf, ToolSwing> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ToolSwing::anim, ToolSwing::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** server → client: you just sat down at a bounding station: turn to look at your minion */
     public record BondLook(float yaw, float pitch) implements CustomPacketPayload {
         public static final Type<BondLook> TYPE = new Type<>(Craftsmithing.id("bond_look"));
@@ -117,6 +124,9 @@ public final class Packets {
         }));
         r.playToClient(BondState.TYPE, BondState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.receive(p)));
         r.playToClient(ToolAnim.TYPE, ToolAnim.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ToolAnims.play(p.entity(), p.anim())));
+        r.playToServer(ToolSwing.TYPE, ToolSwing.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.item.ToolCombos.swung(sp, p.anim());
+        }));
         r.playToClient(BondLook.TYPE, BondLook.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBonding.look(p.yaw(), p.pitch())));
         r.playToServer(BondPick.TYPE, BondPick.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             var be = com.craftsmithing.bonding.Bonding.station(ctx.player());
