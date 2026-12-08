@@ -20,6 +20,7 @@ public final class SpellKeys {
     private SpellKeys() {}
 
     public static void tick(ClientTickEvent.Post e) {
+        if (ToolAnims.available()) PalAnims.tick();
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { held = 0; return; }
         ItemStack s = mc.player.getMainHandItem();

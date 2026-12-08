@@ -29,3 +29,11 @@ description='''${mod_description}'''
     versionRange="[9.0,)"
     ordering="NONE"
     side="BOTH"
+
+# optional: the harvester tools' attack animations
+[[dependencies.${mod_id}]]
+    modId="player_animation_library"
+    type="optional"
+    versionRange="[1.1,)"
+    ordering="NONE"
+    side="CLIENT"

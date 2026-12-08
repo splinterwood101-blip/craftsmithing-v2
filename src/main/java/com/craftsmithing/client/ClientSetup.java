@@ -33,6 +33,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> {
+            if (ToolAnims.available()) PalAnims.init();   // attack animations for the harvester tools
             // parts look different per material; the healing potion has an empty look
             for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
                     ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),

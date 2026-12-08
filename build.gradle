@@ -51,6 +51,8 @@ repositories {
 
 dependencies {
     compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    // optional: plays the harvester tools' attack animations (client/PalAnims) when it's installed
+    compileOnly "maven.modrinth:player-animation-library:${pal_version}"
 }
 
 // ./gradlew runServer -PwithCurios starts the test server with Curios installed too
