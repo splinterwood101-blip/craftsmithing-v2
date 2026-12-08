@@ -35,7 +35,7 @@ public final class ClientSetup {
         e.enqueueWork(() -> {
             // parts look different per material; the healing potion has an empty look
             for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
-                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
+                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
                     ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.MINION_MIND.get(),
                     ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get(),
                     ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(),
@@ -87,7 +87,7 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_AXE.get(), ModRegistry.CRAFTED_SHOVEL.get(), ModRegistry.CRAFTED_HOE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get());
     }
 
     @SubscribeEvent

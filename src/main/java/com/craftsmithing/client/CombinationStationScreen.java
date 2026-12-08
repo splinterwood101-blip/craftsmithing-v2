@@ -97,7 +97,7 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
             g.drawString(font, Component.translatable("tooltip.craftsmithing.rod", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
         } else if (out.getItem() instanceof CraftedPickaxeItem) {
             SwordParts p = CraftedPickaxeItem.parts(out);
-            PickaxeStats s = p.pickaxeStats();
+            PickaxeStats s = p.toolStats(((CraftedPickaxeItem) out.getItem()).kind);
             int y = 0;
             g.drawString(font, out.getHoverName(), 0, y, 0xFFE48A, false); y += 12;
             g.drawString(font, Component.translatable("screen.craftsmithing.mining", s.miningSpeed(), s.tier().displayName()), 0, y, 0xF0F0F0, false); y += 10;

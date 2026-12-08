@@ -169,7 +169,7 @@ public class AmberGeneratorBlock extends BaseEntityBlock {
             Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(growing));
             drop(new ItemStack(it));
             int xp = Harvesting.reward(p.getMainHandItem());
-            level.levelEvent(2001, worldPosition, Block.getId(Block.byItem(it).defaultBlockState()));
+            level.levelEvent(2001, worldPosition, Block.getId(Harvesting.shown(it)));
             if (perfect) {
                 level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 1.4f);
                 if (level instanceof ServerLevel sl) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON,
@@ -197,7 +197,7 @@ public class AmberGeneratorBlock extends BaseEntityBlock {
         private void miss(Player p, String why) {
             Mana.tire(p, Harvesting.MISS_COST);
             streak = 0;
-            if (!growing.isEmpty()) level.levelEvent(2001, worldPosition, Block.getId(Block.byItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(growing))).defaultBlockState()));
+            if (!growing.isEmpty()) level.levelEvent(2001, worldPosition, Block.getId(Harvesting.shown(BuiltInRegistries.ITEM.get(ResourceLocation.parse(growing)))));
             level.playSound(null, worldPosition, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 1f, 0.7f);
             Harvesting.say(p, why);
             to(CRUMBLE);

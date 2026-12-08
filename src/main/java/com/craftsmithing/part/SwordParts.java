@@ -24,5 +24,6 @@ public record SwordParts(String blade, String hilt, String grip) {
     public PartMaterial gripMat() { return PartMaterial.byId(grip); }
     public SwordStats stats() { return SwordStats.of(bladeMat(), hiltMat(), gripMat()); }
     public PickaxeStats pickaxeStats() { return PickaxeStats.of(bladeMat(), hiltMat(), gripMat()); }
+    public PickaxeStats toolStats(com.craftsmithing.item.ToolKind k) { return PickaxeStats.of(k, bladeMat(), hiltMat(), gripMat()); }
     public BowStats bowStats() { return BowStats.of(bladeMat(), gripMat()); }
 }

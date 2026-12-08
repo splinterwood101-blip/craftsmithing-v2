@@ -11,6 +11,9 @@ public enum PartType {
     SWORD_BLADE("sword_blade", 3, false, () -> ModRegistry.SWORD_BLADE.get()),
     SWORD_HILT("sword_hilt", 2, false, () -> ModRegistry.SWORD_HILT.get()),
     PICKAXE_HEAD("pickaxe_head", 3, false, () -> ModRegistry.PICKAXE_HEAD.get()),
+    AXE_HEAD("axe_head", 3, false, () -> ModRegistry.AXE_HEAD.get()),
+    SHOVEL_HEAD("shovel_head", 1, false, () -> ModRegistry.SHOVEL_HEAD.get()),
+    HOE_HEAD("hoe_head", 2, false, () -> ModRegistry.HOE_HEAD.get()),
     TOOL_BINDING("tool_binding", 1, false, () -> ModRegistry.TOOL_BINDING.get()),
     TOOL_ROD("tool_rod", 1, false, () -> ModRegistry.TOOL_ROD.get()),
     BOW_LIMBS("bow_limbs", 3, false, () -> ModRegistry.BOW_LIMBS.get()),
@@ -50,9 +53,9 @@ public enum PartType {
     /** ingots of metal it takes to cast at the forge (0: can't be cast, it's string or paper) */
     public int ingots() {
         return switch (this) {
-            case SWORD_BLADE, BOW_LIMBS, STAFF_FOCUS, MINION_FOUNDATION, MINION_LIMBS, REPAIR_HAMMER_HEAD, GLOVE_CORE -> 2;
-            case PICKAXE_HEAD, SMALL_GOLEM_CORE -> 3;
-            case SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER -> 1;
+            case HOE_HEAD, SWORD_BLADE, BOW_LIMBS, STAFF_FOCUS, MINION_FOUNDATION, MINION_LIMBS, REPAIR_HAMMER_HEAD, GLOVE_CORE -> 2;
+            case PICKAXE_HEAD, AXE_HEAD, SMALL_GOLEM_CORE -> 3;
+            case SHOVEL_HEAD, SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER -> 1;
             case BOW_STRING, BOLT_BASE, BLAST_BASE -> 0;
         };
     }

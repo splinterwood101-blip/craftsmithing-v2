@@ -36,18 +36,33 @@ public final class Harvesting {
     /** the tools that can harvest, and what grows for each (shovels, axes and hoes go here when they're added) */
     public enum Tool {
         PICKAXE(List.of(Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.TUFF),
-                List.of(Items.COAL, Items.RAW_IRON, Items.RAW_COPPER));
+                List.of(Items.COAL, Items.RAW_IRON, Items.RAW_COPPER)),
+        SHOVEL(List.of(Items.DIRT, Items.GRAVEL, Items.SAND, Items.CLAY),
+                List.of(Items.FLINT, Items.GUNPOWDER)),
+        AXE(List.of(Items.OAK_LOG, Items.BIRCH_LOG, Items.SPRUCE_LOG, Items.JUNGLE_LOG, Items.ACACIA_LOG, Items.DARK_OAK_LOG),
+                List.of(Items.APPLE)),
+        HOE(List.of(Items.WHEAT, Items.CARROT, Items.POTATO, Items.BEETROOT),
+                List.of(Items.WHEAT_SEEDS, Items.GOLDEN_CARROT));
 
         public final List<Item> grows, lucky;
         Tool(List<Item> grows, List<Item> lucky) { this.grows = grows; this.lucky = lucky; }
 
         @Nullable public static Tool of(ItemStack s) {
-            if (s.getItem() instanceof com.craftsmithing.item.CraftedPickaxeItem) return PICKAXE;
-            return null;
+            com.craftsmithing.item.ToolKind k = com.craftsmithing.item.CraftedPickaxeItem.kind(s);
+            return k == null ? null : valueOf(k.name());
         }
     }
 
     private static final Map<UUID, BlockPos> SESSIONS = new HashMap<>();
+
+    /** how a grown resource looks in the generator: its block, or for crops the fully grown plant */
+    public static BlockState shown(Item it) {
+        if (it == Items.WHEAT) return net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+        if (it == Items.CARROT) return net.minecraft.world.level.block.Blocks.CARROTS.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+        if (it == Items.POTATO) return net.minecraft.world.level.block.Blocks.POTATOES.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+        if (it == Items.BEETROOT) return net.minecraft.world.level.block.Blocks.BEETROOTS.defaultBlockState().setValue(net.minecraft.world.level.block.BeetrootBlock.AGE, 3);
+        return net.minecraft.world.level.block.Block.byItem(it).defaultBlockState();
+    }
 
     public static void say(Player p, String key, Object... args) {
         p.displayClientMessage(Component.translatable("message.craftsmithing.harvest." + key, args), true);

@@ -217,10 +217,10 @@ lang.update({
     'station.craftsmithing.resource_generator.needs': '8 Polished Deepslate, 5 Blocks of Amber: a row of 3 amber down the middle of the floor, a polished deepslate pillar each side of the middle with amber on top. Build it by crouching and right-clicking an amber on a pillar.',
     'block.craftsmithing.resource_generator': 'Resource Generator', 'block.craftsmithing.resource_generator_part': 'Resource Generator',
     'message.craftsmithing.harvest.missing': '%s blocks are still missing or wrong for the resource generator',
-    'message.craftsmithing.harvest.built': 'The resource generator is built! Right-click it with a pickaxe you made to start harvesting',
+    'message.craftsmithing.harvest.built': 'The resource generator is built! Right-click it with a pickaxe, axe, shovel or hoe you made to start harvesting',
     'message.craftsmithing.harvest.start': 'Harvesting! Break the block when it glows. Press Escape to stop',
     'message.craftsmithing.harvest.busy': 'Someone else is harvesting here',
-    'message.craftsmithing.harvest.need_tool': 'Hold a pickaxe you made to harvest',
+    'message.craftsmithing.harvest.need_tool': 'Hold a pickaxe, axe, shovel or hoe you made to harvest',
     'message.craftsmithing.harvest.floor': "The resource generator's floor isn't whole",
     'message.craftsmithing.harvest.harvested': 'Harvested! Tool XP: %s',
     'message.craftsmithing.harvest.perfect': 'Perfect! Tool XP: %s',
@@ -242,10 +242,19 @@ lang.update({
     'message.craftsmithing.casting.not_enough': 'That takes %s ingots of %s',
     'message.craftsmithing.casting.bench_full': 'Every casting bench is busy: take out what has set first',
     'message.craftsmithing.casting.poured': 'Poured a %s into the casting bench: right-click it once it has set',
+    'item.craftsmithing.axe_head': 'Axe Head', 'item.craftsmithing.axe_head.named': '%s Axe Head', 'part.craftsmithing.axe_head': 'Axe Head',
+    'item.craftsmithing.crafted_axe': 'Axe', 'item.craftsmithing.crafted_axe.named': '%s Axe', 'item.craftsmithing.crafted_axe.mixed': '%s-Headed Axe',
+    'item.craftsmithing.shovel_head': 'Shovel Head', 'item.craftsmithing.shovel_head.named': '%s Shovel Head', 'part.craftsmithing.shovel_head': 'Shovel Head',
+    'item.craftsmithing.crafted_shovel': 'Shovel', 'item.craftsmithing.crafted_shovel.named': '%s Shovel', 'item.craftsmithing.crafted_shovel.mixed': '%s-Headed Shovel',
+    'item.craftsmithing.hoe_head': 'Hoe Head', 'item.craftsmithing.hoe_head.named': '%s Hoe Head', 'part.craftsmithing.hoe_head': 'Hoe Head',
+    'item.craftsmithing.crafted_hoe': 'Hoe', 'item.craftsmithing.crafted_hoe.named': '%s Hoe', 'item.craftsmithing.crafted_hoe.mixed': '%s-Headed Hoe',
+    'item.craftsmithing.harvester_kit_blueprint': 'Harvester Kit Blueprint',
     'tooltip.craftsmithing.forge.heat': 'Lava left: %s%% (%s:%s)',
     'tooltip.craftsmithing.forge.no_heat': 'Cold: add a lava bucket',
 })
 json.dump(lang, open(lang_path, 'w'), indent=2, ensure_ascii=False)
+for tag, item in (('axes', 'crafted_axe'), ('shovels', 'crafted_shovel'), ('hoes', 'crafted_hoe')):
+    merge_tag(f'{D}/minecraft/tags/item/{tag}.json', [f'craftsmithing:{item}'])
 put(f'{D}/craftsmithing/recipe/part_mould.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['CCC', 'CCC', 'CCC'],
                                                  'key': {'C': {'item': 'minecraft:clay_ball'}}, 'result': {'id': 'craftsmithing:part_mould', 'count': 1}})
 print('metals done')

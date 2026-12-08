@@ -209,6 +209,39 @@ for part, (m, imgs, groups) in PARTS.items():
                          for i, mat in enumerate(MATERIALS) if i > 0]
     json.dump(base, open(f'{ASSETS}/models/item/{part}.json', 'w'), indent=1)
 
+# ---------- the harvester's other tools: axe, shovel, hoe ----------
+# Each was modelled like the pickaxe (pointing up-left, head + binding + rod in one file), with its own binding and rod
+# shapes; the finished tool is drawn from those pieces, the loose head uses its own standalone model.
+HARVEST = {  # kind -> groups for head, binding, rod in its "<kind>_full" file
+    'axe': ({'ax head'}, {'bingding'}, {'tool rode'}),
+    'shovel': ({'shovel head'}, {'binding'}, {'tool rode'}),
+    'hoe': ({'hoe head'}, {'binding'}, {'tool rode'}),
+}
+for kind, (hg, bg, rg) in HARVEST.items():
+    full = load(f'{kind}_full'); fimgs = images(full)
+    for mat, pal in MATERIALS.items():
+        names = [save_tex(recolour(img, pal), f'item/part/{kind}_{mat}_{i}') for i, img in enumerate(fimgs)]
+        for part, groups in ((f'{kind}_head', hg), (f'{kind}_binding', bg), (f'{kind}_rod', rg)):
+            convert(full, f'item/part/{part}_{mat}', names, groups, display=False, **PICK_FLIP)
+    whole = convert(full, f'item/part/{kind}_whole_preview', [f'craftsmithing:item/part/{kind}_wood_{i}' for i in range(len(fimgs))], display=False, **PICK_FLIP)
+    os.remove(f'{ASSETS}/models/item/part/{kind}_whole_preview.json')
+    td = copy.deepcopy(HANDHELD)
+    td['gui'] = centre_gui(whole, 1.0); td['fixed'] = td['gui']
+    json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': f'craftsmithing:item/part/{kind}_stone_0'},
+               'display': td}, open(f'{ASSETS}/models/item/crafted_{kind}.json', 'w'), indent=1)
+    # the loose head
+    hm, hims = load(f'{kind}_head'), images(load(f'{kind}_head'))
+    for mat, pal in MATERIALS.items():
+        names = [save_tex(recolour(img, pal), f'item/part_icon/{kind}_head_{mat}_{i}') for i, img in enumerate(hims)]
+        model = convert(hm, f'item/part_icon/{kind}_head_{mat}', names, mirror_about=16)
+        model['display'] = json.loads(json.dumps(HANDHELD))
+        model['display']['gui'] = centre_gui(model, 1.0)
+        model['display']['fixed'] = model['display']['gui']
+        json.dump(model, open(f'{ASSETS}/models/item/part_icon/{kind}_head_{mat}.json', 'w'), indent=1)
+    base = json.load(open(f'{ASSETS}/models/item/part_icon/{kind}_head_wood.json'))
+    base['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/part_icon/{kind}_head_{mat}'}
+                         for i, mat in enumerate(MATERIALS) if i > 0]
+    json.dump(base, open(f'{ASSETS}/models/item/{kind}_head.json', 'w'), indent=1)
 # the finished sword is drawn part by part in code; this file only holds how it sits in each view
 sw_display = copy.deepcopy(HANDHELD)  # just like a vanilla sword: same size, same place in the hand
 sw_display['gui'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]}
@@ -302,6 +335,7 @@ save_tex(images(load('mould'))[0].crop((0, 0, 12, 12)), 'gui/part_mould_face')
 save_tex(images(load('mould'))[0].crop((0, 0, 12, 12)), 'block/part_mould_face')  # drawn in the forge's casting benches
 bp = turned('sword_blueprint', 'common_sword_blueprint')
 turned('pickaxe_blueprint', 'common_pickaxe_blueprint')
+turned('harvester_kit_blueprint', 'harvester_kit_blueprint')
 # The bow blueprint's drawing is a see-through sheet in the same spot as the paper; lift it a hair off the paper
 # so the two don't flicker against each other in game.
 bbp = turned('bow_blueprint', 'bow_parts_blueprint')

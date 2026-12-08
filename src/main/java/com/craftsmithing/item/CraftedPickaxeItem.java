@@ -28,22 +28,31 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A pickaxe put together at the combination station from a head, a binding and a tool rod. The head's material
+ * A harvester's tool (pickaxe, axe, shovel or hoe: see ToolKind) put together at the combination station from a head, a binding and a tool rod. The head's material
  * decides what it can mine and how fast. Like crafted swords it never breaks: at 0 durability it mines like a
  * bare hand until it's repaired.
  */
 public class CraftedPickaxeItem extends Item {
-    public CraftedPickaxeItem(Properties p) { super(p); }
+    public final ToolKind kind;
 
-    public static ItemStack make(PartMaterial head, PartMaterial binding, PartMaterial rod) {
-        ItemStack s = new ItemStack(ModRegistry.CRAFTED_PICKAXE.get());
+    public CraftedPickaxeItem(Properties p) { this(ToolKind.PICKAXE, p); }
+    public CraftedPickaxeItem(ToolKind kind, Properties p) { super(p); this.kind = kind; }
+
+    public static ItemStack make(PartMaterial head, PartMaterial binding, PartMaterial rod) { return make(ToolKind.PICKAXE, head, binding, rod); }
+
+    public static ItemStack make(ToolKind kind, PartMaterial head, PartMaterial binding, PartMaterial rod) {
+        ItemStack s = new ItemStack(kind.item());
         s.set(ModRegistry.PICKAXE_PARTS.get(), new SwordParts(head.id, binding.id, rod.id));
-        s.set(DataComponents.MAX_DAMAGE, PickaxeStats.of(head, binding, rod).durability() + 1);
+        s.set(DataComponents.MAX_DAMAGE, PickaxeStats.of(kind, head, binding, rod).durability() + 1);
         s.set(DataComponents.DAMAGE, 0);
         s.set(DataComponents.MAX_STACK_SIZE, 1);
-        s.set(DataComponents.TOOL, head.tier.createToolProperties(BlockTags.MINEABLE_WITH_PICKAXE));
+        s.set(DataComponents.TOOL, head.tier.createToolProperties(kind.mines));
         return s;
     }
+
+    /** the kind of tool a stack is (null if it isn't one of these) */
+    @org.jetbrains.annotations.Nullable
+    public static ToolKind kind(ItemStack s) { return s.getItem() instanceof CraftedPickaxeItem c ? c.kind : null; }
 
     /** head, binding, rod */
     public static SwordParts parts(ItemStack s) {
@@ -54,7 +63,7 @@ public class CraftedPickaxeItem extends Item {
 
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers(ItemStack s) {
-        PickaxeStats st = parts(s).pickaxeStats();
+        PickaxeStats st = parts(s).toolStats(kind);
         return ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, broken(s) ? 0 : st.damage() - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, st.speed() - 4.0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
@@ -68,12 +77,48 @@ public class CraftedPickaxeItem extends Item {
     public boolean isCorrectToolForDrops(ItemStack s, BlockState state) { return !broken(s) && super.isCorrectToolForDrops(s, state); }
 
     @Override
-    public boolean canPerformAction(ItemStack s, ItemAbility a) { return !broken(s) && ItemAbilities.DEFAULT_PICKAXE_ACTIONS.contains(a); }
+    public boolean canPerformAction(ItemStack s, ItemAbility a) { return !broken(s) && kind.actions.contains(a); }
 
     @Override
     public boolean mineBlock(ItemStack s, Level level, BlockState state, BlockPos pos, LivingEntity e) {
         if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0) s.hurtAndBreak(1, e, EquipmentSlot.MAINHAND);
         return true;
+    }
+
+    /** right-click: axes strip logs (and scrape copper), shovels make paths, hoes till, like the vanilla tools */
+    @Override
+    public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext ctx) {
+        ItemStack s = ctx.getItemInHand();
+        if (broken(s)) return net.minecraft.world.InteractionResult.PASS;
+        Level level = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        List<ItemAbility> tries = switch (kind) {
+            case AXE -> List.of(ItemAbilities.AXE_STRIP, ItemAbilities.AXE_SCRAPE, ItemAbilities.AXE_WAX_OFF);
+            case SHOVEL -> List.of(ItemAbilities.SHOVEL_FLATTEN);
+            case HOE -> List.of(ItemAbilities.HOE_TILL);
+            default -> List.of();
+        };
+        if (kind == ToolKind.SHOVEL || kind == ToolKind.HOE) {
+            if (ctx.getClickedFace() == net.minecraft.core.Direction.DOWN || !level.getBlockState(pos.above()).isAir()) return net.minecraft.world.InteractionResult.PASS;
+        }
+        for (ItemAbility a : tries) {
+            BlockState now = state.getToolModifiedState(ctx, a, false);
+            if (now == null || now == state) continue;
+            net.minecraft.sounds.SoundEvent sound = switch (kind) {
+                case AXE -> a == ItemAbilities.AXE_STRIP ? net.minecraft.sounds.SoundEvents.AXE_STRIP : a == ItemAbilities.AXE_SCRAPE ? net.minecraft.sounds.SoundEvents.AXE_SCRAPE : net.minecraft.sounds.SoundEvents.AXE_WAX_OFF;
+                case SHOVEL -> net.minecraft.sounds.SoundEvents.SHOVEL_FLATTEN;
+                default -> net.minecraft.sounds.SoundEvents.HOE_TILL;
+            };
+            level.playSound(ctx.getPlayer(), pos, sound, net.minecraft.sounds.SoundSource.BLOCKS, 1f, 1f);
+            if (!level.isClientSide) {
+                level.setBlock(pos, now, net.minecraft.world.level.block.Block.UPDATE_ALL_IMMEDIATE);
+                level.gameEvent(net.minecraft.world.level.gameevent.GameEvent.BLOCK_CHANGE, pos, net.minecraft.world.level.gameevent.GameEvent.Context.of(ctx.getPlayer(), now));
+                if (ctx.getPlayer() != null) s.hurtAndBreak(1, ctx.getPlayer(), net.minecraft.world.entity.LivingEntity.getSlotForHand(ctx.getHand()));
+            }
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return net.minecraft.world.InteractionResult.PASS;
     }
 
     @Override
@@ -91,8 +136,8 @@ public class CraftedPickaxeItem extends Item {
     public Component getName(ItemStack s) {
         SwordParts p = parts(s);
         if (p.blade().equals(p.hilt()) && p.hilt().equals(p.grip()))
-            return Component.translatable("item.craftsmithing.crafted_pickaxe.named", Component.translatable("material.craftsmithing." + p.blade()));
-        return Component.translatable("item.craftsmithing.crafted_pickaxe.mixed", Component.translatable("material.craftsmithing." + p.blade()));
+            return Component.translatable("item.craftsmithing.crafted_" + kind.id + ".named", Component.translatable("material.craftsmithing." + p.blade()));
+        return Component.translatable("item.craftsmithing.crafted_" + kind.id + ".mixed", Component.translatable("material.craftsmithing." + p.blade()));
     }
 
     @Override

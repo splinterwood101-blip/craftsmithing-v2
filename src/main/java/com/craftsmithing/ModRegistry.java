@@ -247,6 +247,9 @@ public final class ModRegistry {
     public static final DeferredItem<PartItem> SWORD_HILT = ITEMS.register("sword_hilt", () -> new PartItem("sword_hilt", new Item.Properties()));
     public static final DeferredItem<PartItem> TOOL_ROD = ITEMS.register("tool_rod", () -> new PartItem("tool_rod", new Item.Properties()));
     public static final DeferredItem<PartItem> PICKAXE_HEAD = ITEMS.register("pickaxe_head", () -> new PartItem("pickaxe_head", new Item.Properties()));
+    public static final DeferredItem<PartItem> AXE_HEAD = ITEMS.register("axe_head", () -> new PartItem("axe_head", new Item.Properties()));
+    public static final DeferredItem<PartItem> SHOVEL_HEAD = ITEMS.register("shovel_head", () -> new PartItem("shovel_head", new Item.Properties()));
+    public static final DeferredItem<PartItem> HOE_HEAD = ITEMS.register("hoe_head", () -> new PartItem("hoe_head", new Item.Properties()));
     public static final DeferredItem<PartItem> TOOL_BINDING = ITEMS.register("tool_binding", () -> new PartItem("tool_binding", new Item.Properties()));
     public static final DeferredItem<PartItem> BOW_LIMBS = ITEMS.register("bow_limbs", () -> new PartItem("bow_limbs", new Item.Properties()));
     public static final DeferredItem<PartItem> BOW_STRING = ITEMS.register("bow_string", () -> new PartItem("bow_string", new Item.Properties()));
@@ -281,6 +284,15 @@ public final class ModRegistry {
             () -> new CraftedSwordItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<CraftedPickaxeItem> CRAFTED_PICKAXE = ITEMS.register("crafted_pickaxe",
             () -> new CraftedPickaxeItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<CraftedPickaxeItem> CRAFTED_AXE = ITEMS.register("crafted_axe",
+            () -> new CraftedPickaxeItem(com.craftsmithing.item.ToolKind.AXE, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<CraftedPickaxeItem> CRAFTED_SHOVEL = ITEMS.register("crafted_shovel",
+            () -> new CraftedPickaxeItem(com.craftsmithing.item.ToolKind.SHOVEL, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<CraftedPickaxeItem> CRAFTED_HOE = ITEMS.register("crafted_hoe",
+            () -> new CraftedPickaxeItem(com.craftsmithing.item.ToolKind.HOE, new Item.Properties().stacksTo(1)));
+    /** the harvester's upgrade: all four tool heads (found in the failed workshop, by the scavenger banner) */
+    public static final DeferredItem<BlueprintItem> HARVESTER_KIT_BLUEPRINT = ITEMS.register("harvester_kit_blueprint",
+            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.PICKAXE_HEAD, PartType.AXE_HEAD, PartType.SHOVEL_HEAD, PartType.HOE_HEAD, PartType.TOOL_BINDING), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<CraftedBowItem> CRAFTED_BOW = ITEMS.register("crafted_bow",
             () -> new CraftedBowItem(new Item.Properties().stacksTo(1)));
     public static final DeferredItem<BlueprintItem> BOW_PARTS_BLUEPRINT = ITEMS.register("bow_parts_blueprint",
@@ -357,14 +369,15 @@ public final class ModRegistry {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(PART_MOULD.get());
-                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
+                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
                 for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m));
                 out.accept(PartType.BOW_STRING.make(StringMaterial.PLAIN));
                 for (net.minecraft.world.item.DyeColor d : net.minecraft.world.item.DyeColor.values()) out.accept(PartType.BOW_STRING.make(d.getName()));
                 for (PartMaterial m : PartMaterial.values()) out.accept(CraftedSwordItem.make(m, m, m));
                 out.accept(CraftedSwordItem.make(PartMaterial.STONE, PartMaterial.WOOD, PartMaterial.WOOD));
-                for (PartMaterial m : PartMaterial.values()) out.accept(CraftedPickaxeItem.make(m, m, m));
+                for (com.craftsmithing.item.ToolKind k : com.craftsmithing.item.ToolKind.values())
+                    for (PartMaterial m : PartMaterial.values()) out.accept(CraftedPickaxeItem.make(k, m, m, m));
                 for (PartMaterial m : PartMaterial.values()) out.accept(CraftedBowItem.make(m, StringMaterial.PLAIN, m));
                 out.accept(CraftedBowItem.make(PartMaterial.STONE, "red", PartMaterial.WOOD));
                 out.accept(QUIVER.get());

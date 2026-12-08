@@ -49,7 +49,8 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
     public static List<ModelResourceLocation> allModels() {
         List<ModelResourceLocation> out = new ArrayList<>();
         for (PartMaterial m : PartMaterial.values()) {
-            for (String[] set : new String[][]{SWORD, PICKAXE, HAMMER}) for (String p : set) out.add(model(p, m));
+            for (String[] set : new String[][]{SWORD, HAMMER}) for (String p : set) out.add(model(p, m));
+            for (com.craftsmithing.item.ToolKind k : com.craftsmithing.item.ToolKind.values()) for (String p : k.models()) out.add(model(p, m));
             out.add(id("bow_rod_" + m.id));
             for (int st = 0; st < STAGES; st++) out.add(id("bow_limbs_" + m.id + "_" + st));
         }
@@ -75,7 +76,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         }
         boolean pick = stack.getItem() instanceof CraftedPickaxeItem, hammer = stack.getItem() instanceof com.craftsmithing.item.RepairHammerItem;
         SwordParts p = hammer ? com.craftsmithing.item.RepairHammerItem.parts(stack) : pick ? CraftedPickaxeItem.parts(stack) : CraftedSwordItem.parts(stack);
-        String[] names = hammer ? HAMMER : pick ? PICKAXE : SWORD;
+        String[] names = hammer ? HAMMER : pick ? ((CraftedPickaxeItem) stack.getItem()).kind.models() : SWORD;
         draw(model(names[2], p.gripMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[1], p.hiltMat()), ps, vc, light, overlay, 0xFFFFFF);
         draw(model(names[0], p.bladeMat()), ps, vc, light, overlay, 0xFFFFFF);

@@ -41,7 +41,7 @@ public class AmberGeneratorRenderer implements BlockEntityRenderer<AmberGenerato
         ps.popPose();
 
         if (be.growing.isEmpty() || be.phase == AmberGeneratorBlock.Entity.NONE || be.phase == AmberGeneratorBlock.Entity.POP) return;
-        BlockState grown = Block.byItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(be.growing))).defaultBlockState();
+        BlockState grown = com.craftsmithing.harvest.Harvesting.shown(BuiltInRegistries.ITEM.get(ResourceLocation.parse(be.growing)));
         float t = be.getLevel().getGameTime() - be.phaseAt + pt;
         float size, bob = 0, shake = 0;
         int glow = lit;
