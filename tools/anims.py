@@ -3,7 +3,14 @@ into one Player Animation Library file: assets/craftsmithing/player_animations/t
 
 The template nests things: Waist holds the Head and the Body, the Body holds both arms. The library moves the player's
 parts on their own, so Waist and Body become pivot bones ("waist", "upper") that the parts are parented to, which keeps
-the same movement. The held tool's group becomes "right_item" (the item in the right hand)."""
+the same movement.
+
+Your template is a "free" Blockbench model, whose X and Y turns go the other way from the Bedrock/GeckoLib files the
+library reads (the arm swung backwards in game), so those are flipped here, along with sideways moves.
+The tool's own movement (its group's keyframes) is left out for now: the library starts it from Minecraft's normal grip,
+not from the tilted angle the tool has in the template, so its turns sent it flying. The tool stays gripped in the hand
+and moves with the arm."""
+TOOL_MOTION = False
 import json
 
 BB = 'blockbench'
@@ -30,13 +37,16 @@ for f, (anims, tool) in FILES.items():
         if a['name'] not in anims: continue
         bones = {}
         for an in a['animators'].values():
+            if an['name'] == tool and not TOOL_MOTION: continue
             name = 'right_item' if an['name'] == tool else NAMES.get(an['name'])
             if not name or not an.get('keyframes'): continue
             chans = {}
             for k in sorted(an['keyframes'], key=lambda k: k['time']):
                 if k['channel'] not in ('rotation', 'position'): continue
                 d = k['data_points'][0]
-                frame = {'vector': [num(d.get('x')), num(d.get('y')), num(d.get('z'))]}
+                x, y, z = num(d.get('x')), num(d.get('y')), num(d.get('z'))
+                v = [-x, -y, z] if k['channel'] == 'rotation' else [-x, y, z]
+                frame = {'vector': [round(c, 4) + 0.0 for c in v]}
                 if k.get('interpolation') == 'step': frame['easing'] = 'step'
                 chans.setdefault(k['channel'], {})[f"{round(k['time'], 4)}"] = frame
             if chans: bones[name] = chans

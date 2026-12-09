@@ -22,6 +22,8 @@ public final class ToolAnims {
     private static ToolKind lastKind;
     private static int lastIndex;
     private static long lastAt;
+    /** no new swing until the last one has played out (game time) */
+    private static long busyUntil;
 
     public static boolean available() {
         if (present == null) present = ModList.get().isLoaded(PAL);
@@ -42,10 +44,15 @@ public final class ToolAnims {
         if (kind == null || !ToolCombos.COMBOS.containsKey(kind)) return;
         if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return;
         long now = mc.level.getGameTime();
+        // a swing has to finish before the next one: no spamming through the animation
+        if (now < busyUntil) { e.setCanceled(true); e.setSwingHand(false); return; }
         int i = kind == lastKind && now - lastAt <= ToolCombos.RESET_TICKS ? ToolCombos.next(kind, lastIndex) : 0;
         lastKind = kind; lastIndex = i; lastAt = now;
         String anim = ToolCombos.COMBOS.get(kind).get(i);
-        if (available()) PalAnims.play(mc.player, anim);
+        if (available()) {
+            PalAnims.play(mc.player, anim);
+            busyUntil = now + Math.max(4, PalAnims.length(anim) - 2);
+        }
         PacketDistributor.sendToServer(new Packets.ToolSwing(anim));
     }
 

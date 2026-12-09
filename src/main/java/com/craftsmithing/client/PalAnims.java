@@ -44,6 +44,12 @@ public final class PalAnims {
         ENDS.put(p.getId(), p.level().getGameTime() + (loops ? com.craftsmithing.item.ToolCombos.RESET_TICKS : len));
     }
 
+    /** how long an animation lasts, in ticks (0 if it isn't loaded) */
+    static int length(String anim) {
+        var a = com.zigythebird.playeranim.animation.PlayerAnimResources.getAnimation(Craftsmithing.id(anim));
+        return a == null ? 0 : (int) Math.ceil(a.length());
+    }
+
     /** every client tick: ease finished animations back to the normal pose */
     public static void tick() {
         var level = Minecraft.getInstance().level;
