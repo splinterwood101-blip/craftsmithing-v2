@@ -25,6 +25,7 @@ public final class PalAnims {
     private static final Map<Integer, Long> ENDS = new HashMap<>();
 
     public static void init() {
+        particles();
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, 1000,
                 player -> {
                     PlayerAnimationController c = new PlayerAnimationController(player, (controller, state, setter) -> PlayState.STOP);
@@ -32,6 +33,28 @@ public final class PalAnims {
                     c.setFirstPersonMode(com.zigythebird.playeranimcore.api.firstPerson.FirstPersonMode.THIRD_PERSON_MODEL);
                     return c;
                 });
+    }
+
+    /**
+     * Particle keyframes made in Blockbench's Effects row: the effect is a particle id (like minecraft:sweep_attack or
+     * minecraft:crit), spawned in front of the player where the swing is. The locator, if any, picks where:
+     * "hand" for the swinging hand, "feet" at the feet, otherwise in front.
+     */
+    private static void particles() {
+        com.zigythebird.playeranimcore.animation.keyframe.event.CustomKeyFrameEvents.PARTICLE_KEYFRAME_EVENT.register((tick, controller, data, animData) -> {
+            if (!(controller instanceof PlayerAnimationController pc)) return com.zigythebird.playeranimcore.event.EventResult.PASS;
+            AbstractClientPlayer p = pc.getPlayer();
+            var type = net.minecraft.core.registries.BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.tryParse(data.getEffect()));
+            if (!(type instanceof net.minecraft.core.particles.SimpleParticleType simple)) return com.zigythebird.playeranimcore.event.EventResult.PASS;
+            net.minecraft.world.phys.Vec3 look = p.getLookAngle(), side = look.cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+            net.minecraft.world.phys.Vec3 at = switch (data.getLocator()) {
+                case "hand" -> p.getEyePosition().add(side.scale(0.4)).add(look.scale(0.6)).subtract(0, 0.5, 0);
+                case "feet" -> p.position().add(look.scale(0.5));
+                default -> p.getEyePosition().add(look.scale(1.3)).subtract(0, 0.3, 0);
+            };
+            p.level().addParticle(simple, at.x, at.y, at.z, look.x * 0.1, 0, look.z * 0.1);
+            return com.zigythebird.playeranimcore.event.EventResult.SUCCESS;
+        });
     }
 
     static void play(AbstractClientPlayer p, String anim) {

@@ -11,6 +11,14 @@ The tool's own movement (its group's keyframes) is left out for now: the library
 not from the tilted angle the tool has in the template, so its turns sent it flying. The tool stays gripped in the hand
 and moves with the arm."""
 TOOL_MOTION = False
+# hand-made tool turns, in the hand's own frame (y = a twist about the arm, which flips the tool round). Axe part 2 is
+# a backhand, so the axe is flipped to lead with its blade; part 3 flips it back right away, as the Blockbench one does.
+TOOL_TURNS = {
+    'axe_combo_2': {'0': [0, 180, 0], '0.5': [0, 180, 0]},
+    'axe_combo_3': {'0': [0, 180, 0], '0.0833': [0, 0, 0]},
+}
+# Blockbench interpolation -> the library's easing ("smooth" in Blockbench is catmullrom)
+EASING = {'catmullrom': 'catmullrom', 'bezier': 'bezier', 'step': 'step'}
 import json
 
 BB = 'blockbench'
@@ -36,7 +44,16 @@ for f, (anims, tool) in FILES.items():
     for a in m['animations']:
         if a['name'] not in anims: continue
         bones = {}
+        sounds, particles = {}, {}
         for an in a['animators'].values():
+            if an.get('type') == 'effect':
+                # sound and particle keyframes made in Blockbench's Effects row
+                for k in an.get('keyframes', []):
+                    d = (k.get('data_points') or [{}])[0]
+                    t = f"{round(k['time'], 4)}"
+                    if k['channel'] == 'sound' and d.get('effect'): sounds[t] = {'effect': d['effect']}
+                    if k['channel'] == 'particle' and d.get('effect'): particles[t] = {'effect': d['effect'], 'locator': d.get('locator', '')}
+                continue
             if an['name'] == tool and not TOOL_MOTION: continue
             name = 'right_item' if an['name'] == tool else NAMES.get(an['name'])
             if not name or not an.get('keyframes'): continue
@@ -47,10 +64,15 @@ for f, (anims, tool) in FILES.items():
                 x, y, z = num(d.get('x')), num(d.get('y')), num(d.get('z'))
                 v = [-x, -y, z] if k['channel'] == 'rotation' else [-x, y, z]
                 frame = {'vector': [round(c, 4) + 0.0 for c in v]}
-                if k.get('interpolation') == 'step': frame['easing'] = 'step'
+                if k.get('interpolation') in EASING: frame['easing'] = EASING[k['interpolation']]
                 chans.setdefault(k['channel'], {})[f"{round(k['time'], 4)}"] = frame
             if chans: bones[name] = chans
-        out['animations'][anims[a['name']]] = {
+        if anims[a['name']] in TOOL_TURNS:
+            bones['right_item'] = {'rotation': {t: {'vector': v} for t, v in TOOL_TURNS[anims[a['name']]].items()}}
+        extra = {}
+        if sounds: extra['sound_effects'] = sounds
+        if particles: extra['particle_effects'] = particles
+        out['animations'][anims[a['name']]] = {**extra,
             'loop': 'hold_on_last_frame' if a.get('loop') != 'loop' else True,
             'animation_length': a['length'], 'bones': bones}
 json.dump(out, open(OUT, 'w'), indent=1)
