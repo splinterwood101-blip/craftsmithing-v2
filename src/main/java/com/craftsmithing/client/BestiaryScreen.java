@@ -31,21 +31,28 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The bestiary book's menu. It plays the book's "open" animation, then shows an open book: tabs along the top for each
- * faction, the creatures of that faction on the left page (??? until you've seen one) with a 3D view you can turn by
- * dragging, and the chosen creature's page on the right (its kind, health, weaknesses, drops, home and lore).
+ * The bestiary book's menu, drawn on the picture painted in blockbench/bestiary_menu.bbmodel. It plays the book's
+ * "open" animation first. The red bookmark lists the factions; pick one and turn its pages with the arrows at the
+ * bottom, one creature per page (??? until you've seen it). Left box: the creature's kind, health, weaknesses and home,
+ * or its lore. Top right: the creature, turned by dragging. Bottom right: its drops, scrolled with the arrows.
  */
 public class BestiaryScreen extends Screen {
     static final ResourceLocation BG = Craftsmithing.id("textures/gui/bestiary.png");
     static final ResourceLocation BOOK = Craftsmithing.id("textures/item/bestiary_book_0.png");
-    static final int W = 256, H = 180, ROWS = 6, OPEN_TICKS = 13;
-    static final int INK = 0xFF3A2A1A, FADED = 0xFF8A7A66, TITLE = 0xFF5A3A10;
+    static final int W = 256, H = 180, OPEN_TICKS = 13, DROPS_SHOWN = 4;
+    static final float SMALL = 0.85f;
+    static final int INK = 0xFFF0F0F0, FADED = 0xFFA8A8A8, TITLE = 0xFF3A3A3A, LABEL = 0xFFE8C060;
+    // the boxes in the menu picture
+    static final int INFO_X = 25, INFO_Y = 32, INFO_W = 103, INFO_H = 121;
+    static final int VIEW_X = 151, VIEW_Y = 39, VIEW_W = 73, VIEW_H = 66;
+    static final int DROP_X = 151, DROP_Y = 128, DROP_W = 73, DROP_H = 25;
+    static final int MARK_X = 43, MARK_Y = 11, MARK_W = 10, MARK_H = 18;
 
     final List<ClientBestiary.Entry> entries = ClientBestiary.entries();
     final List<String> factions = new ArrayList<>();
     final Map<ClientBestiary.Entry, LivingEntity> models = new HashMap<>();
-    int faction, page, chosen = -1, ticks;
-    boolean lore, dragging;
+    int faction, page, drop, ticks;
+    boolean lore, dragging, picking;
     float yaw = 30, pitch = -10;
     int left, top;
 
@@ -55,13 +62,14 @@ public class BestiaryScreen extends Screen {
         super(Component.translatable("item.craftsmithing.bestiary_book"));
         for (var e : entries) if (!factions.contains(e.faction())) factions.add(e.faction());
         factions.sort(String::compareTo);
+        // start on the first faction with a creature you've seen, at that creature
+        for (int f = 0; f < factions.size(); f++) { faction = f; if (firstSeen() >= 0) break; }
+        if (firstSeen() < 0) faction = 0;
+        page = Math.max(0, firstSeen());
     }
 
     @Override
-    protected void init() {
-        left = (width - W) / 2; top = (height - H) / 2 + 7;
-        if (chosen < 0) pickFirst();
-    }
+    protected void init() { left = (width - W) / 2; top = (height - H) / 2; }
 
     List<ClientBestiary.Entry> shown() {
         if (factions.isEmpty()) return List.of();
@@ -69,12 +77,13 @@ public class BestiaryScreen extends Screen {
         return entries.stream().filter(e -> e.faction().equals(f)).toList();
     }
 
-    void pickFirst() {
+    int firstSeen() {
         List<ClientBestiary.Entry> list = shown();
-        chosen = -1;
-        for (int i = 0; i < list.size(); i++) if (ClientBestiary.seen(list.get(i))) { chosen = i; break; }
-        page = chosen < 0 ? 0 : chosen / ROWS; lore = false;
+        for (int i = 0; i < list.size(); i++) if (ClientBestiary.seen(list.get(i))) return i;
+        return -1;
     }
+
+    void turnTo(int p) { page = p; drop = 0; lore = false; click(); }
 
     @Override public void tick() { ticks++; }
     @Override public boolean isPauseScreen() { return false; }
@@ -84,88 +93,112 @@ public class BestiaryScreen extends Screen {
     public void render(GuiGraphics g, int mx, int my, float pt) {
         super.render(g, mx, my, pt);
         if (opening()) { renderOpening(g, pt); return; }
-        // faction tabs above the book
-        int tx = left + 10;
-        for (int i = 0; i < factions.size(); i++) {
-            Component name = factionName(factions.get(i));
-            int w = font.width(name) + 10;
-            boolean on = i == faction;
-            g.fill(tx, top - 13, tx + w, top + 2, on ? 0xFFE0B040 : 0xFF8A6A20);
-            g.fill(tx + 1, top - 12, tx + w - 1, top + 2, on ? 0xFFF5E6C0 : 0xFFC9B48A);
-            g.drawString(font, name, tx + 5, top - 9, on ? TITLE : FADED, false);
-            tx += w + 2;
-        }
-        g.blit(BG, left, top, 0, 0, W, H, 256, 256);
-        if (factions.isEmpty()) { g.drawString(font, Component.translatable("bestiary.craftsmithing.empty"), left + 18, top + 18, FADED, false); return; }
+        g.blit(BG, left, top, 0, 0, W, H, W, H);
+        // the bookmark lights up under the mouse
+        if (hover(mx, my, left + MARK_X, top + MARK_Y, MARK_W, MARK_H)) g.fill(left + MARK_X, top + MARK_Y, left + MARK_X + MARK_W, top + MARK_Y + MARK_H, 0x40FFFFFF);
+        if (factions.isEmpty()) { g.drawString(font, Component.translatable("bestiary.craftsmithing.empty"), left + INFO_X + 4, top + INFO_Y + 4, INK, false); return; }
+        g.drawString(font, factionName(factions.get(faction)), left + MARK_X + MARK_W + 5, top + 21, TITLE, false);
 
-        // left page: the list, then the 3D view
         List<ClientBestiary.Entry> list = shown();
-        int x0 = left + 18, y0 = top + 16;
-        g.drawString(font, factionName(factions.get(faction)).copy().withStyle(ChatFormatting.UNDERLINE), x0, y0, TITLE, false);
-        for (int r = 0; r < ROWS; r++) {
-            int i = page * ROWS + r;
-            if (i >= list.size()) break;
-            ClientBestiary.Entry e = list.get(i);
-            int y = y0 + 13 + r * 11;
-            boolean known = ClientBestiary.seen(e);
-            if (i == chosen) g.fill(x0 - 3, y - 2, x0 + 100, y + 9, 0x40C08020);
-            else if (known && hover(mx, my, x0 - 3, y - 2, 103, 11)) g.fill(x0 - 3, y - 2, x0 + 100, y + 9, 0x20C08020);
-            g.drawString(font, known ? e.name() : Component.literal("???"), x0, y, known ? INK : FADED, false);
-        }
-        int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
-        if (pages > 1) {
-            g.drawString(font, "<", x0, top + 92, page > 0 ? TITLE : FADED, false);
-            g.drawString(font, (page + 1) + "/" + pages, x0 + 44, top + 92, FADED, false);
-            g.drawString(font, ">", x0 + 96, top + 92, page < pages - 1 ? TITLE : FADED, false);
-        }
-        ClientBestiary.Entry e = chosen >= 0 && chosen < list.size() ? list.get(chosen) : null;
-        int vx = left + 16, vy = top + 104, vw = 104, vh = 62;
-        g.fill(vx, vy, vx + vw, vy + vh, 0x18000000);
-        if (e != null) renderMob(g, e, vx, vy, vw, vh);
-        else g.drawCenteredString(font, "?", vx + vw / 2, vy + vh / 2 - 4, FADED);
-
-        // right page
-        int rx = left + 138, ry = top + 16, rw = 102;
-        if (e == null) { wrap(g, Component.translatable("bestiary.craftsmithing.unseen"), rx, ry, rw, FADED, 14); return; }
-        g.drawString(font, e.name(), rx, ry, TITLE, false);
-        if (lore) {
-            wrap(g, Component.translatable(e.key("lore")).withStyle(ChatFormatting.ITALIC), rx, ry + 14, rw, INK, 13);
-            g.drawString(font, Component.translatable("bestiary.craftsmithing.back"), rx, top + 156, hover(mx, my, rx, top + 154, 60, 11) ? TITLE : FADED, false);
-            return;
-        }
-        MobKind kind = MobKind.of(e.type());
-        String k = kind == null ? "unknown" : kind.id;
-        Component kn = Component.translatable("mob_kind.craftsmithing." + k);
-        int cw = font.width(kn) + 6;
-        g.fill(rx, ry + 11, rx + cw, ry + 22, kind == null ? 0xFFB0A890 : kind.colour);
-        g.drawString(font, kn, rx + 3, ry + 13, 0xFF1A1A1A, false);
-        LivingEntity mob = model(e);
-        int y = ry + 27;
-        if (mob != null) {
-            int hp = Math.round(mob.getMaxHealth());
-            y = line(g, "health", Component.translatable("bestiary.craftsmithing.hp", hp, hp / 2f), rx, y, rw);
-        }
-        y = line(g, "weak", Component.translatable("bestiary.craftsmithing.weak." + k).withStyle(ChatFormatting.DARK_GREEN), rx, y, rw);
-        y = line(g, "resists", Component.translatable("bestiary.craftsmithing.resists." + k).withStyle(ChatFormatting.DARK_RED), rx, y, rw);
-        g.drawString(font, Component.translatable("bestiary.craftsmithing.drops"), rx, y, FADED, false);
-        y += 10;
+        page = Mth.clamp(page, 0, Math.max(0, list.size() - 1));
+        ClientBestiary.Entry e = list.isEmpty() ? null : list.get(page);
+        boolean known = e != null && ClientBestiary.seen(e);
         ItemStack tip = ItemStack.EMPTY;
-        for (int i = 0; i < e.drops().size() && i < 12; i++) {
-            ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(e.drops().get(i)));
-            int ix = rx + (i % 6) * 17, iy = y + (i / 6) * 17;
-            g.renderItem(s, ix, iy);
-            if (hover(mx, my, ix, iy, 16, 16)) tip = s;
+
+        // page arrows and number, on the cover below the page
+        int by = top + H - 13, cx = left + W / 2;
+        String num = (page + 1) + " / " + list.size();
+        g.drawCenteredString(font, num, cx, by, INK);
+        arrow(g, "<", cx - 34, by, page > 0, mx, my);
+        arrow(g, ">", cx + 28, by, page < list.size() - 1, mx, my);
+
+        // name, above the creature
+        g.drawString(font, known ? e.name() : Component.literal("???"), left + VIEW_X, top + VIEW_Y - 11, TITLE, false);
+        // the creature
+        if (known) renderMob(g, e, left + VIEW_X, top + VIEW_Y, VIEW_W, VIEW_H);
+        else g.drawCenteredString(font, "?", left + VIEW_X + VIEW_W / 2, top + VIEW_Y + VIEW_H / 2 - 4, FADED);
+
+        // drops, four at a time
+        g.drawString(font, Component.translatable("bestiary.craftsmithing.drops"), left + DROP_X, top + DROP_Y - 11, TITLE, false);
+        if (known) {
+            int n = e.drops().size();
+            drop = Mth.clamp(drop, 0, Math.max(0, n - DROPS_SHOWN));
+            for (int i = 0; i < DROPS_SHOWN && drop + i < n; i++) {
+                ItemStack s = new ItemStack(BuiltInRegistries.ITEM.get(e.drops().get(drop + i)));
+                int ix = left + DROP_X + 3 + i * 17, iy = top + DROP_Y + 4;
+                g.renderItem(s, ix, iy);
+                if (hover(mx, my, ix, iy, 16, 16)) tip = s;
+            }
+            if (n > DROPS_SHOWN) {
+                arrow(g, "<", left + DROP_X + DROP_W - 18, top + DROP_Y - 11, drop > 0, mx, my);
+                arrow(g, ">", left + DROP_X + DROP_W - 7, top + DROP_Y - 11, drop < n - DROPS_SHOWN, mx, my);
+            }
         }
-        y += e.drops().isEmpty() ? 2 : ((Math.min(e.drops().size(), 12) + 5) / 6) * 17 + 2;
-        y = line(g, "lives", Component.translatable(e.key("habitat")), rx, y, rw);
-        g.drawString(font, Component.translatable("bestiary.craftsmithing.read_lore"), rx, top + 156, hover(mx, my, rx, top + 154, 60, 11) ? TITLE : FADED, false);
-        if (!tip.isEmpty()) g.renderTooltip(font, tip, mx, my);
+
+        // the info box: kind, health, weaknesses, home; or the lore (written a little small, so more fits)
+        int bottom = top + INFO_Y + INFO_H - 12;
+        g.pose().pushPose();
+        g.pose().translate(left + INFO_X + 4, top + INFO_Y + 4, 0);
+        g.pose().scale(SMALL, SMALL, 1);
+        int x = 0, y = 0, w = (int) ((INFO_W - 8) / SMALL);
+        if (!known) wrap(g, Component.translatable("bestiary.craftsmithing.unseen_page"), x, y, w, FADED, 12);
+        else if (lore) wrap(g, Component.translatable(e.key("lore")).withStyle(ChatFormatting.ITALIC), x, y, w, INK, 13);
+        else {
+            MobKind kind = MobKind.of(e.type());
+            String k = kind == null ? "unknown" : kind.id;
+            Component kn = Component.translatable("mob_kind.craftsmithing." + k);
+            g.fill(x, y, x + font.width(kn) + 6, y + 11, kind == null ? 0xFFB0A890 : kind.colour);
+            g.drawString(font, kn, x + 3, y + 2, 0xFF1A1A1A, false);
+            y += 15;
+            LivingEntity mob = model(e);
+            if (mob != null) {
+                int hp = Math.round(mob.getMaxHealth());
+                y = line(g, "health", Component.translatable("bestiary.craftsmithing.hp", hp, hp / 2f), x, y, w);
+            }
+            y = line(g, "weak", Component.translatable("bestiary.craftsmithing.weak." + k).withStyle(ChatFormatting.GREEN), x, y, w);
+            y = line(g, "resists", Component.translatable("bestiary.craftsmithing.resists." + k).withStyle(ChatFormatting.RED), x, y, w);
+            line(g, "lives", Component.translatable(e.key("habitat")), x, y, w);
+        }
+        g.pose().popPose();
+        if (known && lore) arrow(g, Component.translatable("bestiary.craftsmithing.back").getString(), left + INFO_X + 4, bottom, true, mx, my);
+        else if (known) {
+            String read = Component.translatable("bestiary.craftsmithing.read_lore").getString();
+            arrow(g, read, left + INFO_X + INFO_W - 4 - font.width(read), bottom, true, mx, my);
+        }
+
+        if (picking) renderFactions(g, mx, my);
+        else if (!tip.isEmpty()) g.renderTooltip(font, tip, mx, my);
     }
 
-    /** "Label:" in faded ink, then the value under it, wrapped; returns where the next line goes */
+    /** the bookmark's list of factions, hanging below it */
+    void renderFactions(GuiGraphics g, int mx, int my) {
+        int x = left + MARK_X, y = top + MARK_Y + MARK_H + 2, w = 0;
+        for (String f : factions) w = Math.max(w, font.width(factionName(f)));
+        w += 10;
+        int h = 14 + factions.size() * 11;
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFFB01818);
+        g.fill(x, y, x + w, y + h, 0xFF2A2A2A);
+        g.drawString(font, Component.translatable("bestiary.craftsmithing.factions"), x + 5, y + 3, LABEL, false);
+        for (int i = 0; i < factions.size(); i++) {
+            int ry = y + 14 + i * 11;
+            boolean on = hover(mx, my, x, ry - 1, w, 11);
+            if (on) g.fill(x + 1, ry - 1, x + w - 1, ry + 10, 0x40FFFFFF);
+            g.drawString(font, factionName(factions.get(i)), x + 5, ry + 1, i == faction ? LABEL : INK, false);
+        }
+        g.pose().popPose();
+    }
+
+    void arrow(GuiGraphics g, String text, int x, int y, boolean on, int mx, int my) {
+        int c = !on ? 0xFF6A6A6A : hover(mx, my, x - 2, y - 2, font.width(text) + 4, 12) ? LABEL : INK;
+        g.drawString(font, text, x, y, c, false);
+    }
+
+    /** "Label:" then the value under it, wrapped; returns where the next line goes */
     int line(GuiGraphics g, String label, Component value, int x, int y, int w) {
-        g.drawString(font, Component.translatable("bestiary.craftsmithing." + label), x, y, FADED, false);
-        return wrap(g, value, x, y + 9, w, INK, 6) + 2;
+        g.drawString(font, Component.translatable("bestiary.craftsmithing." + label), x, y, LABEL, false);
+        return wrap(g, value, x, y + 9, w, INK, 3) + 3;
     }
 
     int wrap(GuiGraphics g, Component text, int x, int y, int w, int colour, int maxLines) {
@@ -228,26 +261,29 @@ public class BestiaryScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (opening()) { ticks = OPEN_TICKS; return true; } // a click skips the animation
-        int tx = left + 10;
-        for (int i = 0; i < factions.size(); i++) {
-            int w = font.width(factionName(factions.get(i))) + 10;
-            if (hover(mx, my, tx, top - 13, w, 15)) { if (faction != i) { faction = i; pickFirst(); click(); } return true; }
-            tx += w + 2;
+        if (picking) {
+            int x = left + MARK_X, y = top + MARK_Y + MARK_H + 2, w = 0;
+            for (String f : factions) w = Math.max(w, font.width(factionName(f)));
+            w += 10;
+            for (int i = 0; i < factions.size(); i++)
+                if (hover(mx, my, x, y + 13 + i * 11, w, 11)) { faction = i; turnTo(Math.max(0, firstSeen())); break; }
+            picking = false;
+            return true;
         }
+        if (hover(mx, my, left + MARK_X, top + MARK_Y, MARK_W, MARK_H) && !factions.isEmpty()) { picking = true; click(); return true; }
         List<ClientBestiary.Entry> list = shown();
-        int x0 = left + 18, y0 = top + 16;
-        for (int r = 0; r < ROWS; r++) {
-            int i = page * ROWS + r;
-            if (i < list.size() && ClientBestiary.seen(list.get(i)) && hover(mx, my, x0 - 3, y0 + 11 + r * 11, 103, 11)) {
-                if (chosen != i) { chosen = i; lore = false; click(); }
-                return true;
-            }
+        int by = top + H - 13, cx = left + W / 2;
+        if (hover(mx, my, cx - 36, by - 2, 10, 12) && page > 0) { turnTo(page - 1); return true; }
+        if (hover(mx, my, cx + 26, by - 2, 10, 12) && page < list.size() - 1) { turnTo(page + 1); return true; }
+        ClientBestiary.Entry e = list.isEmpty() ? null : list.get(Mth.clamp(page, 0, list.size() - 1));
+        if (e == null || !ClientBestiary.seen(e)) return super.mouseClicked(mx, my, button);
+        int n = e.drops().size();
+        if (n > DROPS_SHOWN) {
+            if (hover(mx, my, left + DROP_X + DROP_W - 20, top + DROP_Y - 13, 9, 12) && drop > 0) { drop--; click(); return true; }
+            if (hover(mx, my, left + DROP_X + DROP_W - 9, top + DROP_Y - 13, 9, 12) && drop < n - DROPS_SHOWN) { drop++; click(); return true; }
         }
-        int pages = Math.max(1, (list.size() + ROWS - 1) / ROWS);
-        if (hover(mx, my, x0 - 2, top + 90, 10, 11) && page > 0) { page--; click(); return true; }
-        if (hover(mx, my, x0 + 94, top + 90, 10, 11) && page < pages - 1) { page++; click(); return true; }
-        if (chosen >= 0 && hover(mx, my, left + 138, top + 154, 60, 11)) { lore = !lore; click(); return true; }
-        if (hover(mx, my, left + 16, top + 104, 104, 62)) { dragging = true; return true; }
+        if (hover(mx, my, left + INFO_X, top + INFO_Y + INFO_H - 14, INFO_W, 14)) { lore = !lore; click(); return true; }
+        if (hover(mx, my, left + VIEW_X, top + VIEW_Y, VIEW_W, VIEW_H)) { dragging = true; return true; }
         return super.mouseClicked(mx, my, button);
     }
 
@@ -262,8 +298,16 @@ public class BestiaryScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-        int pages = Math.max(1, (shown().size() + ROWS - 1) / ROWS);
-        if (hover(mx, my, left, top, W / 2, 100)) { page = Mth.clamp(page - (int) Math.signum(sy), 0, pages - 1); return true; }
+        int n = shown().size();
+        if (n > 0 && !picking) { int p = Mth.clamp(page - (int) Math.signum(sy), 0, n - 1); if (p != page) turnTo(p); return true; }
         return super.mouseScrolled(mx, my, sx, sy);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        int n = shown().size();
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT && page > 0) { turnTo(page - 1); return true; }
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT && page < n - 1) { turnTo(page + 1); return true; }
+        return super.keyPressed(key, scan, mods);
     }
 }

@@ -60,7 +60,7 @@ lang.update({
     'bestiary.craftsmithing.health': 'Health', 'bestiary.craftsmithing.hp': '%s (%s hearts)',
     'bestiary.craftsmithing.weak': 'Weak to', 'bestiary.craftsmithing.resists': 'Resists',
     'bestiary.craftsmithing.drops': 'Drops', 'bestiary.craftsmithing.lives': 'Lives in',
-    'bestiary.craftsmithing.read_lore': 'Read lore >', 'bestiary.craftsmithing.back': '< Back',
+    'bestiary.craftsmithing.read_lore': 'Read lore >', 'bestiary.craftsmithing.factions': 'Factions', 'bestiary.craftsmithing.unseen_page': "You haven't seen this creature yet.", 'bestiary.craftsmithing.back': '< Back',
     'bestiary.craftsmithing.weak.concrete': 'Blunt, pierce, gold', 'bestiary.craftsmithing.resists.concrete': 'Slash',
     'bestiary.craftsmithing.weak.organic': 'Slash, rot', 'bestiary.craftsmithing.resists.organic': 'Nothing',
     'bestiary.craftsmithing.weak.non_physical': 'Blunt, silver, magic', 'bestiary.craftsmithing.resists.non_physical': 'Physical hits',
@@ -72,27 +72,10 @@ lang.update({
 })
 json.dump(lang, open(lang_path, 'w'), indent=2, ensure_ascii=False)
 
-# ---------- stand-in menu picture: dark stone cover with gold trim (like the book), two cream pages ----------
-random.seed(4)
-img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
-d = ImageDraw.Draw(img)
-for x in range(256):
-    for y in range(180):
-        v = random.choice((52, 58, 61, 66, 72))
-        img.putpixel((x, y), (v, v, v + 2, 255))
-GOLD, GOLD2 = (231, 186, 52, 255), (176, 128, 30, 255)
-d.rectangle([0, 0, 255, 179], outline=GOLD2); d.rectangle([2, 2, 253, 177], outline=GOLD)
-for cx, cy in ((4, 4), (251, 4), (4, 175), (251, 175)): d.rectangle([cx - 3, cy - 3, cx + 3, cy + 3], fill=GOLD)
-for (x0, x1) in ((10, 126), (130, 246)):
-    for x in range(x0, x1 + 1):
-        for y in range(10, 171):
-            v = random.choice((0, 0, 0, -6, 4))
-            img.putpixel((x, y), (244 + min(v, 4) - 4, 236 + v - 4, 214 + v - 4, 255))
-    d.rectangle([x0, 10, x1, 170], outline=(196, 180, 150, 255))
-d.line([(127, 8), (127, 172)], fill=(40, 40, 42, 255), width=1); d.line([(128, 8), (128, 172)], fill=GOLD2, width=1)
-d.line([(129, 8), (129, 172)], fill=(40, 40, 42, 255), width=1)
-for x in (124, 125): d.line([(x, 11), (x, 169)], fill=(222, 210, 184, 255))
-for x in (131, 132): d.line([(x, 11), (x, 169)], fill=(222, 210, 184, 255))
+# ---------- the menu picture: painted in blockbench/bestiary_menu.bbmodel (256x180) ----------
+import base64, io
+m = json.load(open('blockbench/bestiary_menu.bbmodel'))
+img = Image.open(io.BytesIO(base64.b64decode(m['textures'][0]['source'].split(',')[1]))).convert('RGBA')
 os.makedirs(f'{A}/textures/gui', exist_ok=True)
 img.save(f'{A}/textures/gui/bestiary.png')
 print('bestiary done')

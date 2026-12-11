@@ -467,5 +467,7 @@
   "bestiary.craftsmithing.weak.unknown": "Unknown",
   "bestiary.craftsmithing.resists.unknown": "Unknown",
   "bestiary.craftsmithing.living_rock.habitat": "Caves, above the deepslate",
-  "bestiary.craftsmithing.living_rock.lore": "Once an endangered species, hunted down for the gems inside them. Over the years they fell victim to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack anything that comes near."
+  "bestiary.craftsmithing.living_rock.lore": "Once an endangered species, hunted down for the gems inside them. Over the years they fell victim to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack anything that comes near.",
+  "bestiary.craftsmithing.factions": "Factions",
+  "bestiary.craftsmithing.unseen_page": "You haven't seen this creature yet."
 }
