@@ -122,6 +122,11 @@ public final class ModRegistry {
             () -> AttachmentType.builder(() -> -1f).serialize(Codec.FLOAT).build());
     public static final Supplier<AttachmentType<Float>> FATIGUE = ATTACHMENTS.register("fatigue",
             () -> AttachmentType.builder(() -> 0f).serialize(Codec.FLOAT).build());
+    /** entity ids of every creature this player has seen (for the bestiary) */
+    public static final Supplier<AttachmentType<List<String>>> BESTIARY = ATTACHMENTS.register("bestiary",
+            () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
+    public static final Supplier<AttachmentType<Boolean>> GOT_BESTIARY = ATTACHMENTS.register("got_bestiary",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
     public static final Supplier<AttachmentType<String>> PLAYER_CLASS = ATTACHMENTS.register("player_class",
             () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).copyOnDeath().build());
 
@@ -338,6 +343,15 @@ public final class ModRegistry {
         return ITEMS.register(name, () -> new PlaceholderItem(new Item.Properties().stacksTo(1)));
     }
 
+    // ---------- enemies and the bestiary ----------
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.LivingRock>> LIVING_ROCK = ENTITIES.register("living_rock",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.LivingRock::new, net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.9f, 0.85f).eyeHeight(0.6f).clientTrackingRange(8).build("living_rock"));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LIVING_ROCK_SPAWN_EGG = ITEMS.register("living_rock_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(LIVING_ROCK, 0x7A7A7A, 0xE8741C, new Item.Properties()));
+    public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
+            () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
+
     // ---------- menus ----------
     public static final DeferredHolder<MenuType<?>, MenuType<ClassStationMenu>> SMITHING_MENU = MENUS.register("smithing_station",
             () -> new MenuType<>(ClassStationMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -368,6 +382,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
+                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get());
                 out.accept(PART_MOULD.get());
                 out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
@@ -407,6 +422,10 @@ public final class ModRegistry {
         BLOCKS.register(bus); ITEMS.register(bus); COMPONENTS.register(bus); MENUS.register(bus); ATTACHMENTS.register(bus); TABS.register(bus); ENTITIES.register(bus); BLOCK_ENTITIES.register(bus); MOB_EFFECTS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(MATERIAL_MAN.get(), MaterialMan.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_GOLEM.get(), com.craftsmithing.entity.LesserGolem.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LIVING_ROCK.get(), com.craftsmithing.entity.LivingRock.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(LIVING_ROCK.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.craftsmithing.entity.LivingRock::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
     }
 
     private ModRegistry() {}

@@ -1,0 +1,11 @@
+{
+  "values": [
+    "craftsmithing:crafted_shovel",
+    "craftsmithing:repair_hammer",
+    {
+      "id": "#minecraft:shovels",
+      "required": false
+    },
+    "minecraft:mace"
+  ]
+}

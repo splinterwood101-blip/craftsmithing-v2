@@ -1,0 +1,19 @@
+{
+  "values": [
+    "craftsmithing:crafted_sword",
+    "craftsmithing:crafted_axe",
+    "craftsmithing:crafted_hoe",
+    {
+      "id": "#minecraft:swords",
+      "required": false
+    },
+    {
+      "id": "#minecraft:axes",
+      "required": false
+    },
+    {
+      "id": "#minecraft:hoes",
+      "required": false
+    }
+  ]
+}

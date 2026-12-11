@@ -114,9 +114,18 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** server -> player: creatures you've seen (all of them on joining; fresh = just spotted, so say so) */
+    public record BestiarySeen(java.util.List<String> ids, boolean fresh) implements CustomPacketPayload {
+        public static final Type<BestiarySeen> TYPE = new Type<>(Craftsmithing.id("bestiary_seen"));
+        public static final StreamCodec<ByteBuf, BestiarySeen> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), BestiarySeen::ids, ByteBufCodecs.BOOL, BestiarySeen::fresh, BestiarySeen::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToClient(ClassInfo.TYPE, ClassInfo.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientClass.receive(p)));
+        r.playToClient(BestiarySeen.TYPE, BestiarySeen.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientBestiary.receive(p)));
         r.playToClient(ManaSync.TYPE, ManaSync.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientMana.receive(p)));
         r.playToClient(TrainingState.TYPE, TrainingState.CODEC, (p, ctx) -> ctx.enqueueWork(() -> com.craftsmithing.client.ClientTraining.receive(p.active())));
         r.playToServer(StopTraining.TYPE, StopTraining.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {

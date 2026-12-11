@@ -53,6 +53,7 @@ public final class ClientSetup {
         NeoForge.EVENT_BUS.addListener(StationGhost::render);
         NeoForge.EVENT_BUS.addListener(ClientTraining::screen);
         NeoForge.EVENT_BUS.addListener(ClientTraining::tooltip);
+        NeoForge.EVENT_BUS.addListener(ClientBestiary::tooltip);
     }
 
     @SubscribeEvent
@@ -97,6 +98,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.MATERIAL_MAN.get(), MaterialManRenderer::new);
         e.registerEntityRenderer(ModRegistry.BOND_SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         e.registerEntityRenderer(ModRegistry.LESSER_GOLEM.get(), LesserGolemRenderer::new);
+        e.registerEntityRenderer(ModRegistry.LIVING_ROCK.get(), LivingRockRenderer::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);

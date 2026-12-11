@@ -802,6 +802,20 @@ json.dump({'textures': {'particle': 'craftsmithing:block/bounding_mat'}}, open(f
 # ---------- the tier 1 training yard's dummy (its floor mat isn't in a group, so it's left out: the real floor blocks stay) ----------
 rig('training_yard_t1', 'TrainingYardRig', lambda c: 0, lambda c: 'block/training_yard', raw=True)
 
+# ---------- enemies and the bestiary ----------
+# the living rock: one texture, painted as it should look; modelled facing north like the golem
+rig('living_rock', 'LivingRockRig', lambda c: 0, lambda c: 'entity/living_rock', raw=True)
+# the bestiary book: held as a plain item model; its "open" animation plays in the book's menu
+# modelled round x=0, z=-3 (GeckoLib's way): moved into the middle of the item's space; its gem cover faces west, so the
+# inventory, item frames and ground turn it round to show the cover
+simple('bestiary_book', 'bestiary_book', shift=(8, -5, 11), extra={'display': {
+    'gui': {'rotation': [0, 90, 0], 'translation': [0, 0, 0], 'scale': [0.85, 0.85, 0.85]},
+    'fixed': {'rotation': [0, 90, 0], 'translation': [0, 0, 0], 'scale': [0.8, 0.8, 0.8]},
+    'ground': {'rotation': [0, 90, 0], 'translation': [0, 2, 0], 'scale': [0.4, 0.4, 0.4]},
+    'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, -1, 0], 'scale': [0.5, 0.5, 0.5]},
+    'firstperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, -3, 0], 'scale': [0.75, 0.75, 0.75]}}})
+rig('bestiary_book', 'BestiaryBookRig', lambda c: 0, lambda c: 'item/bestiary_book_0', raw=True, prep=station_prep)  # spine isn't in a group
+
 print('models done')
 
 import gui_light

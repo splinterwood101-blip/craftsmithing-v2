@@ -33,7 +33,7 @@ public final class MetalEffects {
     public static final float BONUS = 1.5f;
 
     @Nullable
-    static PartMaterial striking(Entity attacker) {
+    public static PartMaterial striking(Entity attacker) {
         if (attacker instanceof LesserGolem g) return g.arms();
         if (attacker instanceof MaterialMan m) return m.limbs();
         if (!(attacker instanceof Player p)) return null;
@@ -47,10 +47,10 @@ public final class MetalEffects {
         return null;
     }
 
-    public static boolean construct(LivingEntity e) { return e instanceof AbstractGolem || e instanceof LesserGolem; }
+    public static boolean construct(LivingEntity e) { return e instanceof AbstractGolem || e instanceof LesserGolem || e.getType().is(com.craftsmithing.combat.MobKind.CONCRETE.tag); }
 
     public static boolean paranormal(LivingEntity e) {
-        return e.getType().is(EntityTypeTags.UNDEAD) || e instanceof Witch || e instanceof SpellcasterIllager || e instanceof Vex
+        return e.getType().is(EntityTypeTags.UNDEAD) || e.getType().is(com.craftsmithing.combat.MobKind.NON_PHYSICAL.tag) || e instanceof Witch || e instanceof SpellcasterIllager || e instanceof Vex
                 || e instanceof Blaze || e instanceof EnderMan || e instanceof Ghast;
     }
 

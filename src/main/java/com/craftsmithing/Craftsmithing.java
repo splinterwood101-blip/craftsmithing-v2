@@ -30,12 +30,14 @@ public class Craftsmithing {
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.training.Training::leftClick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.harvest.Harvesting::leftClick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.forge.MetalEffects::hurt);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.combat.Physical::hurt);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.bestiary.Bestiary::tick);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.training.Training::arrow);
     }
 
     /** First time in a world (no class yet): show the class picker. Every time: tell the player's game their class. */
     private static void login(PlayerEvent.PlayerLoggedInEvent e) {
-        if (e.getEntity() instanceof ServerPlayer p) { Packets.sync(p, true); com.craftsmithing.mana.Mana.sync(p); }
+        if (e.getEntity() instanceof ServerPlayer p) { Packets.sync(p, true); com.craftsmithing.mana.Mana.sync(p); com.craftsmithing.bestiary.Bestiary.login(p); }
     }
 
     private static void respawn(PlayerEvent.PlayerRespawnEvent e) {

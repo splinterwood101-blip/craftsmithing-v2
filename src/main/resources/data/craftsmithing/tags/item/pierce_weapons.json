@@ -1,0 +1,10 @@
+{
+  "values": [
+    "craftsmithing:crafted_pickaxe",
+    {
+      "id": "#minecraft:pickaxes",
+      "required": false
+    },
+    "minecraft:trident"
+  ]
+}
