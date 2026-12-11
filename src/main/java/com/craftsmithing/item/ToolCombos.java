@@ -16,9 +16,12 @@ import java.util.Map;
  */
 public final class ToolCombos {
     public static final int RESET_TICKS = 30;
-    public static final Map<ToolKind, List<String>> COMBOS = Map.of(
-            ToolKind.AXE, List.of("axe_combo_1", "axe_combo_2", "axe_combo_3"),
-            ToolKind.SHOVEL, List.of("shovel_attack", "shovel_attack_loop"));
+    /**
+     * None for now: the axe and shovel use Better Combat's axe and mace swings instead (data/craftsmithing/
+     * weapon_attributes) while new animations are being made. To bring ours back, list them again, e.g.
+     * ToolKind.AXE -> axe_combo_1..3, ToolKind.SHOVEL -> shovel_attack, shovel_attack_loop (still in tools.json).
+     */
+    public static final Map<ToolKind, List<String>> COMBOS = Map.of();
 
     /** the next step after `index`: the shovel repeats its last one instead of going back to the start */
     public static int next(ToolKind kind, int index) {
