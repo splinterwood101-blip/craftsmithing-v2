@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ],
+  "spawners": {
+    "type": "craftsmithing:lesser_cactoid",
+    "weight": 8,
+    "minCount": 3,
+    "maxCount": 3
+  }
+}

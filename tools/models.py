@@ -816,6 +816,13 @@ simple('bestiary_book', 'bestiary_book', shift=(8, -5, 11), extra={'display': {
     'firstperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, -3, 0], 'scale': [0.75, 0.75, 0.75]}}})
 rig('bestiary_book', 'BestiaryBookRig', lambda c: 0, lambda c: 'item/bestiary_book_0', raw=True, prep=station_prep)  # spine isn't in a group
 
+# the lesser cactoid: its face changes while it bites and dies (frame-by-frame textures, 20 a second)
+rig('lesser_cactoid', 'LesserCactoidRig', lambda c: 0, lambda c: 'entity/lesser_cactoid', raw=True)
+_cact = images(load('lesser_cactoid'))
+for _what, _img in (('attack', _cact[1]), ('death', _cact[2])):
+    for _k in range(_img.height // 32): save_tex(_img.crop((0, _k * 32, 32, _k * 32 + 32)), f'entity/lesser_cactoid_{_what}_{_k}')
+simple('cactoid_meat', 'cactoid_meat')
+simple('cooked_cactoid_meat', 'cooked_cactoid_meat')
 print('models done')
 
 import gui_light

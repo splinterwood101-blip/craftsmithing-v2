@@ -13,7 +13,7 @@ def put(path, obj):
 opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
-put(f'{D}/tags/entity_type/organic.json', {'values': []})
+put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid']})
 put(f'{D}/tags/entity_type/non_physical.json', {'values': []})
 # ---------- physical damage types (item tags) ----------
 put(f'{D}/tags/item/pierce_weapons.json', {'values': ['craftsmithing:crafted_pickaxe', opt('#minecraft:pickaxes'), 'minecraft:trident']})
@@ -27,8 +27,8 @@ def chance(item, p, lo=1, hi=1):
     if hi > 1: e['functions'] = [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
     return {'rolls': 1, 'entries': [e], 'conditions': [{'condition': 'minecraft:random_chance_with_enchanted_bonus',
              'enchantment': 'minecraft:looting', 'unenchanted_chance': p, 'enchanted_chance': {'type': 'minecraft:linear', 'base': p + 0.05, 'per_level_above_first': 0.05}}]}
-GEM_DROPS = [('craftsmithing:amber', 0.25), ('minecraft:emerald', 0.05), ('minecraft:amethyst_shard', 0.12), ('minecraft:lapis_lazuli', 0.12),
-             ('minecraft:quartz', 0.08), ('craftsmithing:ruby', 0.04), ('craftsmithing:topaz', 0.04), ('craftsmithing:sapphire', 0.04)]
+GEM_DROPS = [('craftsmithing:amber', 0.25), ('minecraft:emerald', 0.05), ('minecraft:amethyst_shard', 0.12),
+             ('craftsmithing:ruby', 0.04), ('craftsmithing:topaz', 0.04), ('craftsmithing:sapphire', 0.04)]
 put(f'{D}/loot_table/entities/living_rock.json', {'type': 'minecraft:entity', 'pools': [
     {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:cobblestone', 'functions': [
         {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 3}},
@@ -41,6 +41,21 @@ put(f'{A}/models/item/living_rock_spawn_egg.json', {'parent': 'minecraft:item/te
 # ---------- the book's pages ----------
 put(f'{A}/bestiary/living_rock.json', {'entity': 'craftsmithing:living_rock', 'faction': 'corrupted_amber',
     'drops': ['minecraft:cobblestone'] + [i for i, _ in GEM_DROPS]})
+
+# ---------- the lesser cactoid ----------
+put(f'{D}/loot_table/entities/lesser_cactoid.json', {'type': 'minecraft:entity', 'pools': [
+    {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'craftsmithing:cactoid_meat', 'functions': [
+        {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}},
+        {'function': 'minecraft:furnace_smelt', 'conditions': [{'condition': 'minecraft:entity_properties', 'entity': 'this',
+            'predicate': {'flags': {'is_on_fire': True}}}]},
+        {'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}}]}]}]})
+put(f'{D}/neoforge/biome_modifier/lesser_cactoid_spawns.json', {'type': 'neoforge:add_spawns', 'biomes': ['minecraft:plains', 'minecraft:sunflower_plains'],
+    'spawners': {'type': 'craftsmithing:lesser_cactoid', 'weight': 8, 'minCount': 3, 'maxCount': 3}})
+put(f'{A}/models/item/lesser_cactoid_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+for kind, time in (('smelting', 200), ('smoking', 100), ('campfire_cooking', 600)):
+    put(f'{D}/recipe/cooked_cactoid_meat_from_{kind}.json', {'type': f'minecraft:{kind}', 'category': 'food',
+        'ingredient': {'item': 'craftsmithing:cactoid_meat'}, 'result': {'id': 'craftsmithing:cooked_cactoid_meat'}, 'experience': 0.35, 'cookingtime': time})
+put(f'{A}/bestiary/lesser_cactoid.json', {'entity': 'craftsmithing:lesser_cactoid', 'faction': 'corrupted_amber', 'drops': ['craftsmithing:cactoid_meat']})
 
 lang_path = f'{A}/lang/en_us.json'
 lang = json.load(open(lang_path))
@@ -65,6 +80,16 @@ lang.update({
     'bestiary.craftsmithing.weak.organic': 'Slash, rot', 'bestiary.craftsmithing.resists.organic': 'Nothing',
     'bestiary.craftsmithing.weak.non_physical': 'Blunt, silver, magic', 'bestiary.craftsmithing.resists.non_physical': 'Physical hits',
     'bestiary.craftsmithing.weak.unknown': 'Unknown', 'bestiary.craftsmithing.resists.unknown': 'Unknown',
+    'entity.craftsmithing.lesser_cactoid': 'Lesser Cactoid',
+    'item.craftsmithing.lesser_cactoid_spawn_egg': 'Lesser Cactoid Spawn Egg',
+    'item.craftsmithing.cactoid_meat': 'Cactoid Meat', 'item.craftsmithing.cooked_cactoid_meat': 'Cooked Cactoid Meat',
+    'bestiary.craftsmithing.lesser_cactoid.habitat': 'Plains, by day, in groups of three',
+    'bestiary.craftsmithing.lesser_cactoid.lore': 'A creature from a completely different dimension. Although they look like plants, cactoids are more '
+        'closely related to slimes: they reproduce the same way, by eating and then splitting, and like slimes they come in many different types. '
+        'It is unknown what displaced them so far; some types have even been seen in the Nether. What is known is that they are related to other '
+        'slimes and to the corrupted amber jelly. But unlike most creatures the amber corrupts, slimes seem immune to the hostility it causes. '
+        'Like all slimes, alchemists tend to keep them as pets and as cattle, for the prickles they produce when eating. There are many types of '
+        'cactoid in the world, so explore to find more.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

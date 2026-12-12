@@ -41,6 +41,7 @@ public class BestiaryScreen extends Screen {
     static final ResourceLocation BOOK = Craftsmithing.id("textures/item/bestiary_book_0.png");
     static final int W = 256, H = 180, OPEN_TICKS = 13, DROPS_SHOWN = 4;
     static final float SMALL = 0.85f;
+    static final int LORE_LINES = 12;
     static final int INK = 0xFFF0F0F0, FADED = 0xFFA8A8A8, TITLE = 0xFF3A3A3A, LABEL = 0xFFE8C060;
     // the boxes in the menu picture
     static final int INFO_X = 25, INFO_Y = 32, INFO_W = 103, INFO_H = 121;
@@ -51,7 +52,7 @@ public class BestiaryScreen extends Screen {
     final List<ClientBestiary.Entry> entries = ClientBestiary.entries();
     final List<String> factions = new ArrayList<>();
     final Map<ClientBestiary.Entry, LivingEntity> models = new HashMap<>();
-    int faction, page, drop, ticks;
+    int faction, page, drop, lorePage, ticks;
     boolean lore, dragging, picking;
     float yaw = 30, pitch = -10;
     int left, top;
@@ -83,7 +84,7 @@ public class BestiaryScreen extends Screen {
         return -1;
     }
 
-    void turnTo(int p) { page = p; drop = 0; lore = false; click(); }
+    void turnTo(int p) { page = p; drop = 0; lore = false; lorePage = 0; click(); }
 
     @Override public void tick() { ticks++; }
     @Override public boolean isPauseScreen() { return false; }
@@ -142,7 +143,12 @@ public class BestiaryScreen extends Screen {
         g.pose().scale(SMALL, SMALL, 1);
         int x = 0, y = 0, w = (int) ((INFO_W - 8) / SMALL);
         if (!known) wrap(g, Component.translatable("bestiary.craftsmithing.unseen_page"), x, y, w, FADED, 12);
-        else if (lore) wrap(g, Component.translatable(e.key("lore")).withStyle(ChatFormatting.ITALIC), x, y, w, INK, 13);
+        else if (lore) {
+            List<FormattedCharSequence> lines = font.split(Component.translatable(e.key("lore")).withStyle(ChatFormatting.ITALIC), w);
+            lorePage = Mth.clamp(lorePage, 0, lorePages(lines.size()) - 1);
+            for (int i = lorePage * LORE_LINES; i < lines.size() && i < (lorePage + 1) * LORE_LINES; i++, y += 9)
+                g.drawString(font, lines.get(i), x, y, INK, false);
+        }
         else {
             MobKind kind = MobKind.of(e.type());
             String k = kind == null ? "unknown" : kind.id;
@@ -160,7 +166,17 @@ public class BestiaryScreen extends Screen {
             line(g, "lives", Component.translatable(e.key("habitat")), x, y, w);
         }
         g.pose().popPose();
-        if (known && lore) arrow(g, Component.translatable("bestiary.craftsmithing.back").getString(), left + INFO_X + 4, bottom, true, mx, my);
+        if (known && lore) {
+            arrow(g, Component.translatable("bestiary.craftsmithing.back").getString(), left + INFO_X + 4, bottom, true, mx, my);
+            int pages = lorePages(font.split(Component.translatable(e.key("lore")), (int) ((INFO_W - 8) / SMALL)).size());
+            if (pages > 1) {
+                int rx = left + INFO_X + INFO_W - 4;
+                arrow(g, ">", rx - 6, bottom, lorePage < pages - 1, mx, my);
+                String n = (lorePage + 1) + "/" + pages;
+                g.drawString(font, n, rx - 10 - font.width(n), bottom, FADED, false);
+                arrow(g, "<", rx - 16 - font.width(n), bottom, lorePage > 0, mx, my);
+            }
+        }
         else if (known) {
             String read = Component.translatable("bestiary.craftsmithing.read_lore").getString();
             arrow(g, read, left + INFO_X + INFO_W - 4 - font.width(read), bottom, true, mx, my);
@@ -189,6 +205,8 @@ public class BestiaryScreen extends Screen {
         }
         g.pose().popPose();
     }
+
+    static int lorePages(int lines) { return Math.max(1, (lines + LORE_LINES - 1) / LORE_LINES); }
 
     void arrow(GuiGraphics g, String text, int x, int y, boolean on, int mx, int my) {
         int c = !on ? 0xFF6A6A6A : hover(mx, my, x - 2, y - 2, font.width(text) + 4, 12) ? LABEL : INK;
@@ -282,7 +300,15 @@ public class BestiaryScreen extends Screen {
             if (hover(mx, my, left + DROP_X + DROP_W - 20, top + DROP_Y - 13, 9, 12) && drop > 0) { drop--; click(); return true; }
             if (hover(mx, my, left + DROP_X + DROP_W - 9, top + DROP_Y - 13, 9, 12) && drop < n - DROPS_SHOWN) { drop++; click(); return true; }
         }
-        if (hover(mx, my, left + INFO_X, top + INFO_Y + INFO_H - 14, INFO_W, 14)) { lore = !lore; click(); return true; }
+        int bottom = top + INFO_Y + INFO_H - 14;
+        if (lore) {
+            int pages = lorePages(font.split(Component.translatable(e.key("lore")), (int) ((INFO_W - 8) / SMALL)).size());
+            int rx = left + INFO_X + INFO_W - 4;
+            String num = (lorePage + 1) + "/" + pages;
+            if (pages > 1 && hover(mx, my, rx - 8, bottom, 10, 14)) { if (lorePage < pages - 1) { lorePage++; click(); } return true; }
+            if (pages > 1 && hover(mx, my, rx - 18 - font.width(num), bottom, 10, 14)) { if (lorePage > 0) { lorePage--; click(); } return true; }
+            if (hover(mx, my, left + INFO_X, bottom, 45, 14)) { lore = false; click(); return true; }
+        } else if (hover(mx, my, left + INFO_X, bottom, INFO_W, 14)) { lore = true; lorePage = 0; click(); return true; }
         if (hover(mx, my, left + VIEW_X, top + VIEW_Y, VIEW_W, VIEW_H)) { dragging = true; return true; }
         return super.mouseClicked(mx, my, button);
     }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "craftsmithing:cactoid_meat"
+  },
+  "result": {
+    "id": "craftsmithing:cooked_cactoid_meat"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

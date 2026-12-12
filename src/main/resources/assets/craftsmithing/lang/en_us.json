@@ -469,5 +469,11 @@
   "bestiary.craftsmithing.living_rock.habitat": "Caves, above the deepslate",
   "bestiary.craftsmithing.living_rock.lore": "Once an endangered species, hunted down for the gems inside them. Over the years they fell victim to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack anything that comes near.",
   "bestiary.craftsmithing.factions": "Factions",
-  "bestiary.craftsmithing.unseen_page": "You haven't seen this creature yet."
+  "bestiary.craftsmithing.unseen_page": "You haven't seen this creature yet.",
+  "entity.craftsmithing.lesser_cactoid": "Lesser Cactoid",
+  "item.craftsmithing.lesser_cactoid_spawn_egg": "Lesser Cactoid Spawn Egg",
+  "item.craftsmithing.cactoid_meat": "Cactoid Meat",
+  "item.craftsmithing.cooked_cactoid_meat": "Cooked Cactoid Meat",
+  "bestiary.craftsmithing.lesser_cactoid.habitat": "Plains, by day, in groups of three",
+  "bestiary.craftsmithing.lesser_cactoid.lore": "A creature from a completely different dimension. Although they look like plants, cactoids are more closely related to slimes: they reproduce the same way, by eating and then splitting, and like slimes they come in many different types. It is unknown what displaced them so far; some types have even been seen in the Nether. What is known is that they are related to other slimes and to the corrupted amber jelly. But unlike most creatures the amber corrupts, slimes seem immune to the hostility it causes. Like all slimes, alchemists tend to keep them as pets and as cattle, for the prickles they produce when eating. There are many types of cactoid in the world, so explore to find more."
 }

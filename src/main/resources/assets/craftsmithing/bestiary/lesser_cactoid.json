@@ -1,0 +1,7 @@
+{
+  "entity": "craftsmithing:lesser_cactoid",
+  "faction": "corrupted_amber",
+  "drops": [
+    "craftsmithing:cactoid_meat"
+  ]
+}
