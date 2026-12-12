@@ -1,0 +1,7 @@
+{
+  "entity": "craftsmithing:ghosty",
+  "faction": "unorganized_undead",
+  "drops": [
+    "craftsmithing:ghosty_cloth"
+  ]
+}

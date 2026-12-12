@@ -358,6 +358,13 @@ public final class ModRegistry {
             () -> new com.craftsmithing.item.RawCactoidMeatItem(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.1f).build())));
     public static final DeferredItem<Item> COOKED_CACTOID_MEAT = ITEMS.register("cooked_cactoid_meat",
             () -> new Item(new Item.Properties().food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(6).saturationModifier(0.6f).build())));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.Ghosty>> GHOSTY = ENTITIES.register("ghosty",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.Ghosty::new, net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.6f, 1.2f).eyeHeight(0.9f).clientTrackingRange(8).build("ghosty"));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> GHOSTY_SPAWN_EGG = ITEMS.register("ghosty_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(GHOSTY, 0xEDEDED, 0x2A2A2A, new Item.Properties()));
+    /** for the ranger class, later */
+    public static final DeferredItem<Item> GHOSTY_CLOTH = ITEMS.register("ghosty_cloth", () -> new Item(new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
 
@@ -391,7 +398,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
-                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get());
+                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(GHOSTY_CLOTH.get());
                 out.accept(CACTOID_MEAT.get()); out.accept(COOKED_CACTOID_MEAT.get());
                 out.accept(PART_MOULD.get());
                 out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
@@ -433,6 +440,10 @@ public final class ModRegistry {
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(MATERIAL_MAN.get(), MaterialMan.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_GOLEM.get(), com.craftsmithing.entity.LesserGolem.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LIVING_ROCK.get(), com.craftsmithing.entity.LivingRock.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(GHOSTY.get(), com.craftsmithing.entity.Ghosty.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(GHOSTY.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.craftsmithing.entity.Ghosty::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_CACTOID.get(), com.craftsmithing.entity.LesserCactoid.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(LESSER_CACTOID.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

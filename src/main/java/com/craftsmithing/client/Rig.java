@@ -41,14 +41,19 @@ public final class Rig {
      * and asking for a second one closes the first.
      */
     public void render(PoseStack ps, java.util.function.IntFunction<VertexConsumer> bufferForPart, int parts, int light, int overlay, Anim anim, float time) {
+        render(ps, bufferForPart, parts, light, overlay, anim, time, -1);
+    }
+
+    /** colour: ARGB tint, e.g. 0xBEFFFFFF draws it partly see-through (needs a translucent render type) */
+    public void render(PoseStack ps, java.util.function.IntFunction<VertexConsumer> bufferForPart, int parts, int light, int overlay, Anim anim, float time, int colour) {
         if (anim != null) time = anim.loop() ? time % anim.length() : Math.min(time, anim.length());
         for (int p = 0; p < parts; p++) {
             VertexConsumer vc = bufferForPart.apply(p);
-            for (int r : roots) bone(r, ps, p, vc, light, overlay, anim, time);
+            for (int r : roots) bone(r, ps, p, vc, light, overlay, anim, time, colour);
         }
     }
 
-    private void bone(int i, PoseStack ps, int onlyPart, VertexConsumer vc, int light, int overlay, Anim anim, float t) {
+    private void bone(int i, PoseStack ps, int onlyPart, VertexConsumer vc, int light, int overlay, Anim anim, float t, int colour) {
         ps.pushPose();
         float[][] ch = anim == null ? null : anim.channels()[i];
         float[] pos = sample(ch == null ? null : ch[0], t, 0), rot = sample(ch == null ? null : ch[1], t, 0), scl = sample(ch == null ? null : ch[2], t, 1);
@@ -64,10 +69,10 @@ public final class Rig {
         if (q.length > 0 && part[i] == onlyPart) {
             PoseStack.Pose pose = ps.last();
             for (int k = 0; k < q.length; k += 8)
-                vc.addVertex(pose, q[k], q[k + 1], q[k + 2]).setColor(-1).setUv(q[k + 3], q[k + 4]).setOverlay(overlay)
+                vc.addVertex(pose, q[k], q[k + 1], q[k + 2]).setColor(colour).setUv(q[k + 3], q[k + 4]).setOverlay(overlay)
                         .setLight(light).setNormal(pose, q[k + 5], q[k + 6], q[k + 7]);
         }
-        for (int c : children[i]) bone(c, ps, onlyPart, vc, light, overlay, anim, t);
+        for (int c : children[i]) bone(c, ps, onlyPart, vc, light, overlay, anim, t, colour);
         ps.popPose();
     }
 

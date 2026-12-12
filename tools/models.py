@@ -823,6 +823,10 @@ for _what, _img in (('attack', _cact[1]), ('death', _cact[2])):
     for _k in range(_img.height // 32): save_tex(_img.crop((0, _k * 32, 32, _k * 32 + 32)), f'entity/lesser_cactoid_{_what}_{_k}')
 simple('cactoid_meat', 'cactoid_meat')
 simple('cooked_cactoid_meat', 'cooked_cactoid_meat')
+# the ghosty (back from v1): the dizzy face is its second texture
+rig('ghosty', 'GhostyRig', lambda c: 0, lambda c: 'entity/ghosty', raw=True)
+save_tex(images(load('ghosty'))[1], 'entity/ghosty_dizzy')
+simple('ghosty_cloth', 'ghosty_cloth')
 print('models done')
 
 import gui_light

@@ -14,7 +14,9 @@ opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
 put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid']})
-put(f'{D}/tags/entity_type/non_physical.json', {'values': []})
+put(f'{D}/tags/entity_type/non_physical.json', {'values': ['craftsmithing:ghosty']})
+# undead too, so Smite works on it and healing/harming potions swap like on zombies
+put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace': False, 'values': ['craftsmithing:ghosty']})
 # ---------- physical damage types (item tags) ----------
 put(f'{D}/tags/item/pierce_weapons.json', {'values': ['craftsmithing:crafted_pickaxe', opt('#minecraft:pickaxes'), 'minecraft:trident']})
 put(f'{D}/tags/item/slash_weapons.json', {'values': ['craftsmithing:crafted_sword', 'craftsmithing:crafted_axe', 'craftsmithing:crafted_hoe',
@@ -57,6 +59,16 @@ for kind, time in (('smelting', 200), ('smoking', 100), ('campfire_cooking', 600
         'ingredient': {'item': 'craftsmithing:cactoid_meat'}, 'result': {'id': 'craftsmithing:cooked_cactoid_meat'}, 'experience': 0.35, 'cookingtime': time})
 put(f'{A}/bestiary/lesser_cactoid.json', {'entity': 'craftsmithing:lesser_cactoid', 'faction': 'corrupted_amber', 'drops': ['craftsmithing:cactoid_meat']})
 
+# ---------- the ghosty ----------
+put(f'{D}/loot_table/entities/ghosty.json', {'type': 'minecraft:entity', 'pools': [
+    {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'craftsmithing:ghosty_cloth', 'functions': [
+        {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}},
+        {'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}}]}]}]})
+put(f'{D}/neoforge/biome_modifier/ghosty_spawns.json', {'type': 'neoforge:add_spawns', 'biomes': '#minecraft:is_overworld',
+    'spawners': {'type': 'craftsmithing:ghosty', 'weight': 15, 'minCount': 1, 'maxCount': 3}})
+put(f'{A}/models/item/ghosty_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+put(f'{A}/bestiary/ghosty.json', {'entity': 'craftsmithing:ghosty', 'faction': 'unorganized_undead', 'drops': ['craftsmithing:ghosty_cloth']})
+
 lang_path = f'{A}/lang/en_us.json'
 lang = json.load(open(lang_path))
 lang.update({
@@ -90,6 +102,14 @@ lang.update({
         'slimes and to the corrupted amber jelly. But unlike most creatures the amber corrupts, slimes seem immune to the hostility it causes. '
         'Like all slimes, alchemists tend to keep them as pets and as cattle, for the prickles they produce when eating. There are many types of '
         'cactoid in the world, so explore to find more.',
+    'entity.craftsmithing.ghosty': 'Ghosty', 'item.craftsmithing.ghosty_spawn_egg': 'Ghosty Spawn Egg',
+    'item.craftsmithing.ghosty_cloth': 'Ghosty Cloth',
+    'faction.craftsmithing.unorganized_undead': 'Unorganized Undead',
+    'bestiary.craftsmithing.ghosty.habitat': 'Anywhere under the night sky, in ones to threes. Burns in sunlight',
+    'bestiary.craftsmithing.ghosty.lore': 'Ghosties are nothing more than an annoyance, often attacking from above, and right while you are '
+        'being attacked by other hostiles. A ghosty drifts through walls, rises high above its target, giggles, then dives head first. '
+        'But oh, does it feel good when one misses and face-plants into a wall or even the floor... who\'s laughing now!! '
+        'A raised shield works just as well, and a dizzy ghosty takes extra damage. Shovels and silver hit them hardest.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

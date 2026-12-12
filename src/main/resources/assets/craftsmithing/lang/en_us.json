@@ -475,5 +475,11 @@
   "item.craftsmithing.cactoid_meat": "Cactoid Meat",
   "item.craftsmithing.cooked_cactoid_meat": "Cooked Cactoid Meat",
   "bestiary.craftsmithing.lesser_cactoid.habitat": "Plains, by day, in groups of three",
-  "bestiary.craftsmithing.lesser_cactoid.lore": "A creature from a completely different dimension. Although they look like plants, cactoids are more closely related to slimes: they reproduce the same way, by eating and then splitting, and like slimes they come in many different types. It is unknown what displaced them so far; some types have even been seen in the Nether. What is known is that they are related to other slimes and to the corrupted amber jelly. But unlike most creatures the amber corrupts, slimes seem immune to the hostility it causes. Like all slimes, alchemists tend to keep them as pets and as cattle, for the prickles they produce when eating. There are many types of cactoid in the world, so explore to find more."
+  "bestiary.craftsmithing.lesser_cactoid.lore": "A creature from a completely different dimension. Although they look like plants, cactoids are more closely related to slimes: they reproduce the same way, by eating and then splitting, and like slimes they come in many different types. It is unknown what displaced them so far; some types have even been seen in the Nether. What is known is that they are related to other slimes and to the corrupted amber jelly. But unlike most creatures the amber corrupts, slimes seem immune to the hostility it causes. Like all slimes, alchemists tend to keep them as pets and as cattle, for the prickles they produce when eating. There are many types of cactoid in the world, so explore to find more.",
+  "entity.craftsmithing.ghosty": "Ghosty",
+  "item.craftsmithing.ghosty_spawn_egg": "Ghosty Spawn Egg",
+  "item.craftsmithing.ghosty_cloth": "Ghosty Cloth",
+  "faction.craftsmithing.unorganized_undead": "Unorganized Undead",
+  "bestiary.craftsmithing.ghosty.habitat": "Anywhere under the night sky, in ones to threes. Burns in sunlight",
+  "bestiary.craftsmithing.ghosty.lore": "Ghosties are nothing more than an annoyance, often attacking from above, and right while you are being attacked by other hostiles. A ghosty drifts through walls, rises high above its target, giggles, then dives head first. But oh, does it feel good when one misses and face-plants into a wall or even the floor... who's laughing now!! A raised shield works just as well, and a dizzy ghosty takes extra damage. Shovels and silver hit them hardest."
 }
