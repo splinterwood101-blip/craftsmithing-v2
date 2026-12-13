@@ -42,7 +42,10 @@ public final class Harvesting {
         AXE(List.of(Items.OAK_LOG, Items.BIRCH_LOG, Items.SPRUCE_LOG, Items.JUNGLE_LOG, Items.ACACIA_LOG, Items.DARK_OAK_LOG),
                 List.of(Items.APPLE)),
         HOE(List.of(Items.WHEAT, Items.CARROT, Items.POTATO, Items.BEETROOT),
-                List.of(Items.WHEAT_SEEDS, Items.GOLDEN_CARROT));
+                List.of(Items.WHEAT_SEEDS, Items.GOLDEN_CARROT)),
+        /** smashes whatever grows: nothing drops, it's all for the sledgehammer's XP */
+        SLEDGEHAMMER(List.of(Items.STONE, Items.COBBLESTONE, Items.DEEPSLATE, Items.ANDESITE, Items.GRANITE, Items.OAK_LOG, Items.SPRUCE_LOG, Items.BIRCH_LOG),
+                List.of());
 
         public final List<Item> grows, lucky;
         Tool(List<Item> grows, List<Item> lucky) { this.grows = grows; this.lucky = lucky; }

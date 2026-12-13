@@ -36,7 +36,8 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, true);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, true);
-        String[] side = menu.grenadeMode() ? new String[]{"screen.craftsmithing.base", "screen.craftsmithing.trigger", "screen.craftsmithing.filling"}
+        String[] side = menu.sledgeMode() ? new String[]{"screen.craftsmithing.head", "screen.craftsmithing.upper_rod", "screen.craftsmithing.rod"}
+                : menu.grenadeMode() ? new String[]{"screen.craftsmithing.base", "screen.craftsmithing.trigger", "screen.craftsmithing.filling"}
                 : menu.staffMode() ? new String[]{"screen.craftsmithing.holder", "screen.craftsmithing.focus", "screen.craftsmithing.grip"}
                 : menu.bowMode() ? new String[]{"screen.craftsmithing.limbs", "screen.craftsmithing.string", "screen.craftsmithing.grip"}
                 : menu.toolMode() ? new String[]{"screen.craftsmithing.head", "screen.craftsmithing.binding", "screen.craftsmithing.rod"}

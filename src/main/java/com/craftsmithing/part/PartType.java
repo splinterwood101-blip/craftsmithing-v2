@@ -33,6 +33,8 @@ public enum PartType {
     BOLT_BASE("bolt_base", 1, false, () -> ModRegistry.BOLT_BASE.get(), true),
     BLAST_BASE("blast_base", 2, false, () -> ModRegistry.BLAST_BASE.get(), true),
     /** grenades are thrown away, so their parts come two at a time */
+    /** the demolitionist's sledgehammer head: big, so it costs 6 */
+    SLEDGEHAMMER_HEAD("sledgehammer_head", 6, false, () -> ModRegistry.SLEDGEHAMMER_HEAD.get()),
     GRENADE_BASE("grenade_base", 1, false, () -> ModRegistry.GRENADE_BASE.get()),
     GRENADE_TRIGGER("grenade_trigger", 1, false, () -> ModRegistry.GRENADE_TRIGGER.get());
 
@@ -57,6 +59,7 @@ public enum PartType {
     public int ingots() {
         return switch (this) {
             case HOE_HEAD, SWORD_BLADE, BOW_LIMBS, STAFF_FOCUS, MINION_FOUNDATION, MINION_LIMBS, REPAIR_HAMMER_HEAD, GLOVE_CORE -> 2;
+            case SLEDGEHAMMER_HEAD -> 6;
             case PICKAXE_HEAD, AXE_HEAD, SMALL_GOLEM_CORE -> 3;
             case SHOVEL_HEAD, SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER, GRENADE_BASE, GRENADE_TRIGGER -> 1;
             case BOW_STRING, BOLT_BASE, BLAST_BASE -> 0;

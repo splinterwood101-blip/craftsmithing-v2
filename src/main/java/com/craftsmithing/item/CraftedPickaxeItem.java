@@ -81,6 +81,7 @@ public class CraftedPickaxeItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack s, Level level, BlockState state, BlockPos pos, LivingEntity e) {
+        if (kind == ToolKind.SLEDGEHAMMER) return true; // SledgeSmash already paid one per block
         if (!level.isClientSide && state.getDestroySpeed(level, pos) != 0) s.hurtAndBreak(1, e, EquipmentSlot.MAINHAND);
         return true;
     }
@@ -145,7 +146,7 @@ public class CraftedPickaxeItem extends Item {
         SwordParts p = parts(s);
         if (broken(s)) tip.add(Component.translatable("tooltip.craftsmithing.broken").withStyle(ChatFormatting.RED));
         tip.add(Component.translatable("tooltip.craftsmithing.head", p.bladeMat().displayName()).withStyle(ChatFormatting.GRAY));
-        tip.add(Component.translatable("tooltip.craftsmithing.binding", p.hiltMat().displayName()).withStyle(ChatFormatting.GRAY));
+        tip.add(Component.translatable(kind == ToolKind.SLEDGEHAMMER ? "tooltip.craftsmithing.upper_rod" : "tooltip.craftsmithing.binding", p.hiltMat().displayName()).withStyle(ChatFormatting.GRAY));
         tip.add(Component.translatable("tooltip.craftsmithing.rod", p.gripMat().displayName()).withStyle(ChatFormatting.GRAY));
         tip.add(Component.translatable("tooltip.craftsmithing.durability", s.getMaxDamage() - 1 - s.getDamageValue(), s.getMaxDamage() - 1).withStyle(ChatFormatting.DARK_GRAY));
     }

@@ -512,5 +512,16 @@
   "bestiary.craftsmithing.weapon.crafted_shovel": "A flat, blunt whack. Even ghosts feel it.",
   "bestiary.craftsmithing.weapon.crafted_hoe": "A quick slash, best on things that grow and breathe.",
   "bestiary.craftsmithing.weapon.repair_hammer": "Made for mending golems, but a blunt hit cracks stone all the same.",
-  "bestiary.craftsmithing.weapon.primitive_grenade": "Throw it and step back: a 3 second fuse, then a blast that shatters stone. Ghosts mostly shrug it off."
+  "bestiary.craftsmithing.weapon.primitive_grenade": "Throw it and step back: a 3 second fuse, then a blast that shatters stone. Ghosts mostly shrug it off.",
+  "item.craftsmithing.sledgehammer_head": "Sledgehammer Head",
+  "item.craftsmithing.sledgehammer_head.named": "%s Sledgehammer Head",
+  "part.craftsmithing.sledgehammer_head": "Sledgehammer Head",
+  "item.craftsmithing.crafted_sledgehammer": "Sledgehammer",
+  "item.craftsmithing.crafted_sledgehammer.named": "%s Sledgehammer",
+  "item.craftsmithing.crafted_sledgehammer.mixed": "%s-Headed Sledgehammer",
+  "tooltip.craftsmithing.upper_rod": "Upper rod: %s",
+  "screen.craftsmithing.upper_rod": "Upper Rod",
+  "message.craftsmithing.harvest.smashed": "Smashed! Tool XP: %s",
+  "message.craftsmithing.harvest.perfect_smash": "Perfect smash! Tool XP: %s",
+  "bestiary.craftsmithing.weapon.crafted_sledgehammer": "Slow, heavy and two-handed. Cracks stone and ghosts alike, and smashes a plus of five blocks at once, leaving nothing behind."
 }

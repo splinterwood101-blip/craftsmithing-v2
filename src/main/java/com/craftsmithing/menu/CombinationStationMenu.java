@@ -35,8 +35,8 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public CombinationStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
         super(ModRegistry.COMBINATION_MENU.get(), id);
         this.access = access;
-        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(), ModRegistry.GLOVE_CORE.get(), ModRegistry.GRENADE_BASE.get()));
-        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GRENADE_TRIGGER.get()));
+        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.SLEDGEHAMMER_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(), ModRegistry.GLOVE_CORE.get(), ModRegistry.GRENADE_BASE.get()));
+        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GRENADE_TRIGGER.get(), ModRegistry.TOOL_ROD.get())); // the sledgehammer takes a second rod here
         addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get(), ModRegistry.GLOVE_COVER.get(), net.minecraft.world.item.Items.GUNPOWDER, net.minecraft.world.item.Items.REDSTONE)); // the glove takes a cover, a grenade its filling
         addSlot(new Slot(result, 0, 87, 35) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
@@ -71,6 +71,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public boolean bowMode() { return input.getItem(0).is(ModRegistry.BOW_LIMBS.get()) || input.getItem(1).is(ModRegistry.BOW_STRING.get()); }
 
     /** true when a grenade base or trigger is in (the labels change to base/trigger/filling) */
+    /** a sledgehammer head is in (the labels change to head / upper rod / rod) */
+    public boolean sledgeMode() { return input.getItem(0).is(ModRegistry.SLEDGEHAMMER_HEAD.get()); }
+
     public boolean grenadeMode() { return input.getItem(0).is(ModRegistry.GRENADE_BASE.get()) || input.getItem(1).is(ModRegistry.GRENADE_TRIGGER.get()); }
 
     @Override
@@ -91,7 +94,10 @@ public class CombinationStationMenu extends AbstractContainerMenu {
         else if (!b.isEmpty() && !h.isEmpty() && g.is(ModRegistry.TOOL_ROD.get())) {
             if (b.is(ModRegistry.SWORD_BLADE.get()) && h.is(ModRegistry.SWORD_HILT.get()))
                 out = CraftedSwordItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
-            else if (com.craftsmithing.item.ToolKind.ofHead(b) != null && h.is(ModRegistry.TOOL_BINDING.get()))
+            else if (com.craftsmithing.item.ToolKind.ofHead(b) == com.craftsmithing.item.ToolKind.SLEDGEHAMMER) {
+                if (h.is(ModRegistry.TOOL_ROD.get()) && g.is(ModRegistry.TOOL_ROD.get()))
+                    out = CraftedPickaxeItem.make(com.craftsmithing.item.ToolKind.SLEDGEHAMMER, PartItem.material(b), PartItem.material(h), PartItem.material(g));
+            } else if (com.craftsmithing.item.ToolKind.ofHead(b) != null && h.is(ModRegistry.TOOL_BINDING.get()))
                 out = CraftedPickaxeItem.make(com.craftsmithing.item.ToolKind.ofHead(b), PartItem.material(b), PartItem.material(h), PartItem.material(g));
             else if (b.is(ModRegistry.REPAIR_HAMMER_HEAD.get()) && h.is(ModRegistry.TOOL_BINDING.get()))
                 out = com.craftsmithing.item.RepairHammerItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));

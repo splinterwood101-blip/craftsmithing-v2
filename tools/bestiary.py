@@ -21,7 +21,7 @@ put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace'
 put(f'{D}/tags/item/pierce_weapons.json', {'values': ['craftsmithing:crafted_pickaxe', opt('#minecraft:pickaxes'), 'minecraft:trident']})
 put(f'{D}/tags/item/slash_weapons.json', {'values': ['craftsmithing:crafted_sword', 'craftsmithing:crafted_axe', 'craftsmithing:crafted_hoe',
                                                      opt('#minecraft:swords'), opt('#minecraft:axes'), opt('#minecraft:hoes')]})
-put(f'{D}/tags/item/blunt_weapons.json', {'values': ['craftsmithing:crafted_shovel', 'craftsmithing:repair_hammer', opt('#minecraft:shovels'), 'minecraft:mace']})
+put(f'{D}/tags/item/blunt_weapons.json', {'values': ['craftsmithing:crafted_shovel', 'craftsmithing:crafted_sledgehammer', 'craftsmithing:repair_hammer', opt('#minecraft:shovels'), 'minecraft:mace']})
 
 # ---------- the living rock ----------
 def chance(item, p, lo=1, hi=1):
@@ -72,6 +72,8 @@ put(f'{A}/bestiary/ghosty.json', {'entity': 'craftsmithing:ghosty', 'faction': '
 # ---------- demolitionist: blast damage and the primitive grenade ----------
 put(f'{D}/damage_type/blast.json', {'exhaustion': 0.1, 'message_id': 'craftsmithing.blast', 'scaling': 'when_caused_by_living_non_player'})
 put('src/main/resources/data/minecraft/tags/damage_type/is_explosion.json', {'replace': False, 'values': ['craftsmithing:blast']})
+put(f'{D}/tags/block/mineable/sledgehammer.json', {'values': ['#minecraft:mineable/pickaxe', '#minecraft:mineable/axe']})
+put(f'{D}/weapon_attributes/crafted_sledgehammer.json', {'parent': 'bettercombat:hammer'})
 put(f'{D}/tags/item/blast_weapons.json', {'values': ['craftsmithing:primitive_grenade']})
 
 lang_path = f'{A}/lang/en_us.json'
@@ -140,6 +142,13 @@ lang.update({
     'bestiary.craftsmithing.weapon.crafted_hoe': 'A quick slash, best on things that grow and breathe.',
     'bestiary.craftsmithing.weapon.repair_hammer': 'Made for mending golems, but a blunt hit cracks stone all the same.',
     'bestiary.craftsmithing.weapon.primitive_grenade': 'Throw it and step back: a 3 second fuse, then a blast that shatters stone. Ghosts mostly shrug it off.',
+    'item.craftsmithing.sledgehammer_head': 'Sledgehammer Head', 'item.craftsmithing.sledgehammer_head.named': '%s Sledgehammer Head',
+    'part.craftsmithing.sledgehammer_head': 'Sledgehammer Head',
+    'item.craftsmithing.crafted_sledgehammer': 'Sledgehammer', 'item.craftsmithing.crafted_sledgehammer.named': '%s Sledgehammer',
+    'item.craftsmithing.crafted_sledgehammer.mixed': '%s-Headed Sledgehammer',
+    'tooltip.craftsmithing.upper_rod': 'Upper rod: %s', 'screen.craftsmithing.upper_rod': 'Upper Rod',
+    'message.craftsmithing.harvest.smashed': 'Smashed! Tool XP: %s', 'message.craftsmithing.harvest.perfect_smash': 'Perfect smash! Tool XP: %s',
+    'bestiary.craftsmithing.weapon.crafted_sledgehammer': 'Slow, heavy and two-handed. Cracks stone and ghosts alike, and smashes a plus of five blocks at once, leaving nothing behind.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

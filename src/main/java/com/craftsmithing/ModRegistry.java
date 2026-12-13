@@ -369,6 +369,9 @@ public final class ModRegistry {
     /** for the ranger class, later */
     public static final DeferredItem<Item> GHOSTY_CLOTH = ITEMS.register("ghosty_cloth", () -> new Item(new Item.Properties()));
     // ---------- demolitionist ----------
+    public static final DeferredItem<PartItem> SLEDGEHAMMER_HEAD = ITEMS.register("sledgehammer_head", () -> new PartItem("sledgehammer_head", new Item.Properties()));
+    public static final DeferredItem<CraftedPickaxeItem> CRAFTED_SLEDGEHAMMER = ITEMS.register("crafted_sledgehammer",
+            () -> new CraftedPickaxeItem(com.craftsmithing.item.ToolKind.SLEDGEHAMMER, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<PartItem> GRENADE_BASE = ITEMS.register("grenade_base", () -> new PartItem("grenade_base", new Item.Properties()));
     public static final DeferredItem<PartItem> GRENADE_TRIGGER = ITEMS.register("grenade_trigger", () -> new PartItem("grenade_trigger", new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.PrimitiveGrenadeItem> PRIMITIVE_GRENADE = ITEMS.register("primitive_grenade",
@@ -378,7 +381,7 @@ public final class ModRegistry {
                     .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10).build("primitive_grenade"));
     /** the demolitionist's kit: grenade base and trigger (the sledgehammer joins it later) */
     public static final DeferredItem<BlueprintItem> DEMOLITION_KIT_BLUEPRINT = ITEMS.register("demolition_kit_blueprint",
-            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.GRENADE_BASE, PartType.GRENADE_TRIGGER), new Item.Properties().stacksTo(1)));
+            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.SLEDGEHAMMER_HEAD, PartType.GRENADE_BASE, PartType.GRENADE_TRIGGER), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
 

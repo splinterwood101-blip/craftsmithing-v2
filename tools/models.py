@@ -860,6 +860,22 @@ for part in ('grenade_base', 'grenade_trigger'):
                        for i, mat in enumerate(MATERIALS) if i > 0]
     json.dump(gb, open(f'{ASSETS}/models/item/{part}.json', 'w'), indent=1)
 turned('demolition_kit_blueprint', 'demolition_kit_blueprint')
+# ---------- sledgehammer (demolitionist): head + two tool rods ----------
+# modelled GeckoLib-style round x=0, z=0 and 25 pixels tall: moved into the item's space
+sm = load('sledgehammer_full'); simgs = images(sm)
+SLEDGE = dict(shift=(8, -4, 8))
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/sledgehammer_{mat}_{i}') for i, img in enumerate(simgs)]
+    for part, groups in (('sledgehammer_head', {'hammer head'}), ('sledgehammer_binding', {'tool rod 1'}), ('sledgehammer_rod', {'tool rod 2'})):
+        convert(sm, f'item/part/{part}_{mat}', names, groups, display=False, **SLEDGE)
+sw = convert(sm, 'item/part/sledgehammer_whole_preview', [f'craftsmithing:item/part/sledgehammer_wood_{i}' for i in range(len(simgs))], display=False, **SLEDGE)
+os.remove(f'{ASSETS}/models/item/part/sledgehammer_whole_preview.json')
+sd = copy.deepcopy(HANDHELD)
+sd['gui'] = centre_gui(sw, 0.9); sd['fixed'] = sd['gui']
+sd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/sledgehammer_iron_0'},
+           'display': sd}, open(f'{ASSETS}/models/item/crafted_sledgehammer.json', 'w'), indent=1)
+material_icons('sledgehammer_head', 'sledgehammer_head')
 print('models done')
 
 import gui_light

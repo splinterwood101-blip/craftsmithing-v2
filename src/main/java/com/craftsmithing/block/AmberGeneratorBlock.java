@@ -167,19 +167,21 @@ public class AmberGeneratorBlock extends BaseEntityBlock {
             if (phase == GROW) { miss(p, "too_early"); return; }
             boolean perfect = level.getGameTime() - phaseAt < peakLen();
             Item it = BuiltInRegistries.ITEM.get(ResourceLocation.parse(growing));
-            drop(new ItemStack(it));
+            boolean smash = tool == Harvesting.Tool.SLEDGEHAMMER; // a sledge only smashes: no drops
+            if (!smash) drop(new ItemStack(it));
             int xp = Harvesting.reward(p.getMainHandItem());
             level.levelEvent(2001, worldPosition, Block.getId(Harvesting.shown(it)));
             if (perfect) {
                 level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1.2f, 1.4f);
                 if (level instanceof ServerLevel sl) sl.sendParticles(net.minecraft.core.particles.ParticleTypes.WAX_ON,
                         worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.5);
-                if (level.random.nextFloat() < 0.3f) {
+                if (smash) { xp = Harvesting.reward(p.getMainHandItem()); Harvesting.say(p, "perfect_smash", xp); } // a perfect smash: double XP
+                else if (level.random.nextFloat() < 0.3f) {
                     Item luck = tool.lucky.get(level.random.nextInt(tool.lucky.size()));
                     drop(new ItemStack(luck));
                     Harvesting.say(p, "lucky", new ItemStack(luck).getHoverName(), xp);
                 } else Harvesting.say(p, "perfect", xp);
-            } else Harvesting.say(p, "harvested", xp);
+            } else Harvesting.say(p, smash ? "smashed" : "harvested", xp);
             level.playSound(null, p.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4f, 1.4f);
             streak++;
             to(POP);

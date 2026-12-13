@@ -18,6 +18,7 @@ public record PickaxeStats(float damage, float speed, int durability, float mini
             case AXE -> { dmg = base * 1.6f + 2f; speed = head == PartMaterial.LEAD ? 0.8f : 0.9f; }
             case SHOVEL -> { dmg = base + 0.5f; speed = 1.0f; }
             case HOE -> { dmg = 1f; speed = 1.0f + head.grade(); }
+            case SLEDGEHAMMER -> { dmg = base * 2f; speed = 0.6f; dur = Math.round(dur * 1.5f); }
             default -> { dmg = base; speed = 1.2f; }
         }
         return new PickaxeStats(Math.round(dmg * 10) / 10f, speed, dur, head.tier.getSpeed(), head);

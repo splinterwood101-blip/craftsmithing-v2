@@ -20,7 +20,9 @@ public enum ToolKind {
     PICKAXE("pickaxe", BlockTags.MINEABLE_WITH_PICKAXE, ItemAbilities.DEFAULT_PICKAXE_ACTIONS, () -> PartType.PICKAXE_HEAD, () -> ModRegistry.CRAFTED_PICKAXE.get()),
     AXE("axe", BlockTags.MINEABLE_WITH_AXE, ItemAbilities.DEFAULT_AXE_ACTIONS, () -> PartType.AXE_HEAD, () -> ModRegistry.CRAFTED_AXE.get()),
     SHOVEL("shovel", BlockTags.MINEABLE_WITH_SHOVEL, ItemAbilities.DEFAULT_SHOVEL_ACTIONS, () -> PartType.SHOVEL_HEAD, () -> ModRegistry.CRAFTED_SHOVEL.get()),
-    HOE("hoe", BlockTags.MINEABLE_WITH_HOE, ItemAbilities.DEFAULT_HOE_ACTIONS, () -> PartType.HOE_HEAD, () -> ModRegistry.CRAFTED_HOE.get());
+    HOE("hoe", BlockTags.MINEABLE_WITH_HOE, ItemAbilities.DEFAULT_HOE_ACTIONS, () -> PartType.HOE_HEAD, () -> ModRegistry.CRAFTED_HOE.get()),
+    /** the demolitionist's: a head and two tool rods; smashes stone and wood in a plus shape and drops nothing (see item/SledgeSmash) */
+    SLEDGEHAMMER("sledgehammer", SledgeSmash.SMASHES, java.util.Set.of(), () -> PartType.SLEDGEHAMMER_HEAD, () -> ModRegistry.CRAFTED_SLEDGEHAMMER.get());
 
     public final String id;
     public final TagKey<Block> mines;
@@ -35,7 +37,7 @@ public enum ToolKind {
     public PartType head() { return head.get(); }
     public Item item() { return item.get(); }
 
-    /** the part models a finished one is drawn from (client/PartsItemRenderer): head, binding, rod */
+    /** the part models a finished one is drawn from (client/PartsItemRenderer): head, binding, rod (the sledgehammer: head, upper rod, rod) */
     public String[] models() {
         return this == PICKAXE ? new String[]{"pickaxe_head", "tool_binding", "tool_rod"}
                 : new String[]{id + "_head", id + "_binding", id + "_rod"};
