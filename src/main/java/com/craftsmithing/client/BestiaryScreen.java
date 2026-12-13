@@ -185,11 +185,11 @@ public class BestiaryScreen extends Screen {
         g.pose().popPose();
         if (known && lore) {
             arrow(g, Component.translatable("bestiary.craftsmithing.back").getString(), left + INFO_X + 4, bottom, true, mx, my);
-            int pages = lorePages(font.split(Component.translatable(e.key("lore")), (int) ((INFO_W - 8) / SMALL)).size());
-            if (pages > 1) {
+            int lp = lorePages(font.split(Component.translatable(e.key("lore")), (int) ((INFO_W - 8) / SMALL)).size());
+            if (lp > 1) {
                 int rx = left + INFO_X + INFO_W - 4;
-                arrow(g, ">", rx - 6, bottom, lorePage < pages - 1, mx, my);
-                String n = (lorePage + 1) + "/" + pages;
+                arrow(g, ">", rx - 6, bottom, lorePage < lp - 1, mx, my);
+                String n = (lorePage + 1) + "/" + lp;
                 g.drawString(font, n, rx - 10 - font.width(n), bottom, FADED, false);
                 arrow(g, "<", rx - 16 - font.width(n), bottom, lorePage > 0, mx, my);
             }
