@@ -56,7 +56,7 @@ public final class MetalEffects {
 
     public static void hurt(LivingIncomingDamageEvent e) {
         Entity src = e.getSource().getEntity();
-        if (src == null) return;
+        if (src == null || e.getSource().is(com.craftsmithing.combat.Blast.TYPE)) return; // a grenade's casing decides that, not what's in your hand
         PartMaterial m = striking(src);
         if (m == PartMaterial.GOLD && construct(e.getEntity())) e.setAmount(e.getAmount() * BONUS);
         else if (m == PartMaterial.SILVER && paranormal(e.getEntity())) e.setAmount(e.getAmount() * BONUS);

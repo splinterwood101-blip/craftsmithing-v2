@@ -72,6 +72,9 @@ public final class ModRegistry {
     /** On a finished pickaxe: head, binding, rod. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> PICKAXE_PARTS = COMPONENTS.register("pickaxe_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+    /** a grenade's base (blade), trigger (hilt) and filling (grip: gunpowder or redstone) */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> GRENADE_PARTS = COMPONENTS.register("grenade_parts",
+            () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
     /** On a finished bow: limbs, string, grip (rod). */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> BOW_PARTS = COMPONENTS.register("bow_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
@@ -365,6 +368,17 @@ public final class ModRegistry {
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(GHOSTY, 0xEDEDED, 0x2A2A2A, new Item.Properties()));
     /** for the ranger class, later */
     public static final DeferredItem<Item> GHOSTY_CLOTH = ITEMS.register("ghosty_cloth", () -> new Item(new Item.Properties()));
+    // ---------- demolitionist ----------
+    public static final DeferredItem<PartItem> GRENADE_BASE = ITEMS.register("grenade_base", () -> new PartItem("grenade_base", new Item.Properties()));
+    public static final DeferredItem<PartItem> GRENADE_TRIGGER = ITEMS.register("grenade_trigger", () -> new PartItem("grenade_trigger", new Item.Properties()));
+    public static final DeferredItem<com.craftsmithing.item.PrimitiveGrenadeItem> PRIMITIVE_GRENADE = ITEMS.register("primitive_grenade",
+            () -> new com.craftsmithing.item.PrimitiveGrenadeItem(new Item.Properties().stacksTo(16)));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.PrimitiveGrenade>> PRIMITIVE_GRENADE_ENTITY = ENTITIES.register("primitive_grenade",
+            () -> net.minecraft.world.entity.EntityType.Builder.<com.craftsmithing.entity.PrimitiveGrenade>of(com.craftsmithing.entity.PrimitiveGrenade::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.25f, 0.25f).clientTrackingRange(4).updateInterval(10).build("primitive_grenade"));
+    /** the demolitionist's kit: grenade base and trigger (the sledgehammer joins it later) */
+    public static final DeferredItem<BlueprintItem> DEMOLITION_KIT_BLUEPRINT = ITEMS.register("demolition_kit_blueprint",
+            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.GRENADE_BASE, PartType.GRENADE_TRIGGER), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
 
@@ -399,11 +413,13 @@ public final class ModRegistry {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(GHOSTY_CLOTH.get());
+                out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
+                out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("copper", "copper", "redstone", 1));
                 out.accept(CACTOID_MEAT.get()); out.accept(COOKED_CACTOID_MEAT.get());
                 out.accept(PART_MOULD.get());
-                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
+                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(DEMOLITION_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
-                for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m));
+                for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m).copyWithCount(1));
                 out.accept(PartType.BOW_STRING.make(StringMaterial.PLAIN));
                 for (net.minecraft.world.item.DyeColor d : net.minecraft.world.item.DyeColor.values()) out.accept(PartType.BOW_STRING.make(d.getName()));
                 for (PartMaterial m : PartMaterial.values()) out.accept(CraftedSwordItem.make(m, m, m));

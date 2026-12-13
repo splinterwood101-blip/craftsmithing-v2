@@ -827,6 +827,39 @@ simple('cooked_cactoid_meat', 'cooked_cactoid_meat')
 rig('ghosty', 'GhostyRig', lambda c: 0, lambda c: 'entity/ghosty', raw=True)
 save_tex(images(load('ghosty'))[1], 'entity/ghosty_dizzy')
 simple('ghosty_cloth', 'ghosty_cloth')
+# ---------- primitive grenade (demolitionist) ----------
+# base and trigger are each in their own material; thrown, the lever has popped off and only the cap is left
+gfull, gthrown = load('primitive_grenade_full'), load('primitive_grenade_thrown')
+gimgs, timgs = images(gfull), images(gthrown)
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/grenade_{mat}_{i}') for i, img in enumerate(gimgs)]
+    tnames = [save_tex(recolour(img, pal), f'item/part/grenade_thrown_{mat}_{i}') for i, img in enumerate(timgs)]
+    convert(gfull, f'item/part/grenade_base_{mat}', names, {'base'}, display=False)
+    convert(gfull, f'item/part/grenade_trigger_{mat}', names, {'trigger'}, display=False)
+    convert(gthrown, f'item/part/grenade_cap_{mat}', tnames, {'trigger'}, display=False)
+gwhole = convert(gfull, 'item/part/grenade_whole_preview', [f'craftsmithing:item/part/grenade_wood_{i}' for i in range(len(gimgs))], display=False)
+os.remove(f'{ASSETS}/models/item/part/grenade_whole_preview.json')
+gd = {'thirdperson_righthand': {'rotation': [0, 90, 0], 'translation': [0, 0.75, 2], 'scale': [0.5, 0.5, 0.5]},
+      'firstperson_righthand': {'rotation': [0, 90, 0], 'translation': [0, 0.5, 0], 'scale': [0.75, 0.75, 0.75]},
+      'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}}
+gd['gui'] = centre_gui(gwhole, 1.0); gd['fixed'] = gd['gui']
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/grenade_iron_0'},
+           'display': gd}, open(f'{ASSETS}/models/item/primitive_grenade.json', 'w'), indent=1)
+# the loose parts, one look per material
+for part in ('grenade_base', 'grenade_trigger'):
+    hm = load(part); hims = images(hm)
+    for mat, pal in MATERIALS.items():
+        names = [save_tex(recolour(img, pal), f'item/part_icon/{part}_{mat}_{i}') for i, img in enumerate(hims)]
+        model = convert(hm, f'item/part_icon/{part}_{mat}', names)
+        model['display'] = json.loads(json.dumps(HANDHELD))
+        model['display']['gui'] = centre_gui(model, 1.0)
+        model['display']['fixed'] = model['display']['gui']
+        json.dump(model, open(f'{ASSETS}/models/item/part_icon/{part}_{mat}.json', 'w'), indent=1)
+    gb = json.load(open(f'{ASSETS}/models/item/part_icon/{part}_wood.json'))
+    gb['overrides'] = [{'predicate': {'craftsmithing:material': i}, 'model': f'craftsmithing:item/part_icon/{part}_{mat}'}
+                       for i, mat in enumerate(MATERIALS) if i > 0]
+    json.dump(gb, open(f'{ASSETS}/models/item/{part}.json', 'w'), indent=1)
+turned('demolition_kit_blueprint', 'demolition_kit_blueprint')
 print('models done')
 
 import gui_light

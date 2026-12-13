@@ -51,6 +51,7 @@ public enum Physical {
     /** melee hits only: arrows, spells, fire, falling and so on are left alone */
     public static void hurt(LivingIncomingDamageEvent e) {
         DamageSource src = e.getSource();
+        if (src.is(Blast.TYPE)) { float b = Blast.multiplier(MobKind.of(e.getEntity())); if (b != 1) e.setAmount(e.getAmount() * b); return; }
         if (!src.is(DamageTypes.PLAYER_ATTACK) && !src.is(DamageTypes.MOB_ATTACK)) return;
         Entity attacker = src.getEntity();
         if (attacker == null || src.getDirectEntity() != attacker) return;

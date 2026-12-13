@@ -35,9 +35,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     public CombinationStationMenu(int id, Inventory inv, ContainerLevelAccess access) {
         super(ModRegistry.COMBINATION_MENU.get(), id);
         this.access = access;
-        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(), ModRegistry.GLOVE_CORE.get()));
-        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.GLOVE_FRAME.get()));
-        addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get(), ModRegistry.GLOVE_COVER.get())); // the glove takes a cover, not a rod
+        addSlot(partSlot(0, 37, 17, ModRegistry.SWORD_BLADE.get(), ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.BOW_LIMBS.get(), ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(), ModRegistry.GLOVE_CORE.get(), ModRegistry.GRENADE_BASE.get()));
+        addSlot(partSlot(1, 37, 35, ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_STRING.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GRENADE_TRIGGER.get()));
+        addSlot(partSlot(2, 37, 53, ModRegistry.TOOL_ROD.get(), ModRegistry.GLOVE_COVER.get(), net.minecraft.world.item.Items.GUNPOWDER, net.minecraft.world.item.Items.REDSTONE)); // the glove takes a cover, a grenade its filling
         addSlot(new Slot(result, 0, 87, 35) {
             @Override public boolean mayPlace(ItemStack s) { return false; }
             @Override public void onTake(Player p, ItemStack s) {
@@ -70,6 +70,9 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     /** true when bow limbs or a bow string are in (the labels change to limbs/string/grip) */
     public boolean bowMode() { return input.getItem(0).is(ModRegistry.BOW_LIMBS.get()) || input.getItem(1).is(ModRegistry.BOW_STRING.get()); }
 
+    /** true when a grenade base or trigger is in (the labels change to base/trigger/filling) */
+    public boolean grenadeMode() { return input.getItem(0).is(ModRegistry.GRENADE_BASE.get()) || input.getItem(1).is(ModRegistry.GRENADE_TRIGGER.get()); }
+
     @Override
     public void slotsChanged(Container c) {
         if (c == input) setupResult();
@@ -79,7 +82,11 @@ public class CombinationStationMenu extends AbstractContainerMenu {
     private void setupResult() {
         ItemStack b = input.getItem(0), h = input.getItem(1), g = input.getItem(2);
         ItemStack out = ItemStack.EMPTY;
-        if (b.is(ModRegistry.GLOVE_CORE.get()) && h.is(ModRegistry.GLOVE_FRAME.get()) && g.is(ModRegistry.GLOVE_COVER.get()))
+        if (b.is(ModRegistry.GRENADE_BASE.get()) && h.is(ModRegistry.GRENADE_TRIGGER.get())
+                && (g.is(net.minecraft.world.item.Items.GUNPOWDER) || g.is(net.minecraft.world.item.Items.REDSTONE)))
+            out = com.craftsmithing.item.PrimitiveGrenadeItem.make(PartItem.material(b).id, PartItem.material(h).id,
+                    g.is(net.minecraft.world.item.Items.REDSTONE) ? "redstone" : "gunpowder", com.craftsmithing.item.PrimitiveGrenadeItem.PER_CRAFT);
+        else if (b.is(ModRegistry.GLOVE_CORE.get()) && h.is(ModRegistry.GLOVE_FRAME.get()) && g.is(ModRegistry.GLOVE_COVER.get()))
             out = com.craftsmithing.item.GloveItem.make(PartItem.material(b), PartItem.material(h), PartItem.material(g));
         else if (!b.isEmpty() && !h.isEmpty() && g.is(ModRegistry.TOOL_ROD.get())) {
             if (b.is(ModRegistry.SWORD_BLADE.get()) && h.is(ModRegistry.SWORD_HILT.get()))
@@ -108,11 +115,11 @@ public class CombinationStationMenu extends AbstractContainerMenu {
             return copy;
         } else if (index < INV_START) {
             if (!moveItemStackTo(s, INV_START, INV_END, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || com.craftsmithing.item.ToolKind.ofHead(s) != null || s.is(ModRegistry.BOW_LIMBS.get()) || s.is(ModRegistry.STAFF_FOCUS_HOLDER.get()) || s.is(ModRegistry.REPAIR_HAMMER_HEAD.get()) || s.is(ModRegistry.GLOVE_CORE.get())) {
+        } else if (s.is(ModRegistry.SWORD_BLADE.get()) || com.craftsmithing.item.ToolKind.ofHead(s) != null || s.is(ModRegistry.BOW_LIMBS.get()) || s.is(ModRegistry.STAFF_FOCUS_HOLDER.get()) || s.is(ModRegistry.REPAIR_HAMMER_HEAD.get()) || s.is(ModRegistry.GLOVE_CORE.get()) || s.is(ModRegistry.GRENADE_BASE.get())) {
             if (!moveItemStackTo(s, BLADE, BLADE + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get()) || s.is(ModRegistry.STAFF_FOCUS.get()) || s.is(ModRegistry.GLOVE_FRAME.get())) {
+        } else if (s.is(ModRegistry.SWORD_HILT.get()) || s.is(ModRegistry.TOOL_BINDING.get()) || s.is(ModRegistry.BOW_STRING.get()) || s.is(ModRegistry.STAFF_FOCUS.get()) || s.is(ModRegistry.GLOVE_FRAME.get()) || s.is(ModRegistry.GRENADE_TRIGGER.get())) {
             if (!moveItemStackTo(s, HILT, HILT + 1, false)) return ItemStack.EMPTY;
-        } else if (s.is(ModRegistry.TOOL_ROD.get()) || s.is(ModRegistry.GLOVE_COVER.get())) {
+        } else if (s.is(ModRegistry.TOOL_ROD.get()) || s.is(ModRegistry.GLOVE_COVER.get()) || s.is(net.minecraft.world.item.Items.GUNPOWDER) || s.is(net.minecraft.world.item.Items.REDSTONE)) {
             if (!moveItemStackTo(s, GRIP, GRIP + 1, false)) return ItemStack.EMPTY;
         } else if (index < INV_END - 9) {
             if (!moveItemStackTo(s, INV_END - 9, INV_END, false)) return ItemStack.EMPTY;

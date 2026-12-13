@@ -50,6 +50,9 @@ public class BestiaryScreen extends Screen {
     static final int MARK_X = 43, MARK_Y = 11, MARK_W = 10, MARK_H = 18;
 
     final List<ClientBestiary.Entry> entries = ClientBestiary.entries();
+    /** the Weapons section: one page per weapon, always open (no need to find them) */
+    static final String WEAPONS = "#weapons";
+    final List<net.minecraft.world.item.Item> weapons = ClientBestiary.weapons();
     final List<String> factions = new ArrayList<>();
     final Map<ClientBestiary.Entry, LivingEntity> models = new HashMap<>();
     int faction, page, drop, lorePage, ticks;
@@ -63,22 +66,30 @@ public class BestiaryScreen extends Screen {
         super(Component.translatable("item.craftsmithing.bestiary_book"));
         for (var e : entries) if (!factions.contains(e.faction())) factions.add(e.faction());
         factions.sort(String::compareTo);
+        if (!weapons.isEmpty()) factions.add(WEAPONS); // always last
         // start on the first faction with a creature you've seen, at that creature
-        for (int f = 0; f < factions.size(); f++) { faction = f; if (firstSeen() >= 0) break; }
-        if (firstSeen() < 0) faction = 0;
+        boolean found = false;
+        for (int f = 0; f < factions.size() && !found; f++) { faction = f; found = !weaponsTab() && firstSeen() >= 0; }
+        if (!found) faction = 0;
         page = Math.max(0, firstSeen());
     }
 
     @Override
     protected void init() { left = (width - W) / 2; top = (height - H) / 2; }
 
+    boolean weaponsTab() { return !factions.isEmpty() && WEAPONS.equals(factions.get(faction)); }
+
+    /** pages in the open section */
+    int pages() { return weaponsTab() ? weapons.size() : shown().size(); }
+
     List<ClientBestiary.Entry> shown() {
-        if (factions.isEmpty()) return List.of();
+        if (factions.isEmpty() || weaponsTab()) return List.of();
         String f = factions.get(faction);
         return entries.stream().filter(e -> e.faction().equals(f)).toList();
     }
 
     int firstSeen() {
+        if (weaponsTab()) return 0;
         List<ClientBestiary.Entry> list = shown();
         for (int i = 0; i < list.size(); i++) if (ClientBestiary.seen(list.get(i))) return i;
         return -1;
@@ -101,17 +112,23 @@ public class BestiaryScreen extends Screen {
         g.drawString(font, factionName(factions.get(faction)), left + MARK_X + MARK_W + 5, top + 21, TITLE, false);
 
         List<ClientBestiary.Entry> list = shown();
-        page = Mth.clamp(page, 0, Math.max(0, list.size() - 1));
+        int pages = pages();
+        page = Mth.clamp(page, 0, Math.max(0, pages - 1));
         ClientBestiary.Entry e = list.isEmpty() ? null : list.get(page);
         boolean known = e != null && ClientBestiary.seen(e);
         ItemStack tip = ItemStack.EMPTY;
 
         // page arrows and number, on the cover below the page
         int by = top + H - 13, cx = left + W / 2;
-        String num = (page + 1) + " / " + list.size();
+        String num = (page + 1) + " / " + pages;
         g.drawCenteredString(font, num, cx, by, INK);
         arrow(g, "<", cx - 34, by, page > 0, mx, my);
-        arrow(g, ">", cx + 28, by, page < list.size() - 1, mx, my);
+        arrow(g, ">", cx + 28, by, page < pages - 1, mx, my);
+        if (weaponsTab()) {
+            renderWeapon(g, new ItemStack(weapons.get(page)), mx, my);
+            if (picking) renderFactions(g, mx, my);
+            return;
+        }
 
         // name, above the creature
         g.drawString(font, known ? e.name() : Component.literal("???"), left + VIEW_X, top + VIEW_Y - 11, TITLE, false);
@@ -186,6 +203,42 @@ public class BestiaryScreen extends Screen {
         else if (!tip.isEmpty()) g.renderTooltip(font, tip, mx, my);
     }
 
+    static int typeColour(String t) {
+        return switch (t) { case "slash" -> 0xFFE07070; case "blunt" -> 0xFFC8A070; case "pierce" -> 0xFF80B0E8; case "blast" -> 0xFFF0A040; default -> 0xFFB0A890; };
+    }
+
+    /** a Weapons page: the weapon, its damage type, which creatures it's good and bad against, and a note */
+    void renderWeapon(GuiGraphics g, ItemStack st, int mx, int my) {
+        g.drawString(font, st.getHoverName(), left + VIEW_X, top + VIEW_Y - 11, TITLE, false);
+        g.pose().pushPose();
+        g.pose().translate(left + VIEW_X + VIEW_W / 2f - 24, top + VIEW_Y + VIEW_H / 2f - 24, 0);
+        g.pose().scale(3, 3, 1);
+        g.renderItem(st, 0, 0);
+        g.pose().popPose();
+        String type = ClientBestiary.damageType(st);
+        if (type == null) return;
+        List<String> strong = new ArrayList<>(), weak = new ArrayList<>();
+        for (MobKind k : MobKind.values()) {
+            float m = ClientBestiary.multiplier(type, k);
+            String n = Component.translatable("mob_kind.craftsmithing." + k.id).getString();
+            if (m > 1) strong.add(n); else if (m < 1) weak.add(n);
+        }
+        Component none = Component.translatable("bestiary.craftsmithing.nothing");
+        g.pose().pushPose();
+        g.pose().translate(left + INFO_X + 4, top + INFO_Y + 4, 0);
+        g.pose().scale(SMALL, SMALL, 1);
+        int x = 0, y = 0, w = (int) ((INFO_W - 8) / SMALL);
+        Component tn = Component.translatable("damage_type.craftsmithing." + type);
+        g.fill(x, y, x + font.width(tn) + 6, y + 11, typeColour(type));
+        g.drawString(font, tn, x + 3, y + 2, 0xFF1A1A1A, false);
+        y += 15;
+        y = line(g, "strong_vs", strong.isEmpty() ? none : Component.literal(String.join(", ", strong)).withStyle(ChatFormatting.GREEN), x, y, w);
+        y = line(g, "weak_vs", weak.isEmpty() ? none : Component.literal(String.join(", ", weak)).withStyle(ChatFormatting.RED), x, y, w);
+        String note = "bestiary.craftsmithing.weapon." + BuiltInRegistries.ITEM.getKey(st.getItem()).getPath();
+        if (net.minecraft.client.resources.language.I18n.exists(note)) wrap(g, Component.translatable(note).withStyle(ChatFormatting.ITALIC), x, y + 2, w, FADED, 6);
+        g.pose().popPose();
+    }
+
     /** the bookmark's list of factions, hanging below it */
     void renderFactions(GuiGraphics g, int mx, int my) {
         int x = left + MARK_X, y = top + MARK_Y + MARK_H + 2, w = 0;
@@ -226,6 +279,7 @@ public class BestiaryScreen extends Screen {
     }
 
     static Component factionName(String f) {
+        if (WEAPONS.equals(f)) return Component.translatable("bestiary.craftsmithing.weapons");
         int c = f.indexOf(':');
         return c < 0 ? Component.translatable("faction.craftsmithing." + f) : Component.translatable("faction." + f.substring(0, c) + "." + f.substring(c + 1));
     }
@@ -292,7 +346,8 @@ public class BestiaryScreen extends Screen {
         List<ClientBestiary.Entry> list = shown();
         int by = top + H - 13, cx = left + W / 2;
         if (hover(mx, my, cx - 36, by - 2, 10, 12) && page > 0) { turnTo(page - 1); return true; }
-        if (hover(mx, my, cx + 26, by - 2, 10, 12) && page < list.size() - 1) { turnTo(page + 1); return true; }
+        if (hover(mx, my, cx + 26, by - 2, 10, 12) && page < pages() - 1) { turnTo(page + 1); return true; }
+        if (weaponsTab()) return super.mouseClicked(mx, my, button);
         ClientBestiary.Entry e = list.isEmpty() ? null : list.get(Mth.clamp(page, 0, list.size() - 1));
         if (e == null || !ClientBestiary.seen(e)) return super.mouseClicked(mx, my, button);
         int n = e.drops().size();
@@ -324,14 +379,14 @@ public class BestiaryScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-        int n = shown().size();
+        int n = pages();
         if (n > 0 && !picking) { int p = Mth.clamp(page - (int) Math.signum(sy), 0, n - 1); if (p != page) turnTo(p); return true; }
         return super.mouseScrolled(mx, my, sx, sy);
     }
 
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
-        int n = shown().size();
+        int n = pages();
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT && page > 0) { turnTo(page - 1); return true; }
         if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT && page < n - 1) { turnTo(page + 1); return true; }
         return super.keyPressed(key, scan, mods);

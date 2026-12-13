@@ -69,6 +69,11 @@ put(f'{D}/neoforge/biome_modifier/ghosty_spawns.json', {'type': 'neoforge:add_sp
 put(f'{A}/models/item/ghosty_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 put(f'{A}/bestiary/ghosty.json', {'entity': 'craftsmithing:ghosty', 'faction': 'unorganized_undead', 'drops': ['craftsmithing:ghosty_cloth']})
 
+# ---------- demolitionist: blast damage and the primitive grenade ----------
+put(f'{D}/damage_type/blast.json', {'exhaustion': 0.1, 'message_id': 'craftsmithing.blast', 'scaling': 'when_caused_by_living_non_player'})
+put('src/main/resources/data/minecraft/tags/damage_type/is_explosion.json', {'replace': False, 'values': ['craftsmithing:blast']})
+put(f'{D}/tags/item/blast_weapons.json', {'values': ['craftsmithing:primitive_grenade']})
+
 lang_path = f'{A}/lang/en_us.json'
 lang = json.load(open(lang_path))
 lang.update({
@@ -110,6 +115,31 @@ lang.update({
         'being attacked by other hostiles. A ghosty drifts through walls, rises high above its target, giggles, then dives head first. '
         'But oh, does it feel good when one misses and face-plants into a wall or even the floor... who\'s laughing now!! '
         'A raised shield works just as well, and a dizzy ghosty takes extra damage. Shovels and silver hit them hardest.',
+    'item.craftsmithing.grenade_base': 'Grenade Base', 'item.craftsmithing.grenade_trigger': 'Grenade Trigger',
+    'part.craftsmithing.grenade_base': 'Grenade Base', 'part.craftsmithing.grenade_trigger': 'Grenade Trigger',
+    'item.craftsmithing.primitive_grenade': 'Primitive Grenade',
+    'entity.craftsmithing.primitive_grenade': 'Primitive Grenade',
+    'item.craftsmithing.demolition_kit_blueprint': 'Demolition Kit Blueprint',
+    'tooltip.craftsmithing.grenade_stats': 'Blast: %s damage, %s block radius',
+    'tooltip.craftsmithing.grenade_fuse': 'Fuse: %s seconds. Breaks no blocks',
+    'tooltip.craftsmithing.grenade_base': 'Base: %s', 'tooltip.craftsmithing.grenade_trigger': 'Trigger: %s',
+    'tooltip.craftsmithing.grenade_filling': 'Filling: %s',
+    'screen.craftsmithing.base': 'Base', 'screen.craftsmithing.trigger': 'Trigger', 'screen.craftsmithing.filling': 'Filling',
+    'screen.craftsmithing.radius': 'Radius: %s blocks',
+    'damage_type.craftsmithing.blast': 'Blast',
+    'death.attack.craftsmithing.blast': '%1$s was blown up',
+    'death.attack.craftsmithing.blast.player': '%1$s was blown up by %2$s',
+    'death.attack.craftsmithing.blast.item': '%1$s was blown up by %2$s using %3$s',
+    'bestiary.craftsmithing.weapons': 'Weapons',
+    'bestiary.craftsmithing.strong_vs': 'Strong against', 'bestiary.craftsmithing.weak_vs': 'Weak against',
+    'bestiary.craftsmithing.nothing': 'Nothing in particular',
+    'bestiary.craftsmithing.weapon.crafted_sword': 'Slashes cut living things deep, but barely scratch stone.',
+    'bestiary.craftsmithing.weapon.crafted_pickaxe': 'A pick\'s point cracks stone and constructs open.',
+    'bestiary.craftsmithing.weapon.crafted_axe': 'A heavy slash: great on the living, poor on stone.',
+    'bestiary.craftsmithing.weapon.crafted_shovel': 'A flat, blunt whack. Even ghosts feel it.',
+    'bestiary.craftsmithing.weapon.crafted_hoe': 'A quick slash, best on things that grow and breathe.',
+    'bestiary.craftsmithing.weapon.repair_hammer': 'Made for mending golems, but a blunt hit cracks stone all the same.',
+    'bestiary.craftsmithing.weapon.primitive_grenade': 'Throw it and step back: a 3 second fuse, then a blast that shatters stone. Ghosts mostly shrug it off.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

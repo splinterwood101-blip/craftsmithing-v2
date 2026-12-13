@@ -52,6 +52,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
             for (String[] set : new String[][]{SWORD, HAMMER}) for (String p : set) out.add(model(p, m));
             for (com.craftsmithing.item.ToolKind k : com.craftsmithing.item.ToolKind.values()) for (String p : k.models()) out.add(model(p, m));
             out.add(id("bow_rod_" + m.id));
+            for (String g : new String[]{"grenade_base", "grenade_trigger", "grenade_cap"}) out.add(model(g, m));
             for (int st = 0; st < STAGES; st++) out.add(id("bow_limbs_" + m.id + "_" + st));
         }
         for (int st = 0; st < STAGES; st++) out.add(id("bow_string_" + st));
@@ -64,6 +65,12 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         VertexConsumer vc = ItemRenderer.getFoilBufferDirect(buf, Sheets.cutoutBlockSheet(), true, stack.hasFoil());
         if (stack.getItem() instanceof com.craftsmithing.item.SummonStaffItem) { staff(stack, ps, buf, light); return; }
         if (stack.getItem() instanceof com.craftsmithing.item.GloveItem) { glove(stack, ps, buf, light); return; }
+        if (stack.getItem() instanceof com.craftsmithing.item.PrimitiveGrenadeItem) {
+            SwordParts g = com.craftsmithing.item.PrimitiveGrenadeItem.parts(stack);
+            draw(model("grenade_base", g.bladeMat()), ps, vc, light, overlay, 0xFFFFFF);
+            draw(model("grenade_trigger", g.hiltMat()), ps, vc, light, overlay, 0xFFFFFF);
+            return;
+        }
         if (stack.getItem() instanceof CraftedBowItem) {
             SwordParts p = CraftedBowItem.parts(stack);
             int st = stage(stack, p.bowStats().drawTicks());
@@ -153,7 +160,7 @@ public class PartsItemRenderer extends BlockEntityWithoutLevelRenderer {
         return pull < 0.65f ? 1 : pull < 0.9f ? 2 : 3;
     }
 
-    private static void draw(ModelResourceLocation id, PoseStack ps, VertexConsumer vc, int light, int overlay, int rgb) {
+    static void draw(ModelResourceLocation id, PoseStack ps, VertexConsumer vc, int light, int overlay, int rgb) {
         BakedModel m = Minecraft.getInstance().getModelManager().getModel(id);
         RandomSource r = RandomSource.create(42L);
         PoseStack.Pose pose = ps.last();

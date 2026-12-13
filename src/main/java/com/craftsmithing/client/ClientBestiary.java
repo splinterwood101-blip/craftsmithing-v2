@@ -74,11 +74,36 @@ public final class ClientBestiary {
         return out;
     }
 
+    /** a weapon's damage type id (slash, blunt, pierce, blast), or null */
+    public static String damageType(net.minecraft.world.item.ItemStack s) {
+        if (s.is(com.craftsmithing.combat.Blast.WEAPONS)) return "blast";
+        Physical t = Physical.of(s);
+        return t == null ? null : t.id;
+    }
+
+    /** how hard a damage type hits a kind of creature */
+    public static float multiplier(String type, com.craftsmithing.combat.MobKind kind) {
+        if ("blast".equals(type)) return com.craftsmithing.combat.Blast.multiplier(kind);
+        for (Physical p : Physical.values()) if (p.id.equals(type)) return Physical.multiplier(kind, p, null);
+        return 1;
+    }
+
+    /** the mod's weapons, for the bestiary's Weapons pages: every item of ours with a damage type */
+    public static List<net.minecraft.world.item.Item> weapons() {
+        List<net.minecraft.world.item.Item> out = new ArrayList<>();
+        for (var item : BuiltInRegistries.ITEM) {
+            if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(com.craftsmithing.Craftsmithing.MODID)) continue;
+            if (damageType(new net.minecraft.world.item.ItemStack(item)) != null) out.add(item);
+        }
+        out.sort((a, b) -> a.getDescription().getString().compareToIgnoreCase(b.getDescription().getString()));
+        return out;
+    }
+
     /** weapons say what kind of hit they do */
     public static void tooltip(ItemTooltipEvent e) {
-        Physical t = Physical.of(e.getItemStack());
+        String t = damageType(e.getItemStack());
         if (t != null) e.getToolTip().add(Component.translatable("damage_type.craftsmithing.tooltip",
-                Component.translatable("damage_type.craftsmithing." + t.id)).withStyle(ChatFormatting.DARK_GRAY));
+                Component.translatable("damage_type.craftsmithing." + t)).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private ClientBestiary() {}

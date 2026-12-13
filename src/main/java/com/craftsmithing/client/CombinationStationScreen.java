@@ -36,7 +36,8 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, true);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, true);
-        String[] side = menu.staffMode() ? new String[]{"screen.craftsmithing.holder", "screen.craftsmithing.focus", "screen.craftsmithing.grip"}
+        String[] side = menu.grenadeMode() ? new String[]{"screen.craftsmithing.base", "screen.craftsmithing.trigger", "screen.craftsmithing.filling"}
+                : menu.staffMode() ? new String[]{"screen.craftsmithing.holder", "screen.craftsmithing.focus", "screen.craftsmithing.grip"}
                 : menu.bowMode() ? new String[]{"screen.craftsmithing.limbs", "screen.craftsmithing.string", "screen.craftsmithing.grip"}
                 : menu.toolMode() ? new String[]{"screen.craftsmithing.head", "screen.craftsmithing.binding", "screen.craftsmithing.rod"}
                 : new String[]{"screen.craftsmithing.blade", "screen.craftsmithing.hilt", "screen.craftsmithing.grip"};
@@ -52,6 +53,15 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
         if (out.isEmpty()) {
             int y = 0;
             for (var line : font.split(Component.translatable("screen.craftsmithing.add_parts"), 84)) { g.drawString(font, line, 0, y, 0x9A9AA4, false); y += 10; }
+        } else if (out.getItem() instanceof com.craftsmithing.item.PrimitiveGrenadeItem) {
+            SwordParts p = com.craftsmithing.item.PrimitiveGrenadeItem.parts(out);
+            int y = 0;
+            g.drawString(font, Component.literal(out.getCount() + "x ").append(out.getHoverName()), 0, y, 0xFFE48A, false); y += 12;
+            g.drawString(font, Component.translatable("screen.craftsmithing.damage", String.format("%.1f", com.craftsmithing.item.PrimitiveGrenadeItem.damage(p))), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.radius", String.format("%.1f", com.craftsmithing.item.PrimitiveGrenadeItem.radius(p))), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("damage_type.craftsmithing.tooltip", Component.translatable("damage_type.craftsmithing.blast")), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.grenade_base", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.grenade_trigger", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false);
         } else if (out.getItem() instanceof com.craftsmithing.item.SummonStaffItem) {
             SwordParts p = com.craftsmithing.item.SummonStaffItem.parts(out);
             var s = com.craftsmithing.item.SummonStaffItem.stats(out);

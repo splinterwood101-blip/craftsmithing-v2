@@ -40,7 +40,7 @@ public final class ClientSetup {
                     ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.MINION_MIND.get(),
                     ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get(),
                     ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(),
-                    ModRegistry.GLOVE_CORE.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GLOVE_COVER.get()})
+                    ModRegistry.GLOVE_CORE.get(), ModRegistry.GLOVE_FRAME.get(), ModRegistry.GLOVE_COVER.get(), ModRegistry.GRENADE_BASE.get(), ModRegistry.GRENADE_TRIGGER.get()})
                 ItemProperties.register(part, Craftsmithing.id("material"), (s, l, en, seed) -> PartItem.material(s).ordinal());
             for (Item page : new Item[]{ModRegistry.BOLT_SPELL.get(), ModRegistry.BLAST_SPELL.get()})
                 ItemProperties.register(page, Craftsmithing.id("concept"), (s, l, en, seed) -> com.craftsmithing.spell.Concept.byId(com.craftsmithing.item.SpellPageItem.concept(s)).model);
@@ -90,7 +90,7 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_AXE.get(), ModRegistry.CRAFTED_SHOVEL.get(), ModRegistry.CRAFTED_HOE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_AXE.get(), ModRegistry.CRAFTED_SHOVEL.get(), ModRegistry.CRAFTED_HOE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get(), ModRegistry.PRIMITIVE_GRENADE.get());
     }
 
     @SubscribeEvent
@@ -101,6 +101,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.LIVING_ROCK.get(), LivingRockRenderer::new);
         e.registerEntityRenderer(ModRegistry.LESSER_CACTOID.get(), LesserCactoidRenderer::new);
         e.registerEntityRenderer(ModRegistry.GHOSTY.get(), GhostyRenderer::new);
+        e.registerEntityRenderer(ModRegistry.PRIMITIVE_GRENADE_ENTITY.get(), PrimitiveGrenadeRenderer::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);

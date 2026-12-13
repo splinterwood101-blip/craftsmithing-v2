@@ -31,7 +31,10 @@ public enum PartType {
     GLOVE_COVER("glove_cover", 2, false, () -> ModRegistry.GLOVE_COVER.get()),
     /** spell bases are made from paper */
     BOLT_BASE("bolt_base", 1, false, () -> ModRegistry.BOLT_BASE.get(), true),
-    BLAST_BASE("blast_base", 2, false, () -> ModRegistry.BLAST_BASE.get(), true);
+    BLAST_BASE("blast_base", 2, false, () -> ModRegistry.BLAST_BASE.get(), true),
+    /** grenades are thrown away, so their parts come two at a time */
+    GRENADE_BASE("grenade_base", 1, false, () -> ModRegistry.GRENADE_BASE.get()),
+    GRENADE_TRIGGER("grenade_trigger", 1, false, () -> ModRegistry.GRENADE_TRIGGER.get());
 
     public final String id;
     public final int cost;
@@ -55,15 +58,18 @@ public enum PartType {
         return switch (this) {
             case HOE_HEAD, SWORD_BLADE, BOW_LIMBS, STAFF_FOCUS, MINION_FOUNDATION, MINION_LIMBS, REPAIR_HAMMER_HEAD, GLOVE_CORE -> 2;
             case PICKAXE_HEAD, AXE_HEAD, SMALL_GOLEM_CORE -> 3;
-            case SHOVEL_HEAD, SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER -> 1;
+            case SHOVEL_HEAD, SWORD_HILT, TOOL_BINDING, TOOL_ROD, STAFF_FOCUS_HOLDER, MINION_MIND, GLOVE_FRAME, GLOVE_COVER, GRENADE_BASE, GRENADE_TRIGGER -> 1;
             case BOW_STRING, BOLT_BASE, BLAST_BASE -> 0;
         };
     }
 
+    /** how many one craft makes (grenade parts: two, since grenades are used up) */
+    public int makes() { return this == GRENADE_BASE || this == GRENADE_TRIGGER ? 2 : 1; }
+
     public ItemStack make(PartMaterial material) { return make(material.id); }
 
     public ItemStack make(String materialId) {
-        ItemStack s = new ItemStack(item());
+        ItemStack s = new ItemStack(item(), makes());
         s.set(ModRegistry.MATERIAL.get(), materialId);
         return s;
     }
