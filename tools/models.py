@@ -871,6 +871,12 @@ for mat, pal in MATERIALS.items():
 sw = convert(sm, 'item/part/sledgehammer_whole_preview', [f'craftsmithing:item/part/sledgehammer_wood_{i}' for i in range(len(simgs))], display=False, **SLEDGE)
 os.remove(f'{ASSETS}/models/item/part/sledgehammer_whole_preview.json')
 sd = copy.deepcopy(HANDHELD)
+# the model stands straight up (vanilla tools lean 45 degrees), so it's turned 45 degrees less, and slid along so the
+# hand grips near the bottom of the handle
+sd['thirdperson_righthand'] = {'rotation': [0, -90, 10], 'translation': [0, 6, 0.5], 'scale': [0.85, 0.85, 0.85]}
+sd['thirdperson_lefthand'] = {'rotation': [0, 90, -10], 'translation': [0, 6, 0.5], 'scale': [0.85, 0.85, 0.85]}
+sd['firstperson_righthand'] = {'rotation': [0, -90, -20], 'translation': [1.13, 4.6, 1.13], 'scale': [0.68, 0.68, 0.68]}
+sd['firstperson_lefthand'] = {'rotation': [0, 90, 20], 'translation': [1.13, 4.6, 1.13], 'scale': [0.68, 0.68, 0.68]}
 sd['gui'] = centre_gui(sw, 0.9); sd['fixed'] = sd['gui']
 sd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/sledgehammer_iron_0'},
