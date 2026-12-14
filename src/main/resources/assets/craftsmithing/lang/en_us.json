@@ -530,5 +530,16 @@
   "material.craftsmithing.horn": "Horn",
   "faction.craftsmithing.unorganized_monsters": "Unorganized Monsters",
   "bestiary.craftsmithing.lurker.habitat": "Anywhere dark in the Overworld, alone, like creepers",
-  "bestiary.craftsmithing.lurker.lore": "Lurkers are the angry cousins of the creeper, and unlike creepers they don't explode. Even odder, they seem hostile to all other mobs except creepers, animals, villagers and their iron golems, and so iron golems don't attack them. Cats still scare them off. Oddly, lurkers are still hostile to the master builder race: players. They often charge after their targets, knocking them back and off of cliffs. Their sturdy hide gives them natural armor. Their horns are sturdy too, and often used for tool shafts for some extra durability. When used for explosives, horn seems immune to breaking in the blast, so the parts can be gotten back, all but the explosive powders; and any tool made with horn is also immune to explosions while dropped."
+  "bestiary.craftsmithing.lurker.lore": "Lurkers are the angry cousins of the creeper, and unlike creepers they don't explode. Even odder, they seem hostile to all other mobs except creepers, animals, villagers and their iron golems, and so iron golems don't attack them. Cats still scare them off. Oddly, lurkers are still hostile to the master builder race: players. They often charge after their targets, knocking them back and off of cliffs. Their sturdy hide gives them natural armor. Their horns are sturdy too, and often used for tool shafts for some extra durability. When used for explosives, horn seems immune to breaking in the blast, so the parts can be gotten back, all but the explosive powders; and any tool made with horn is also immune to explosions while dropped.",
+  "item.craftsmithing.cane_grip": "Cane Grip",
+  "item.craftsmithing.cane_grip.named": "%s Cane Grip",
+  "part.craftsmithing.cane_grip": "Cane Grip",
+  "item.craftsmithing.crafted_cane": "Cane",
+  "item.craftsmithing.crafted_cane.named": "%s Cane",
+  "item.craftsmithing.crafted_cane.mixed": "%s-Gripped Cane",
+  "item.craftsmithing.alchemist_kit_blueprint": "Alchemist Kit Blueprint",
+  "tooltip.craftsmithing.cane_grip": "Grip: %s",
+  "tooltip.craftsmithing.cane_slimes": "Pushes slimes away without hurting them",
+  "tooltip.craftsmithing.cane_walk": "In the off hand: %s%% faster walking",
+  "bestiary.craftsmithing.weapon.crafted_cane": "A tool most alchemists use to safely push slimes away without hurting them or making them mad (they also think it is fun). It keeps other mobs away and makes a fine walking stick. Truly a versatile tool... though not one to recommend for battle."
 }

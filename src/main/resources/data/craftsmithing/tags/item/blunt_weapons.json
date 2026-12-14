@@ -2,6 +2,7 @@
   "values": [
     "craftsmithing:crafted_shovel",
     "craftsmithing:crafted_sledgehammer",
+    "craftsmithing:crafted_cane",
     "craftsmithing:repair_hammer",
     {
       "id": "#minecraft:shovels",

@@ -1,0 +1,77 @@
+{
+ "textures": {
+  "0": "craftsmithing:item/part/cane_stone_0",
+  "particle": "craftsmithing:item/part/cane_stone_0"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    8,
+    6
+   ],
+   "to": [
+    5,
+    16,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      0.0,
+      6.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      7.0,
+      9.0,
+      15.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      0.0,
+      8.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      9.0,
+      7.0,
+      10.0,
+      15.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      13.0,
+      10.0,
+      15.0,
+      11.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      13.0,
+      11.0,
+      15.0,
+      12.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "gui_light": "front"
+}

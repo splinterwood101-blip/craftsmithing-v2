@@ -887,6 +887,27 @@ material_icons('sledgehammer_head', 'sledgehammer_head')
 # the lurker: the creeper's charging cousin
 rig('lurker', 'LurkerRig', lambda c: 0, lambda c: 'entity/lurker', raw=True)
 simple('lurker_horn', 'lurker_horn')
+# ---------- alchemist's cane: grip + two tool rods ----------
+cm = load('cane_full')
+# the middle rod's cube sits loose in the outliner, next to its (empty) group: put it in
+for n in cm['outliner']:
+    if isinstance(n, dict) and n['uuid'] == 'ccd4611b-0f03-e674-775a-695cfa6dd676': n['children'].append('9a34267e-b912-1eef-34a5-20d7597f6a1f')
+cm['outliner'] = [n for n in cm['outliner'] if n != '9a34267e-b912-1eef-34a5-20d7597f6a1f']
+cimgs = images(cm)
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/cane_{mat}_{i}') for i, img in enumerate(cimgs)]
+    for part, groups in (('cane_grip', {'cane grip'}), ('cane_upper', {'cane middle tool rod'}), ('cane_rod', {'can bottom tool rod'})):
+        convert(cm, f'item/part/{part}_{mat}', names, groups, display=False)
+cw = convert(cm, 'item/part/cane_whole_preview', [f'craftsmithing:item/part/cane_wood_{i}' for i in range(len(cimgs))], display=False)
+os.remove(f'{ASSETS}/models/item/part/cane_whole_preview.json')
+cd = copy.deepcopy(HANDHELD)
+cd.update(copy.deepcopy(cm.get('display', {})))  # how you made it sit in the hands
+cd['gui'] = centre_gui(cw, 0.9); cd['fixed'] = cd['gui']
+cd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/cane_wood_0'},
+           'display': cd}, open(f'{ASSETS}/models/item/crafted_cane.json', 'w'), indent=1)
+material_icons('cane_grip', 'cane_grip')
+turned('alchemist_kit_blueprint', 'alchemist_kit_blueprint')
 print('models done')
 
 import gui_light

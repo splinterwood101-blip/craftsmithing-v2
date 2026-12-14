@@ -72,6 +72,9 @@ public final class ModRegistry {
     /** On a finished pickaxe: head, binding, rod. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> PICKAXE_PARTS = COMPONENTS.register("pickaxe_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+    /** a cane's grip (blade), upper rod (hilt) and rod (grip) */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> CANE_PARTS = COMPONENTS.register("cane_parts",
+            () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
     /** a grenade's base (blade), trigger (hilt) and filling (grip: gunpowder or redstone) */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> GRENADE_PARTS = COMPONENTS.register("grenade_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
@@ -372,6 +375,13 @@ public final class ModRegistry {
     public static final DeferredItem<PartItem> SLEDGEHAMMER_HEAD = ITEMS.register("sledgehammer_head", () -> new PartItem("sledgehammer_head", new Item.Properties()));
     public static final DeferredItem<CraftedPickaxeItem> CRAFTED_SLEDGEHAMMER = ITEMS.register("crafted_sledgehammer",
             () -> new CraftedPickaxeItem(com.craftsmithing.item.ToolKind.SLEDGEHAMMER, new Item.Properties().stacksTo(1)));
+    // ---------- alchemist ----------
+    public static final DeferredItem<PartItem> CANE_GRIP = ITEMS.register("cane_grip", () -> new PartItem("cane_grip", new Item.Properties()));
+    public static final DeferredItem<com.craftsmithing.item.CaneItem> CRAFTED_CANE = ITEMS.register("crafted_cane",
+            () -> new com.craftsmithing.item.CaneItem(new Item.Properties().stacksTo(1)));
+    /** the alchemist's kit: the cane grip for now (the spewer joins it later) */
+    public static final DeferredItem<BlueprintItem> ALCHEMIST_KIT_BLUEPRINT = ITEMS.register("alchemist_kit_blueprint",
+            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.CANE_GRIP), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<PartItem> GRENADE_BASE = ITEMS.register("grenade_base", () -> new PartItem("grenade_base", new Item.Properties()));
     public static final DeferredItem<PartItem> GRENADE_TRIGGER = ITEMS.register("grenade_trigger", () -> new PartItem("grenade_trigger", new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.PrimitiveGrenadeItem> PRIMITIVE_GRENADE = ITEMS.register("primitive_grenade",
@@ -423,11 +433,12 @@ public final class ModRegistry {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
+                for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.CaneItem.make(m, m, m));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("copper", "copper", "redstone", 1));
                 out.accept(CACTOID_MEAT.get()); out.accept(COOKED_CACTOID_MEAT.get());
                 out.accept(PART_MOULD.get());
-                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(DEMOLITION_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
+                out.accept(COMMON_SWORD_BLUEPRINT.get()); out.accept(COMMON_PICKAXE_BLUEPRINT.get()); out.accept(HARVESTER_KIT_BLUEPRINT.get()); out.accept(DEMOLITION_KIT_BLUEPRINT.get()); out.accept(ALCHEMIST_KIT_BLUEPRINT.get()); out.accept(BOW_PARTS_BLUEPRINT.get());
                 out.accept(SUMMON_STAFF_BLUEPRINT.get()); out.accept(RUNE_SLAB_MOLD.get()); out.accept(BUILDER_BLUEPRINT.get());
                 for (PartMaterial m : PartMaterial.values()) for (PartType t : PartType.values()) if (!t.stringPart) out.accept(t.make(m).copyWithCount(1));
                 out.accept(PartType.BOW_STRING.make(StringMaterial.PLAIN));

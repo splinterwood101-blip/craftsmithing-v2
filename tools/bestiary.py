@@ -21,7 +21,7 @@ put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace'
 put(f'{D}/tags/item/pierce_weapons.json', {'values': ['craftsmithing:crafted_pickaxe', opt('#minecraft:pickaxes'), 'minecraft:trident']})
 put(f'{D}/tags/item/slash_weapons.json', {'values': ['craftsmithing:crafted_sword', 'craftsmithing:crafted_axe', 'craftsmithing:crafted_hoe',
                                                      opt('#minecraft:swords'), opt('#minecraft:axes'), opt('#minecraft:hoes')]})
-put(f'{D}/tags/item/blunt_weapons.json', {'values': ['craftsmithing:crafted_shovel', 'craftsmithing:crafted_sledgehammer', 'craftsmithing:repair_hammer', opt('#minecraft:shovels'), 'minecraft:mace']})
+put(f'{D}/tags/item/blunt_weapons.json', {'values': ['craftsmithing:crafted_shovel', 'craftsmithing:crafted_sledgehammer', 'craftsmithing:crafted_cane', 'craftsmithing:repair_hammer', opt('#minecraft:shovels'), 'minecraft:mace']})
 
 # ---------- the living rock ----------
 def chance(item, p, lo=1, hi=1):
@@ -74,6 +74,8 @@ put(f'{D}/damage_type/blast.json', {'exhaustion': 0.1, 'message_id': 'craftsmith
 put('src/main/resources/data/minecraft/tags/damage_type/is_explosion.json', {'replace': False, 'values': ['craftsmithing:blast']})
 put(f'{D}/tags/block/mineable/sledgehammer.json', {'values': ['#minecraft:mineable/pickaxe', '#minecraft:mineable/axe']})
 put(f'{D}/weapon_attributes/crafted_sledgehammer.json', {'parent': 'bettercombat:hammer'})
+put(f'{D}/tags/entity_type/slimes.json', {'values': ['minecraft:slime', 'minecraft:magma_cube', 'craftsmithing:lesser_cactoid']})
+put(f'{D}/weapon_attributes/crafted_cane.json', {'parent': 'bettercombat:mace'})
 put(f'{D}/tags/item/blast_weapons.json', {'values': ['craftsmithing:primitive_grenade']})
 
 # ---------- the lurker ----------
@@ -170,6 +172,13 @@ lang.update({
         'targets, knocking them back and off of cliffs. Their sturdy hide gives them natural armor. Their horns are sturdy too, and often '
         'used for tool shafts for some extra durability. When used for explosives, horn seems immune to breaking in the blast, so the parts '
         'can be gotten back, all but the explosive powders; and any tool made with horn is also immune to explosions while dropped.',
+    'item.craftsmithing.cane_grip': 'Cane Grip', 'item.craftsmithing.cane_grip.named': '%s Cane Grip', 'part.craftsmithing.cane_grip': 'Cane Grip',
+    'item.craftsmithing.crafted_cane': 'Cane', 'item.craftsmithing.crafted_cane.named': '%s Cane', 'item.craftsmithing.crafted_cane.mixed': '%s-Gripped Cane',
+    'item.craftsmithing.alchemist_kit_blueprint': 'Alchemist Kit Blueprint',
+    'tooltip.craftsmithing.cane_grip': 'Grip: %s',
+    'tooltip.craftsmithing.cane_slimes': 'Pushes slimes away without hurting them',
+    'tooltip.craftsmithing.cane_walk': 'In the off hand: %s%% faster walking',
+    'bestiary.craftsmithing.weapon.crafted_cane': 'A tool most alchemists use to safely push slimes away without hurting them or making them mad (they also think it is fun). It keeps other mobs away and makes a fine walking stick. Truly a versatile tool... though not one to recommend for battle.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '
