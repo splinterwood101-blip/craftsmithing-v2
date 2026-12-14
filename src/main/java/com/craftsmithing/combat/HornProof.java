@@ -1,6 +1,6 @@
 package com.craftsmithing.combat;
 
-import net.minecraft.core.TypedDataComponent;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
