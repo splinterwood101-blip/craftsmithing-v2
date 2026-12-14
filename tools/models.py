@@ -23,6 +23,8 @@ MATERIALS = {
     'lead': ['#A2A6C0', '#8488A3', '#686B85', '#4D4F65', '#333443'],
     'gold': ['#FFF5A8', '#FCE24A', '#E8BC2C', '#B9881C', '#7A5810'],
     'silver': ['#F6FAFF', '#D9E3F1', '#B6C3D6', '#8E9BB0', '#606B80'],
+    # lurker horn: a station material like wood and stone, dark green like the horns
+    'horn': ['#6E8F6A', '#557552', '#40603E', '#30482F', '#1F301F'],
 }
 
 
@@ -882,6 +884,9 @@ sd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 
 json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/sledgehammer_iron_0'},
            'display': sd}, open(f'{ASSETS}/models/item/crafted_sledgehammer.json', 'w'), indent=1)
 material_icons('sledgehammer_head', 'sledgehammer_head')
+# the lurker: the creeper's charging cousin
+rig('lurker', 'LurkerRig', lambda c: 0, lambda c: 'entity/lurker', raw=True)
+simple('lurker_horn', 'lurker_horn')
 print('models done')
 
 import gui_light

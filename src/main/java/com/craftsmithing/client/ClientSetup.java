@@ -101,6 +101,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.LIVING_ROCK.get(), LivingRockRenderer::new);
         e.registerEntityRenderer(ModRegistry.LESSER_CACTOID.get(), LesserCactoidRenderer::new);
         e.registerEntityRenderer(ModRegistry.GHOSTY.get(), GhostyRenderer::new);
+        e.registerEntityRenderer(ModRegistry.LURKER.get(), LurkerRenderer::new);
         e.registerEntityRenderer(ModRegistry.PRIMITIVE_GRENADE_ENTITY.get(), PrimitiveGrenadeRenderer::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);

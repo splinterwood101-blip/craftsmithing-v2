@@ -13,7 +13,7 @@ def put(path, obj):
 opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
-put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid']})
+put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker']})
 put(f'{D}/tags/entity_type/non_physical.json', {'values': ['craftsmithing:ghosty']})
 # undead too, so Smite works on it and healing/harming potions swap like on zombies
 put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace': False, 'values': ['craftsmithing:ghosty']})
@@ -75,6 +75,17 @@ put('src/main/resources/data/minecraft/tags/damage_type/is_explosion.json', {'re
 put(f'{D}/tags/block/mineable/sledgehammer.json', {'values': ['#minecraft:mineable/pickaxe', '#minecraft:mineable/axe']})
 put(f'{D}/weapon_attributes/crafted_sledgehammer.json', {'parent': 'bettercombat:hammer'})
 put(f'{D}/tags/item/blast_weapons.json', {'values': ['craftsmithing:primitive_grenade']})
+
+# ---------- the lurker ----------
+def drop(item, hi):
+    return {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': item, 'functions': [
+        {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': hi}},
+        {'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}}]}]}
+put(f'{D}/loot_table/entities/lurker.json', {'type': 'minecraft:entity', 'pools': [drop('craftsmithing:lurker_horn', 2), drop('minecraft:gunpowder', 2)]})
+put(f'{D}/neoforge/biome_modifier/lurker_spawns.json', {'type': 'neoforge:add_spawns', 'biomes': '#minecraft:is_overworld',
+    'spawners': {'type': 'craftsmithing:lurker', 'weight': 40, 'minCount': 1, 'maxCount': 1}})
+put(f'{A}/models/item/lurker_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+put(f'{A}/bestiary/lurker.json', {'entity': 'craftsmithing:lurker', 'faction': 'unorganized_monsters', 'drops': ['craftsmithing:lurker_horn', 'minecraft:gunpowder']})
 
 lang_path = f'{A}/lang/en_us.json'
 lang = json.load(open(lang_path))
@@ -149,6 +160,16 @@ lang.update({
     'tooltip.craftsmithing.upper_rod': 'Upper rod: %s', 'screen.craftsmithing.upper_rod': 'Upper Rod',
     'message.craftsmithing.harvest.smashed': 'Smashed! Tool XP: %s', 'message.craftsmithing.harvest.perfect_smash': 'Perfect smash! Tool XP: %s',
     'bestiary.craftsmithing.weapon.crafted_sledgehammer': 'Slow, heavy and two-handed. Cracks stone and ghosts alike, and smashes a plus of five blocks at once, leaving nothing behind.',
+    'entity.craftsmithing.lurker': 'Lurker', 'item.craftsmithing.lurker_spawn_egg': 'Lurker Spawn Egg',
+    'item.craftsmithing.lurker_horn': 'Lurker Horn', 'material.craftsmithing.horn': 'Horn',
+    'faction.craftsmithing.unorganized_monsters': 'Unorganized Monsters',
+    'bestiary.craftsmithing.lurker.habitat': 'Anywhere dark in the Overworld, alone, like creepers',
+    'bestiary.craftsmithing.lurker.lore': 'Lurkers are the angry cousins of the creeper, and unlike creepers they don\'t explode. Even odder, they '
+        'seem hostile to all other mobs except creepers, animals, villagers and their iron golems, and so iron golems don\'t attack them. '
+        'Cats still scare them off. Oddly, lurkers are still hostile to the master builder race: players. They often charge after their '
+        'targets, knocking them back and off of cliffs. Their sturdy hide gives them natural armor. Their horns are sturdy too, and often '
+        'used for tool shafts for some extra durability. When used for explosives, horn seems immune to breaking in the blast, so the parts '
+        'can be gotten back, all but the explosive powders; and any tool made with horn is also immune to explosions while dropped.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

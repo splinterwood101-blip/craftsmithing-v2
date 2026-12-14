@@ -43,6 +43,9 @@ public class PrimitiveGrenade extends ThrowableItemProjectile {
         if (--fuse <= 0) {
             SwordParts p = parts();
             Blast.lesser((ServerLevel) level(), position().add(0, 0.25, 0), this, getOwner(), PrimitiveGrenadeItem.damage(p), PrimitiveGrenadeItem.radius(p), p.bladeMat());
+            // horn parts survive the blast and can be used again; only the powder is gone
+            if (p.bladeMat() == com.craftsmithing.part.PartMaterial.HORN) spawnAtLocation(com.craftsmithing.part.PartType.GRENADE_BASE.make("horn").copyWithCount(1));
+            if (p.hiltMat() == com.craftsmithing.part.PartMaterial.HORN) spawnAtLocation(com.craftsmithing.part.PartType.GRENADE_TRIGGER.make("horn").copyWithCount(1));
             discard();
         }
     }

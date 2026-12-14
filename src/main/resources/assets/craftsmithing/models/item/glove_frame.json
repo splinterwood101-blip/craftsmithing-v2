@@ -1404,6 +1404,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/glove_frame_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/glove_frame_horn"
   }
  ],
  "gui_light": "front"

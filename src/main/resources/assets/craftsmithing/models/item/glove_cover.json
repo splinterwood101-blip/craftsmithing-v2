@@ -918,6 +918,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/glove_cover_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/glove_cover_horn"
   }
  ],
  "gui_light": "front"

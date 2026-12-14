@@ -382,6 +382,13 @@ public final class ModRegistry {
     /** the demolitionist's kit: grenade base and trigger (the sledgehammer joins it later) */
     public static final DeferredItem<BlueprintItem> DEMOLITION_KIT_BLUEPRINT = ITEMS.register("demolition_kit_blueprint",
             () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.SLEDGEHAMMER_HEAD, PartType.GRENADE_BASE, PartType.GRENADE_TRIGGER), new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.Lurker>> LURKER = ENTITIES.register("lurker",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.Lurker::new, net.minecraft.world.entity.MobCategory.MONSTER)
+                    .sized(0.8f, 1.95f).eyeHeight(1.6f).clientTrackingRange(8).build("lurker"));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LURKER_SPAWN_EGG = ITEMS.register("lurker_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(LURKER, 0x467F44, 0x1F301F, new Item.Properties()));
+    /** a material (PartMaterial.HORN): sturdy parts that survive explosions */
+    public static final DeferredItem<Item> LURKER_HORN = ITEMS.register("lurker_horn", () -> new Item(new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
 
@@ -415,7 +422,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
-                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(GHOSTY_CLOTH.get());
+                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("copper", "copper", "redstone", 1));
                 out.accept(CACTOID_MEAT.get()); out.accept(COOKED_CACTOID_MEAT.get());
@@ -459,6 +466,10 @@ public final class ModRegistry {
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(MATERIAL_MAN.get(), MaterialMan.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LESSER_GOLEM.get(), com.craftsmithing.entity.LesserGolem.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LIVING_ROCK.get(), com.craftsmithing.entity.LivingRock.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(LURKER.get(), com.craftsmithing.entity.Lurker.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(LURKER.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.craftsmithing.entity.Lurker::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(GHOSTY.get(), com.craftsmithing.entity.Ghosty.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(GHOSTY.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

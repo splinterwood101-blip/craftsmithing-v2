@@ -423,6 +423,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/sledgehammer_head_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/sledgehammer_head_horn"
   }
  ],
  "gui_light": "front"

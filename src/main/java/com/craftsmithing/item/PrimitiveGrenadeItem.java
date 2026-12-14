@@ -43,7 +43,7 @@ public class PrimitiveGrenadeItem extends Item {
 
     static float casing(PartMaterial m) {
         return switch (m) {
-            case WOOD -> 0.7f; case STONE -> 0.85f; case TIN -> 0.9f; case IRON -> 1.1f; case LEAD -> 1.25f; default -> 1f;
+            case WOOD -> 0.7f; case HORN -> 0.6f; case STONE -> 0.85f; case TIN -> 0.9f; case IRON -> 1.1f; case LEAD -> 1.25f; default -> 1f;
         };
     }
 

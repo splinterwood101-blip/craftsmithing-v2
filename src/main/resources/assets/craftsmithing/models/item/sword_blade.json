@@ -588,6 +588,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part/sword_blade_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part/sword_blade_horn"
   }
  ],
  "gui_light": "front"

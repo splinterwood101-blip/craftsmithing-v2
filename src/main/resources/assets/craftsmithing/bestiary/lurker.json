@@ -1,0 +1,8 @@
+{
+  "entity": "craftsmithing:lurker",
+  "faction": "unorganized_monsters",
+  "drops": [
+    "craftsmithing:lurker_horn",
+    "minecraft:gunpowder"
+  ]
+}

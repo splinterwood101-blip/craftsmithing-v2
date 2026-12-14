@@ -1273,6 +1273,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/tool_rod_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/tool_rod_horn"
   }
  ],
  "gui_light": "front"

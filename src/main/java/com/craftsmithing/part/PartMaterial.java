@@ -26,17 +26,21 @@ public enum PartMaterial {
     IRON("iron", ChatFormatting.WHITE, 6.0f, 250, 4.0f, Tiers.IRON, 1.3f, 22, 500),
     LEAD("lead", ChatFormatting.DARK_PURPLE, 7.0f, 320, 4.5f, tier(BlockTags.INCORRECT_FOR_IRON_TOOL, 320, 5.0f), 1.45f, 30, 600),
     GOLD("gold", ChatFormatting.YELLOW, 4.5f, 50, 2.5f, Tiers.GOLD, 1.1f, 18, 120),
-    SILVER("silver", ChatFormatting.AQUA, 5.5f, 200, 3.5f, tier(BlockTags.INCORRECT_FOR_IRON_TOOL, 200, 6.5f), 1.25f, 20, 420);
+    SILVER("silver", ChatFormatting.AQUA, 5.5f, 200, 3.5f, tier(BlockTags.INCORRECT_FOR_IRON_TOOL, 200, 6.5f), 1.25f, 20, 420),
+    // Lurker horn: made at the smithing station like wood and stone. Weak and slow as a head, but very sturdy, so best
+    // for rods, bindings, hilts and other non-head parts. Things with a horn part survive explosions as dropped items,
+    // and a horn grenade base or trigger drops back after the blast (see combat/HornProof, entity/PrimitiveGrenade).
+    HORN("horn", ChatFormatting.DARK_GREEN, 3.5f, 420, 2.0f, tier(BlockTags.INCORRECT_FOR_STONE_TOOL, 420, 3.0f), 1.05f, 22, 650);
 
     private static Tier tier(net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> incorrect, int uses, float speed) {
         return new net.neoforged.neoforge.common.SimpleTier(incorrect, uses, speed, 0, 10, () -> net.minecraft.world.item.crafting.Ingredient.EMPTY);
     }
 
-    public boolean metal() { return ordinal() >= COPPER.ordinal(); }
+    public boolean metal() { return ordinal() >= COPPER.ordinal() && this != HORN; }
 
     /** how strong it is for minions and staffs: wood 0, stone 1, up to 2 for the strong metals */
     public int grade() {
-        return switch (this) { case WOOD -> 0; case STONE, COPPER, TIN, GOLD -> 1; case IRON, LEAD, SILVER -> 2; };
+        return switch (this) { case WOOD -> 0; case STONE, COPPER, TIN, GOLD, HORN -> 1; case IRON, LEAD, SILVER -> 2; };
     }
 
     /** a sword's attacks per second when its blade is this (vanilla swords 1.6) */
@@ -76,6 +80,7 @@ public enum PartMaterial {
         if (s.isEmpty()) return null;
         if (s.is(ItemTags.PLANKS)) return WOOD;
         if (s.is(ItemTags.STONE_TOOL_MATERIALS) || s.is(Items.STONE)) return STONE;
+        if (s.is(com.craftsmithing.ModRegistry.LURKER_HORN.get())) return HORN;
         return null;
     }
 

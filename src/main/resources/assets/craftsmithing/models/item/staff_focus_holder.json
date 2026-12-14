@@ -850,6 +850,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/staff_focus_holder_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/staff_focus_holder_horn"
   }
  ],
  "gui_light": "front"

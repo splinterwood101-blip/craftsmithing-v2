@@ -523,5 +523,12 @@
   "screen.craftsmithing.upper_rod": "Upper Rod",
   "message.craftsmithing.harvest.smashed": "Smashed! Tool XP: %s",
   "message.craftsmithing.harvest.perfect_smash": "Perfect smash! Tool XP: %s",
-  "bestiary.craftsmithing.weapon.crafted_sledgehammer": "Slow, heavy and two-handed. Cracks stone and ghosts alike, and smashes a plus of five blocks at once, leaving nothing behind."
+  "bestiary.craftsmithing.weapon.crafted_sledgehammer": "Slow, heavy and two-handed. Cracks stone and ghosts alike, and smashes a plus of five blocks at once, leaving nothing behind.",
+  "entity.craftsmithing.lurker": "Lurker",
+  "item.craftsmithing.lurker_spawn_egg": "Lurker Spawn Egg",
+  "item.craftsmithing.lurker_horn": "Lurker Horn",
+  "material.craftsmithing.horn": "Horn",
+  "faction.craftsmithing.unorganized_monsters": "Unorganized Monsters",
+  "bestiary.craftsmithing.lurker.habitat": "Anywhere dark in the Overworld, alone, like creepers",
+  "bestiary.craftsmithing.lurker.lore": "Lurkers are the angry cousins of the creeper, and unlike creepers they don't explode. Even odder, they seem hostile to all other mobs except creepers, animals, villagers and their iron golems, and so iron golems don't attack them. Cats still scare them off. Oddly, lurkers are still hostile to the master builder race: players. They often charge after their targets, knocking them back and off of cliffs. Their sturdy hide gives them natural armor. Their horns are sturdy too, and often used for tool shafts for some extra durability. When used for explosives, horn seems immune to breaking in the blast, so the parts can be gotten back, all but the explosive powders; and any tool made with horn is also immune to explosions while dropped."
 }

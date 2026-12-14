@@ -389,6 +389,12 @@
     "craftsmithing:material": 7
    },
    "model": "craftsmithing:item/part_icon/grenade_base_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/grenade_base_horn"
   }
  ],
  "gui_light": "front"
