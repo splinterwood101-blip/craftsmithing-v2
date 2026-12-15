@@ -36,7 +36,8 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         g.drawString(font, title, titleLabelX, titleLabelY, TEXT, true);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, true);
-        String[] side = menu.caneMode() ? new String[]{"screen.craftsmithing.grip", "screen.craftsmithing.upper_rod", "screen.craftsmithing.rod"}
+        String[] side = menu.spewerMode() ? new String[]{"screen.craftsmithing.fan", "screen.craftsmithing.body", "screen.craftsmithing.tank"}
+                : menu.caneMode() ? new String[]{"screen.craftsmithing.grip", "screen.craftsmithing.upper_rod", "screen.craftsmithing.rod"}
                 : menu.sledgeMode() ? new String[]{"screen.craftsmithing.head", "screen.craftsmithing.upper_rod", "screen.craftsmithing.rod"}
                 : menu.grenadeMode() ? new String[]{"screen.craftsmithing.base", "screen.craftsmithing.trigger", "screen.craftsmithing.filling"}
                 : menu.staffMode() ? new String[]{"screen.craftsmithing.holder", "screen.craftsmithing.focus", "screen.craftsmithing.grip"}
@@ -64,6 +65,17 @@ public class CombinationStationScreen extends AbstractContainerScreen<Combinatio
             g.drawString(font, Component.translatable("damage_type.craftsmithing.tooltip", Component.translatable("damage_type.craftsmithing.blast")), 0, y, 0xF0F0F0, false); y += 12;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.grenade_base", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
             g.drawString(font, Component.translatable("tooltip.craftsmithing.grenade_trigger", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false);
+        } else if (out.getItem() instanceof com.craftsmithing.item.SpewerItem) {
+            SwordParts p = com.craftsmithing.item.SpewerItem.parts(out);
+            int y = 0;
+            g.drawString(font, out.getHoverName(), 0, y, 0xFFE48A, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spewer_capacity", com.craftsmithing.item.SpewerItem.CAPACITY), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spewer_rate", String.format("%.1f", 20f / com.craftsmithing.item.SpewerItem.interval(p.bladeMat()))), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable("screen.craftsmithing.durability", out.getMaxDamage() - 1), 0, y, 0xF0F0F0, false); y += 10;
+            g.drawString(font, Component.translatable(com.craftsmithing.item.SpewerItem.lavaProof(p) ? "tooltip.craftsmithing.spewer_lava" : "tooltip.craftsmithing.spewer_water_only"), 0, y, 0xF0F0F0, false); y += 12;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spewer_fan", p.bladeMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spewer_body", p.hiltMat().displayName()), 0, y, 0xCFD8C0, false); y += 10;
+            g.drawString(font, Component.translatable("tooltip.craftsmithing.spewer_tank", p.gripMat().displayName()), 0, y, 0xCFD8C0, false);
         } else if (out.getItem() instanceof com.craftsmithing.item.SummonStaffItem) {
             SwordParts p = com.craftsmithing.item.SummonStaffItem.parts(out);
             var s = com.craftsmithing.item.SummonStaffItem.stats(out);

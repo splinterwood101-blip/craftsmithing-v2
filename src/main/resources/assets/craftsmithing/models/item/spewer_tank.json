@@ -1,0 +1,318 @@
+{
+ "textures": {
+  "0": "craftsmithing:item/part_icon/spewer_tank_wood_0",
+  "particle": "craftsmithing:item/part_icon/spewer_tank_wood_0"
+ },
+ "elements": [
+  {
+   "from": [
+    5,
+    8,
+    5
+   ],
+   "to": [
+    10,
+    14,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.5,
+      2.5,
+      5.0,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      2.5,
+      2.5,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      2.5,
+      10.0,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      2.5,
+      7.5,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      5.0,
+      2.5,
+      2.5,
+      0.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      0.0,
+      5.0,
+      2.5
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    14,
+    6
+   ],
+   "to": [
+    9,
+    16,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.5,
+      7.0,
+      3.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      7.0,
+      1.5,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      7.0,
+      6.0,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      7.0,
+      4.5,
+      8.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      3.0,
+      7.0,
+      1.5,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.5,
+      5.5,
+      3.0,
+      7.0
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    16,
+    7
+   ],
+   "to": [
+    8,
+    17,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      6.0,
+      7.0,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      6.0,
+      6.5,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      6.0,
+      8.0,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      7.0,
+      6.0,
+      7.5,
+      6.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      7.0,
+      6.0,
+      6.5,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      5.5,
+      7.0,
+      6.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "display": {
+  "thirdperson_righthand": {
+   "translation": [
+    0,
+    -4,
+    -1.5
+   ],
+   "scale": [
+    0.75,
+    0.75,
+    0.75
+   ]
+  },
+  "firstperson_righthand": {
+   "scale": [
+    0.75,
+    0.75,
+    0.75
+   ]
+  },
+  "gui": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.5,
+    -4.5,
+    0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.5,
+    -4.5,
+    0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "craftsmithing:material": 1
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_stone"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 2
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_copper"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 3
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_tin"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 4
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_iron"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 5
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_lead"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 6
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_gold"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 7
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_silver"
+  },
+  {
+   "predicate": {
+    "craftsmithing:material": 8
+   },
+   "model": "craftsmithing:item/part_icon/spewer_tank_horn"
+  }
+ ],
+ "gui_light": "front"
+}

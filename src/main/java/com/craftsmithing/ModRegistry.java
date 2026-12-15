@@ -75,6 +75,12 @@ public final class ModRegistry {
     /** a cane's grip (blade), upper rod (hilt) and rod (grip) */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> CANE_PARTS = COMPONENTS.register("cane_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+    /** a spewer's fan (blade), body (hilt) and tank (grip) */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> SPEWER_PARTS = COMPONENTS.register("spewer_parts",
+            () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
+    /** what's in a spewer's tank, how much, and whether it's set to fire (else suck) */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.craftsmithing.item.SpewerItem.Tank>> SPEWER_TANK_CONTENTS = COMPONENTS.register("spewer_tank",
+            () -> DataComponentType.<com.craftsmithing.item.SpewerItem.Tank>builder().persistent(com.craftsmithing.item.SpewerItem.Tank.CODEC).networkSynchronized(com.craftsmithing.item.SpewerItem.Tank.STREAM).build());
     /** a grenade's base (blade), trigger (hilt) and filling (grip: gunpowder or redstone) */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<SwordParts>> GRENADE_PARTS = COMPONENTS.register("grenade_parts",
             () -> DataComponentType.<SwordParts>builder().persistent(SwordParts.CODEC).networkSynchronized(SwordParts.STREAM).build());
@@ -379,9 +385,17 @@ public final class ModRegistry {
     public static final DeferredItem<PartItem> CANE_GRIP = ITEMS.register("cane_grip", () -> new PartItem("cane_grip", new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.CaneItem> CRAFTED_CANE = ITEMS.register("crafted_cane",
             () -> new com.craftsmithing.item.CaneItem(new Item.Properties().stacksTo(1)));
-    /** the alchemist's kit: the cane grip for now (the spewer joins it later) */
+    public static final DeferredItem<PartItem> SPEWER_BODY = ITEMS.register("spewer_body", () -> new PartItem("spewer_body", new Item.Properties()));
+    public static final DeferredItem<PartItem> SPEWER_FAN = ITEMS.register("spewer_fan", () -> new PartItem("spewer_fan", new Item.Properties()));
+    public static final DeferredItem<PartItem> SPEWER_TANK = ITEMS.register("spewer_tank", () -> new PartItem("spewer_tank", new Item.Properties()));
+    public static final DeferredItem<com.craftsmithing.item.SpewerItem> PRIMITIVE_SPEWER = ITEMS.register("primitive_spewer",
+            () -> new com.craftsmithing.item.SpewerItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.SpewerShot>> SPEWER_SHOT = ENTITIES.register("spewer_shot",
+            () -> net.minecraft.world.entity.EntityType.Builder.<com.craftsmithing.entity.SpewerShot>of(com.craftsmithing.entity.SpewerShot::new, net.minecraft.world.entity.MobCategory.MISC)
+                    .sized(0.3f, 0.3f).clientTrackingRange(4).updateInterval(2).noSave().build("spewer_shot"));
+    /** the alchemist's kit: the cane grip and the spewer's body, fan and tank */
     public static final DeferredItem<BlueprintItem> ALCHEMIST_KIT_BLUEPRINT = ITEMS.register("alchemist_kit_blueprint",
-            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.CANE_GRIP), new Item.Properties().stacksTo(1)));
+            () -> new BlueprintItem(StationBlock.Kind.TOOL, List.of(PartType.CANE_GRIP, PartType.SPEWER_BODY, PartType.SPEWER_FAN, PartType.SPEWER_TANK), new Item.Properties().stacksTo(1)));
     public static final DeferredItem<PartItem> GRENADE_BASE = ITEMS.register("grenade_base", () -> new PartItem("grenade_base", new Item.Properties()));
     public static final DeferredItem<PartItem> GRENADE_TRIGGER = ITEMS.register("grenade_trigger", () -> new PartItem("grenade_trigger", new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.PrimitiveGrenadeItem> PRIMITIVE_GRENADE = ITEMS.register("primitive_grenade",
@@ -434,6 +448,7 @@ public final class ModRegistry {
                 out.accept(COMBINATION_STATION_ITEM.get());
                 out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.CaneItem.make(m, m, m));
+                for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.SpewerItem.make(m, m, m));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("copper", "copper", "redstone", 1));
                 out.accept(CACTOID_MEAT.get()); out.accept(COOKED_CACTOID_MEAT.get());

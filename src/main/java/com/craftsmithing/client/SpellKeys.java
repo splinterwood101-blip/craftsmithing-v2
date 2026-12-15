@@ -10,7 +10,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
-/** R with a casting tool in hand: tap it for the next spell, hold it for the spell wheel. */
+/** R with a casting tool in hand: tap it for the next spell, hold it for the spell wheel. With a spewer: swap suck / fire. */
 public final class SpellKeys {
     public static final KeyMapping SWAP = new KeyMapping("key.craftsmithing.swap_spell", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.craftsmithing");
     /** ticks held before the wheel opens */
@@ -20,7 +20,7 @@ public final class SpellKeys {
     private SpellKeys() {}
 
     public static void tick(ClientTickEvent.Post e) {
-        if (ToolAnims.available()) PalAnims.tick();
+        if (ToolAnims.available()) { PalAnims.tick(); SpewerAnims.tick(); }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) { held = 0; return; }
         ItemStack s = mc.player.getMainHandItem();
@@ -32,6 +32,7 @@ public final class SpellKeys {
             if (glove && held > 0 && held < HOLD) PacketDistributor.sendToServer(new Packets.SelectSpell(GloveItem.nextFilled(s)));
             held = 0;
         }
-        while (SWAP.consumeClick()) { /* handled above */ }
+        boolean spewer = s.getItem() instanceof com.craftsmithing.item.SpewerItem;
+        while (SWAP.consumeClick()) if (spewer) PacketDistributor.sendToServer(new Packets.SpewerMode(true)); // R swaps suck / fire
     }
 }

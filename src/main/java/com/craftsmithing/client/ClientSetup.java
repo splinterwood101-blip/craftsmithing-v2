@@ -33,10 +33,10 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void setup(FMLClientSetupEvent e) {
         e.enqueueWork(() -> {
-            if (ToolAnims.available()) PalAnims.init();   // attack animations for the harvester tools
+            if (ToolAnims.available()) { PalAnims.init(); SpewerAnims.init(); }   // attack animations for the harvester tools
             // parts look different per material; the healing potion has an empty look
             for (Item part : new Item[]{ModRegistry.SWORD_BLADE.get(), ModRegistry.SWORD_HILT.get(), ModRegistry.TOOL_ROD.get(),
-                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.SLEDGEHAMMER_HEAD.get(), ModRegistry.CANE_GRIP.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
+                    ModRegistry.PICKAXE_HEAD.get(), ModRegistry.AXE_HEAD.get(), ModRegistry.SHOVEL_HEAD.get(), ModRegistry.HOE_HEAD.get(), ModRegistry.SLEDGEHAMMER_HEAD.get(), ModRegistry.CANE_GRIP.get(), ModRegistry.SPEWER_BODY.get(), ModRegistry.SPEWER_FAN.get(), ModRegistry.SPEWER_TANK.get(), ModRegistry.TOOL_BINDING.get(), ModRegistry.BOW_LIMBS.get(),
                     ModRegistry.STAFF_FOCUS_HOLDER.get(), ModRegistry.STAFF_FOCUS.get(), ModRegistry.MINION_MIND.get(),
                     ModRegistry.MINION_FOUNDATION.get(), ModRegistry.MINION_LIMBS.get(),
                     ModRegistry.SMALL_GOLEM_CORE.get(), ModRegistry.REPAIR_HAMMER_HEAD.get(),
@@ -90,7 +90,7 @@ public final class ClientSetup {
                 if (r == null) r = new PartsItemRenderer();
                 return r;
             }
-        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_AXE.get(), ModRegistry.CRAFTED_SHOVEL.get(), ModRegistry.CRAFTED_HOE.get(), ModRegistry.CRAFTED_SLEDGEHAMMER.get(), ModRegistry.CRAFTED_CANE.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get(), ModRegistry.PRIMITIVE_GRENADE.get());
+        }, ModRegistry.CRAFTED_SWORD.get(), ModRegistry.CRAFTED_PICKAXE.get(), ModRegistry.CRAFTED_AXE.get(), ModRegistry.CRAFTED_SHOVEL.get(), ModRegistry.CRAFTED_HOE.get(), ModRegistry.CRAFTED_SLEDGEHAMMER.get(), ModRegistry.CRAFTED_CANE.get(), ModRegistry.PRIMITIVE_SPEWER.get(), ModRegistry.CRAFTED_BOW.get(), ModRegistry.SUMMON_STAFF.get(), ModRegistry.REPAIR_HAMMER.get(), ModRegistry.PSYCO_GLOVE.get(), ModRegistry.PRIMITIVE_GRENADE.get());
     }
 
     @SubscribeEvent
@@ -103,6 +103,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModRegistry.GHOSTY.get(), GhostyRenderer::new);
         e.registerEntityRenderer(ModRegistry.LURKER.get(), LurkerRenderer::new);
         e.registerEntityRenderer(ModRegistry.PRIMITIVE_GRENADE_ENTITY.get(), PrimitiveGrenadeRenderer::new);
+        e.registerEntityRenderer(ModRegistry.SPEWER_SHOT.get(), SpewerShotRenderer::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BOLT.get(), SpellRenderers.Bolt::new);
         e.registerEntityRenderer(ModRegistry.SPELL_BLAST.get(), SpellRenderers.Blast::new);
         e.registerBlockEntityRenderer(ModRegistry.SPELL_STATION_BE.get(), SpellRenderers.Station::new);

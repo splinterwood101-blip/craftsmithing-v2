@@ -107,6 +107,13 @@ public final class Packets {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** client → server: R with a spewer in hand: swap between sucking and firing */
+    public record SpewerMode(boolean unused) implements CustomPacketPayload {
+        public static final Type<SpewerMode> TYPE = new Type<>(Craftsmithing.id("spewer_mode"));
+        public static final StreamCodec<ByteBuf, SpewerMode> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, SpewerMode::unused, SpewerMode::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** client → server: Escape was pressed, stop Treat Time */
     public record StopBonding(boolean unused) implements CustomPacketPayload {
         public static final Type<StopBonding> TYPE = new Type<>(Craftsmithing.id("stop_bonding"));
@@ -157,6 +164,9 @@ public final class Packets {
             com.craftsmithing.spell.Spell spell = com.craftsmithing.spell.Spell.ofSlot(slot);
             sp.displayClientMessage(spell == null ? net.minecraft.network.chat.Component.translatable("screen.craftsmithing.empty_slot")
                     : spell.displayName(com.craftsmithing.spell.Spell.conceptOfSlot(slot)).copy().withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE), true);
+        }));
+        r.playToServer(SpewerMode.TYPE, SpewerMode.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
+            if (ctx.player() instanceof ServerPlayer sp) com.craftsmithing.item.SpewerItem.toggle(sp);
         }));
         r.playToServer(ChooseClass.TYPE, ChooseClass.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer sp) choose(sp, p.classId());

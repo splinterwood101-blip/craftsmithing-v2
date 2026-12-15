@@ -462,12 +462,12 @@ def keep_recolour(img, palette):
             if p[3] and p[:3] in lut: px[x, y] = lut[p[:3]] + (p[3],)
     return out
 
-def material_icons(src, item, keep=False):
+def material_icons(src, item, keep=False, shift=(0, 0, 0)):
     """a loose part with a look per material, picked by the craftsmithing:material property"""
     m = load(src)
     for mat, pal in MATERIALS.items():
         names = [save_tex(keep_recolour(img, pal) if keep else recolour(img, pal), f'item/part_icon/{item}_{mat}_{i}') for i, img in enumerate(images(m))]
-        model = convert(m, f'item/part_icon/{item}_{mat}', names)
+        model = convert(m, f'item/part_icon/{item}_{mat}', names, shift=shift)
         model.setdefault('display', {})
         model['display']['gui'] = centre_gui(model, 1.0)
         model['display']['fixed'] = model['display']['gui']
@@ -908,6 +908,29 @@ json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures
            'display': cd}, open(f'{ASSETS}/models/item/crafted_cane.json', 'w'), indent=1)
 material_icons('cane_grip', 'cane_grip')
 turned('alchemist_kit_blueprint', 'alchemist_kit_blueprint')
+# ---------- alchemist's primitive spewer: fan (top slot) + body (middle) + tank (bottom) ----------
+# a GeckoLib file: its models sit round x/z 0 and GeckoLib lifts items half a block, so move them to the block's middle
+SPEW = dict(shift=(8, 8, 8))
+pm = load('primitive_spewer')
+pimgs = images(pm)
+pimgs = [img.crop((0, 0, img.width, img.width)) if img.height > img.width else img for img in pimgs]  # its 12 frames are all the same: keep one
+for mat, pal in MATERIALS.items():
+    names = [save_tex(recolour(img, pal), f'item/part/spewer_{mat}_{i}') for i, img in enumerate(pimgs)]
+    for part, groups in (('spewer_fan', {'fAN'}), ('spewer_body', {'spewer part'}), ('spewer_tank', {'tank'})):
+        convert(pm, f'item/part/{part}_{mat}', names, groups, display=False, **SPEW)
+pw = convert(pm, 'item/part/spewer_whole_preview', [f'craftsmithing:item/part/spewer_wood_{i}' for i in range(len(pimgs))], display=False, **SPEW)
+os.remove(f'{ASSETS}/models/item/part/spewer_whole_preview.json')
+pd = copy.deepcopy(pm.get('display', {}))  # how you made it sit in the hand
+pd['gui'] = centre_gui(pw, 0.62); pd['fixed'] = pd['gui']
+pd['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.4, 0.4, 0.4]}
+json.dump({'parent': 'minecraft:builtin/entity', 'gui_light': 'front', 'textures': {'particle': 'craftsmithing:item/part/spewer_iron_1'},
+           'display': pd}, open(f'{ASSETS}/models/item/primitive_spewer.json', 'w'), indent=1)
+material_icons('spewer_body', 'spewer_body')
+material_icons('spewer_fan', 'spewer_fan')
+material_icons('spewer_tank', 'spewer_tank', shift=(8, 8, 8))
+# the spewed liquid: one grey look, coloured in code (blue water, orange lava)
+shot = load('spewer_shot')
+convert(shot, 'item/part/spewer_shot', [save_tex(img, f'item/part/spewer_shot_{i}') for i, img in enumerate(images(shot))], display=False, shift=(8, 0, 8))
 print('models done')
 
 import gui_light
