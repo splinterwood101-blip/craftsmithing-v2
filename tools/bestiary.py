@@ -13,7 +13,7 @@ def put(path, obj):
 opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
-put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker']})
+put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker', 'craftsmithing:sludge']})
 put(f'{D}/tags/entity_type/non_physical.json', {'values': ['craftsmithing:ghosty']})
 # undead too, so Smite works on it and healing/harming potions swap like on zombies
 put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace': False, 'values': ['craftsmithing:ghosty']})
@@ -59,6 +59,17 @@ for kind, time in (('smelting', 200), ('smoking', 100), ('campfire_cooking', 600
         'ingredient': {'item': 'craftsmithing:cactoid_meat'}, 'result': {'id': 'craftsmithing:cooked_cactoid_meat'}, 'experience': 0.35, 'cookingtime': time})
 put(f'{A}/bestiary/lesser_cactoid.json', {'entity': 'craftsmithing:lesser_cactoid', 'faction': 'corrupted_amber', 'drops': ['craftsmithing:cactoid_meat']})
 
+# ---------- the sludge ----------
+put(f'{D}/tags/entity_type/sludge_food.json', {'values': ['minecraft:chicken', 'minecraft:pig', 'minecraft:sheep', 'minecraft:cow', 'minecraft:rabbit']})
+put(f'{D}/loot_table/entities/sludge.json', {'type': 'minecraft:entity', 'pools': [
+    {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'minecraft:slime_ball', 'functions': [
+        {'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': 1, 'max': 3}},
+        {'function': 'minecraft:enchanted_count_increase', 'enchantment': 'minecraft:looting', 'count': {'type': 'minecraft:uniform', 'min': 0, 'max': 1}}]}]}]})
+put(f'{D}/neoforge/biome_modifier/sludge_spawns.json', {'type': 'neoforge:add_spawns', 'biomes': '#minecraft:is_overworld',
+    'spawners': {'type': 'craftsmithing:sludge', 'weight': 2, 'minCount': 1, 'maxCount': 2}})
+put(f'{A}/models/item/sludge_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+put(f'{A}/bestiary/sludge.json', {'entity': 'craftsmithing:sludge', 'faction': 'corrupted_amber', 'drops': ['minecraft:slime_ball']})
+
 # ---------- the ghosty ----------
 put(f'{D}/loot_table/entities/ghosty.json', {'type': 'minecraft:entity', 'pools': [
     {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'craftsmithing:ghosty_cloth', 'functions': [
@@ -74,7 +85,7 @@ put(f'{D}/damage_type/blast.json', {'exhaustion': 0.1, 'message_id': 'craftsmith
 put('src/main/resources/data/minecraft/tags/damage_type/is_explosion.json', {'replace': False, 'values': ['craftsmithing:blast']})
 put(f'{D}/tags/block/mineable/sledgehammer.json', {'values': ['#minecraft:mineable/pickaxe', '#minecraft:mineable/axe']})
 put(f'{D}/weapon_attributes/crafted_sledgehammer.json', {'parent': 'bettercombat:hammer'})
-put(f'{D}/tags/entity_type/slimes.json', {'values': ['minecraft:slime', 'minecraft:magma_cube', 'craftsmithing:lesser_cactoid']})
+put(f'{D}/tags/entity_type/slimes.json', {'values': ['minecraft:slime', 'minecraft:magma_cube', 'craftsmithing:lesser_cactoid', 'craftsmithing:sludge']})
 put(f'{D}/weapon_attributes/crafted_cane.json', {'parent': 'bettercombat:mace'})
 put(f'{D}/tags/item/blast_weapons.json', {'values': ['craftsmithing:primitive_grenade']})
 
@@ -199,6 +210,13 @@ lang.update({
     'tooltip.craftsmithing.spewer_mixed': 'Fire off what\'s in the tank before sucking up something else',
     'fluid.craftsmithing.water': 'Water', 'fluid.craftsmithing.lava': 'Lava',
     'key.craftsmithing.swap_spell': 'Swap spell (tap) / spell wheel (hold) / spewer mode',
+    'entity.craftsmithing.sludge': 'Sludge', 'item.craftsmithing.sludge_spawn_egg': 'Sludge Spawn Egg', 'effect.craftsmithing.acid': 'Acid',
+    'bestiary.craftsmithing.sludge.habitat': 'Rarely, anywhere in the Overworld',
+    'bestiary.craftsmithing.sludge.lore': 'The sludge is a race of slimes that knows only one thing: "eat?" Green sludges tend to live in sewers '
+        'and ruins, and can be seen at sunrise as they come out to eat the remains of the undead that failed to hide from the sun. They are '
+        'known for eating farm animals whole, and they can eat and digest anything given to them. They are full of acid, so whatever they eat '
+        'only lasts a second or two. Ranchers keep them around because they are really easy to feed, and they produce "green plots", which '
+        'are used in the alchemical engine to make green things.',
     'bestiary.craftsmithing.living_rock.habitat': 'Caves, above the deepslate',
     'bestiary.craftsmithing.living_rock.lore': 'Once an endangered species, hunted down for the gems inside them. Over the years they fell victim '
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '

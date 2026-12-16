@@ -1,0 +1,7 @@
+{
+  "entity": "craftsmithing:sludge",
+  "faction": "corrupted_amber",
+  "drops": [
+    "minecraft:slime_ball"
+  ]
+}

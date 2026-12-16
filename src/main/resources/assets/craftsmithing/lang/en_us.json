@@ -574,5 +574,10 @@
   "tooltip.craftsmithing.spewer_too_weak": "Too weak for lava: every part must be iron, lead or silver",
   "tooltip.craftsmithing.spewer_mixed": "Fire off what's in the tank before sucking up something else",
   "fluid.craftsmithing.water": "Water",
-  "fluid.craftsmithing.lava": "Lava"
+  "fluid.craftsmithing.lava": "Lava",
+  "entity.craftsmithing.sludge": "Sludge",
+  "item.craftsmithing.sludge_spawn_egg": "Sludge Spawn Egg",
+  "effect.craftsmithing.acid": "Acid",
+  "bestiary.craftsmithing.sludge.habitat": "Rarely, anywhere in the Overworld",
+  "bestiary.craftsmithing.sludge.lore": "The sludge is a race of slimes that knows only one thing: \"eat?\" Green sludges tend to live in sewers and ruins, and can be seen at sunrise as they come out to eat the remains of the undead that failed to hide from the sun. They are known for eating farm animals whole, and they can eat and digest anything given to them. They are full of acid, so whatever they eat only lasts a second or two. Ranchers keep them around because they are really easy to feed, and they produce \"green plots\", which are used in the alchemical engine to make green things."
 }

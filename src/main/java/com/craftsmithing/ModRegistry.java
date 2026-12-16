@@ -57,6 +57,7 @@ public final class ModRegistry {
     public static final DeferredRegister<net.minecraft.world.effect.MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Craftsmithing.MODID);
     /** rot: like wither, for living and organic undead things (see Concept.canRot) */
     public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.minecraft.world.effect.MobEffect> ROT = MOB_EFFECTS.register("rot", com.craftsmithing.spell.RotEffect::new);
+    public static final DeferredHolder<net.minecraft.world.effect.MobEffect, net.minecraft.world.effect.MobEffect> ACID = MOB_EFFECTS.register("acid", com.craftsmithing.spell.AcidEffect::new);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Craftsmithing.MODID);
 
     // ---------- data stored on items ----------
@@ -412,6 +413,11 @@ public final class ModRegistry {
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> LURKER_SPAWN_EGG = ITEMS.register("lurker_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(LURKER, 0x467F44, 0x1F301F, new Item.Properties()));
     /** a material (PartMaterial.HORN): sturdy parts that survive explosions */
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.Sludge>> SLUDGE = ENTITIES.register("sludge",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.Sludge::new, net.minecraft.world.entity.MobCategory.CREATURE)
+                    .sized(0.95f, 0.95f).eyeHeight(0.6f).clientTrackingRange(8).build("sludge"));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SLUDGE_SPAWN_EGG = ITEMS.register("sludge_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SLUDGE, 0x5E8C2E, 0x2C4415, new Item.Properties()));
     public static final DeferredItem<Item> LURKER_HORN = ITEMS.register("lurker_horn", () -> new Item(new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
@@ -446,7 +452,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
-                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
+                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(SLUDGE_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.CaneItem.make(m, m, m));
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.SpewerItem.make(m, m, m));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
@@ -496,6 +502,10 @@ public final class ModRegistry {
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(LURKER.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 com.craftsmithing.entity.Lurker::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(SLUDGE.get(), com.craftsmithing.entity.Sludge.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(SLUDGE.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                com.craftsmithing.entity.Sludge::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(GHOSTY.get(), com.craftsmithing.entity.Ghosty.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(GHOSTY.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
