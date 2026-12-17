@@ -32,6 +32,8 @@ public class Craftsmithing {
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.forge.MetalEffects::hurt);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.combat.Physical::hurt);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.bestiary.Bestiary::tick);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.entity.Dreep::sheepSpawned);
+        NeoForge.EVENT_BUS.addListener(com.craftsmithing.entity.Dreep::wolfJoined);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.item.SledgeSmash::breakBlock);
         NeoForge.EVENT_BUS.addListener(com.craftsmithing.combat.HornProof::explode);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.craftsmithing.item.CaneItem::hurt);

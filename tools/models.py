@@ -828,6 +828,34 @@ simple('cooked_cactoid_meat', 'cooked_cactoid_meat')
 # the sludge: the second texture is its hungry look
 rig('sludge', 'SludgeRig', lambda c: 0, lambda c: 'entity/sludge', raw=True)
 save_tex(images(load('sludge'))[1], 'entity/sludge_hungry')
+# the dreep: one texture per dye colour, only its woolly body and head tinted (eyes, teeth, legs keep theirs)
+DYES = {'white': 0xF9FFFE, 'orange': 0xF9801D, 'magenta': 0xC74EBD, 'light_blue': 0x3AB3DA, 'yellow': 0xFED83D, 'lime': 0x80C71F,
+        'pink': 0xF38BAA, 'gray': 0x474F52, 'light_gray': 0x9D9D97, 'cyan': 0x169C9C, 'purple': 0x8932B8, 'blue': 0x3C44AA,
+        'brown': 0x835432, 'green': 0x5E7C16, 'red': 0xB02E26, 'black': 0x1D1D21}
+def dye(img, col, box=None):
+    out = img.copy(); px = out.load(); r0, g0, b0 = (col >> 16) & 255, (col >> 8) & 255, col & 255
+    x0, y0, x1, y1 = box or (0, 0, img.width, img.height)
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            r, g, b, a = px[x, y]
+            if a and max(r, g, b) - min(r, g, b) < 24 and (r + g + b) / 3 > 100:  # a light grey: wool
+                k = (r + g + b) / 3 / 255
+                px[x, y] = (int(r0 * k), int(g0 * k), int(b0 * k), a)
+    return out
+rig('dreep', 'DreepRig', lambda c: 0, lambda c: 'entity/dreep_white', raw=True)
+_dimg = images(load('dreep'))[0]
+for _c, _v in DYES.items():
+    save_tex(dye(_dimg, _v, (0, 0, _dimg.width, 35)), f'entity/dreep_{_c}')
+_wool = load('dreep_wool')
+_wimg = images(_wool)[0]
+for _c, _v in DYES.items():
+    _wm = convert(_wool, f'item/dreep_wool_{_c}', [save_tex(dye(_wimg, _v), f'item/dreep_wool_{_c}')])
+    _wm['display'] = {'gui': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+        'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [0.5, 0.5, 0.5]},
+        'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
+        'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
+        'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]}}
+    json.dump(_wm, open(f'{ASSETS}/models/item/dreep_wool_{_c}.json', 'w'), indent=1)
 # the ghosty (back from v1): the dizzy face is its second texture
 rig('ghosty', 'GhostyRig', lambda c: 0, lambda c: 'entity/ghosty', raw=True)
 save_tex(images(load('ghosty'))[1], 'entity/ghosty_dizzy')

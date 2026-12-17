@@ -13,7 +13,7 @@ def put(path, obj):
 opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
-put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker', 'craftsmithing:sludge']})
+put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker', 'craftsmithing:sludge', 'craftsmithing:dreep']})
 put(f'{D}/tags/entity_type/non_physical.json', {'values': ['craftsmithing:ghosty']})
 # undead too, so Smite works on it and healing/harming potions swap like on zombies
 put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace': False, 'values': ['craftsmithing:ghosty']})
@@ -69,6 +69,42 @@ put(f'{D}/neoforge/biome_modifier/sludge_spawns.json', {'type': 'neoforge:add_sp
     'spawners': {'type': 'craftsmithing:sludge', 'weight': 2, 'minCount': 1, 'maxCount': 2}})
 put(f'{A}/models/item/sludge_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 put(f'{A}/bestiary/sludge.json', {'entity': 'craftsmithing:sludge', 'faction': 'corrupted_amber', 'drops': ['minecraft:slime_ball']})
+
+# ---------- the dreep: 16 colours of wool and fall-proof wool blocks ----------
+DYE_NAMES = ['white', 'orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray', 'cyan', 'purple', 'blue',
+             'brown', 'green', 'red', 'black']
+title = lambda c: c.replace('_', ' ').title()
+put(f'{A}/models/item/dreep_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+put(f'{A}/bestiary/dreep.json', {'entity': 'craftsmithing:dreep', 'faction': 'farm_animals', 'drops': ['craftsmithing:dreep_wool_white']})
+put(f'{D}/tags/item/dreep_wool.json', {'values': [f'craftsmithing:dreep_wool_{c}' for c in DYE_NAMES]})
+put(f'{D}/tags/item/dreep_wool_blocks.json', {'values': [f'craftsmithing:dreep_wool_block_{c}' for c in DYE_NAMES]})
+put('src/main/resources/data/minecraft/tags/block/wool.json', {'replace': False, 'values': [f'craftsmithing:dreep_wool_block_{c}' for c in DYE_NAMES]})
+for c in DYE_NAMES:
+    b = f'dreep_wool_block_{c}'
+    put(f'{A}/blockstates/{b}.json', {'variants': {'': {'model': f'craftsmithing:block/{b}'}}})
+    put(f'{A}/models/block/{b}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'minecraft:block/{c}_wool'}})
+    put(f'{A}/models/item/{b}.json', {'parent': f'craftsmithing:block/{b}'})
+    put(f'{D}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'craftsmithing:{b}'}],
+        'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+    put(f'{D}/recipe/{b}.json', {'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'dreep_wool_block',
+        'pattern': ['##', '##'], 'key': {'#': {'item': f'craftsmithing:dreep_wool_{c}'}}, 'result': {'id': f'craftsmithing:{b}', 'count': 1}})
+    put(f'{D}/recipe/dye_dreep_wool_{c}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'group': 'dye_dreep_wool',
+        'ingredients': [{'item': f'minecraft:{c}_dye'}, {'tag': 'craftsmithing:dreep_wool'}], 'result': {'id': f'craftsmithing:dreep_wool_{c}', 'count': 1}})
+    put(f'{D}/recipe/dye_{b}.json', {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'dye_dreep_wool_block',
+        'ingredients': [{'item': f'minecraft:{c}_dye'}, {'tag': 'craftsmithing:dreep_wool_blocks'}], 'result': {'id': f'craftsmithing:{b}', 'count': 1}})
+LANG_DREEP = {'entity.craftsmithing.dreep': 'Dreep', 'item.craftsmithing.dreep_spawn_egg': 'Dreep Spawn Egg',
+    'faction.craftsmithing.farm_animals': 'Farm Animals',
+    'bestiary.craftsmithing.dreep.habitat': 'With flocks of sheep',
+    'bestiary.craftsmithing.dreep.lore': 'The dreep is not actually a sheep, but a different mammal entirely. Dreeps tend to be found in flocks '
+        'of sheep, and unlike sheep they are carnivores. It seems symbiotic in nature: the sheep get protection from predators and the dreep '
+        'gets food. A wolf is all teeth until it mistakes a dreep for prey; oh, how the tables have turned. They come in many colours like '
+        'sheep, and many ranchers keep them around as guards for the flock, but also for their soft wool. Note that shearing a dreep will '
+        'hurt it and anger the beast, as the wool seems to actually be its body and stomach. Organic by nature, but some anomalies are best '
+        'left unknown. Feeding them meat will make them shake off any extra wool without angering the beast. Their wool can be made into '
+        'blocks that look like normal sheep wool but negate all fall damage.'}
+for c in DYE_NAMES:
+    LANG_DREEP[f'item.craftsmithing.dreep_wool_{c}'] = f'{title(c)} Dreep Wool'
+    LANG_DREEP[f'block.craftsmithing.dreep_wool_block_{c}'] = f'{title(c)} Dreep Wool Block'
 
 # ---------- the ghosty ----------
 put(f'{D}/loot_table/entities/ghosty.json', {'type': 'minecraft:entity', 'pools': [
@@ -222,6 +258,7 @@ lang.update({
         'to corrupted amber jelly, which seeped into their minds. Now only a few uninfected Living Rocks remain, and the rest attack '
         'anything that comes near.',
 })
+lang.update(LANG_DREEP)
 json.dump(lang, open(lang_path, 'w'), indent=2, ensure_ascii=False)
 
 # ---------- the menu picture: painted in blockbench/bestiary_menu.bbmodel (256x180) ----------

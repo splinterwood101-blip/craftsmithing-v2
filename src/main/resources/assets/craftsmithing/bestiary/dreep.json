@@ -1,0 +1,7 @@
+{
+  "entity": "craftsmithing:dreep",
+  "faction": "farm_animals",
+  "drops": [
+    "craftsmithing:dreep_wool_white"
+  ]
+}

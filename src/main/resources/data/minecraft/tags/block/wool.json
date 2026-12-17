@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "craftsmithing:dreep_wool_block_white",
+    "craftsmithing:dreep_wool_block_orange",
+    "craftsmithing:dreep_wool_block_magenta",
+    "craftsmithing:dreep_wool_block_light_blue",
+    "craftsmithing:dreep_wool_block_yellow",
+    "craftsmithing:dreep_wool_block_lime",
+    "craftsmithing:dreep_wool_block_pink",
+    "craftsmithing:dreep_wool_block_gray",
+    "craftsmithing:dreep_wool_block_light_gray",
+    "craftsmithing:dreep_wool_block_cyan",
+    "craftsmithing:dreep_wool_block_purple",
+    "craftsmithing:dreep_wool_block_blue",
+    "craftsmithing:dreep_wool_block_brown",
+    "craftsmithing:dreep_wool_block_green",
+    "craftsmithing:dreep_wool_block_red",
+    "craftsmithing:dreep_wool_block_black"
+  ]
+}

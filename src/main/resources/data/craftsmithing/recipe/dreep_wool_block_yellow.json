@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "dreep_wool_block",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "craftsmithing:dreep_wool_yellow"
+    }
+  },
+  "result": {
+    "id": "craftsmithing:dreep_wool_block_yellow",
+    "count": 1
+  }
+}

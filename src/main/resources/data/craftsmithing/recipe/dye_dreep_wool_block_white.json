@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "dye_dreep_wool_block",
+  "ingredients": [
+    {
+      "item": "minecraft:white_dye"
+    },
+    {
+      "tag": "craftsmithing:dreep_wool_blocks"
+    }
+  ],
+  "result": {
+    "id": "craftsmithing:dreep_wool_block_white",
+    "count": 1
+  }
+}

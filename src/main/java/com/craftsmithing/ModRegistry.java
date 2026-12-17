@@ -418,6 +418,23 @@ public final class ModRegistry {
                     .sized(0.95f, 0.95f).eyeHeight(0.6f).clientTrackingRange(8).build("sludge"));
     public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SLUDGE_SPAWN_EGG = ITEMS.register("sludge_spawn_egg",
             () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(SLUDGE, 0x5E8C2E, 0x2C4415, new Item.Properties()));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, net.minecraft.world.entity.EntityType<com.craftsmithing.entity.Dreep>> DREEP = ENTITIES.register("dreep",
+            () -> net.minecraft.world.entity.EntityType.Builder.of(com.craftsmithing.entity.Dreep::new, net.minecraft.world.entity.MobCategory.CREATURE)
+                    .sized(0.9f, 1.1f).eyeHeight(0.85f).clientTrackingRange(10).build("dreep"));
+    public static final DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> DREEP_SPAWN_EGG = ITEMS.register("dreep_spawn_egg",
+            () -> new net.neoforged.neoforge.common.DeferredSpawnEggItem(DREEP, 0xE6E6E6, 0x2A2A2A, new Item.Properties()));
+    /** Dreep Wool (the item) and its fall-proof blocks, one of each per dye colour */
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, DeferredItem<Item>> DREEP_WOOL = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
+    public static final java.util.Map<net.minecraft.world.item.DyeColor, net.neoforged.neoforge.registries.DeferredBlock<com.craftsmithing.block.DreepWoolBlock>> DREEP_WOOL_BLOCK = new java.util.EnumMap<>(net.minecraft.world.item.DyeColor.class);
+    static {
+        for (net.minecraft.world.item.DyeColor c : net.minecraft.world.item.DyeColor.values()) {
+            DREEP_WOOL.put(c, ITEMS.register("dreep_wool_" + c.getName(), () -> new Item(new Item.Properties())));
+            var b = BLOCKS.register("dreep_wool_block_" + c.getName(), () -> new com.craftsmithing.block.DreepWoolBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.WHITE_WOOL).mapColor(c.getMapColor())));
+            DREEP_WOOL_BLOCK.put(c, b);
+            ITEMS.registerSimpleBlockItem("dreep_wool_block_" + c.getName(), b);
+        }
+    }
     public static final DeferredItem<Item> LURKER_HORN = ITEMS.register("lurker_horn", () -> new Item(new Item.Properties()));
     public static final DeferredItem<com.craftsmithing.item.BestiaryItem> BESTIARY_BOOK = ITEMS.register("bestiary_book",
             () -> new com.craftsmithing.item.BestiaryItem(new Item.Properties().stacksTo(1)));
@@ -452,7 +469,7 @@ public final class ModRegistry {
             .displayItems((p, out) -> {
                 out.accept(SMITHING_STATION_ITEM.get()); out.accept(SUMMONING_ALTAR_ITEM.get()); out.accept(GOLEM_WORKSHOP_ITEM.get());
                 out.accept(COMBINATION_STATION_ITEM.get());
-                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(SLUDGE_SPAWN_EGG.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
+                out.accept(BESTIARY_BOOK.get()); out.accept(LIVING_ROCK_SPAWN_EGG.get()); out.accept(LESSER_CACTOID_SPAWN_EGG.get()); out.accept(GHOSTY_SPAWN_EGG.get()); out.accept(LURKER_SPAWN_EGG.get()); out.accept(SLUDGE_SPAWN_EGG.get()); out.accept(DREEP_SPAWN_EGG.get()); for (var w : DREEP_WOOL.values()) out.accept(w.get()); for (var w : DREEP_WOOL_BLOCK.values()) out.accept(w.get()); out.accept(LURKER_HORN.get()); out.accept(GHOSTY_CLOTH.get());
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.CaneItem.make(m, m, m));
                 for (PartMaterial m : PartMaterial.values()) out.accept(com.craftsmithing.item.SpewerItem.make(m, m, m));
                 out.accept(com.craftsmithing.item.PrimitiveGrenadeItem.make("iron", "iron", "gunpowder", 1));
@@ -502,6 +519,10 @@ public final class ModRegistry {
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(LURKER.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 com.craftsmithing.entity.Lurker::canSpawn, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(DREEP.get(), com.craftsmithing.entity.Dreep.createAttributes().build()));
+        bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(DREEP.get(),
+                net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                net.minecraft.world.entity.animal.Animal::checkAnimalSpawnRules, net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE));
         bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) -> e.put(SLUDGE.get(), com.craftsmithing.entity.Sludge.createAttributes().build()));
         bus.addListener((net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent e) -> e.register(SLUDGE.get(),
                 net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND, net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,

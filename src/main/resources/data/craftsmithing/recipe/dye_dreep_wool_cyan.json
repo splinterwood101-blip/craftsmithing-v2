@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "dye_dreep_wool",
+  "ingredients": [
+    {
+      "item": "minecraft:cyan_dye"
+    },
+    {
+      "tag": "craftsmithing:dreep_wool"
+    }
+  ],
+  "result": {
+    "id": "craftsmithing:dreep_wool_cyan",
+    "count": 1
+  }
+}
