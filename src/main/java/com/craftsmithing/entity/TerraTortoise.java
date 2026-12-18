@@ -76,7 +76,6 @@ public class TerraTortoise extends Animal {
     }
 
     @Override public boolean isImmobile() { return super.isImmobile() || hiding(); }
-    @Override public boolean canBreatheUnderwater() { return true; }
     @Override public boolean isPushedByFluid() { return !hiding(); }
     @Override public boolean isFood(ItemStack s) { return s.is(FOOD); }
     @Override public boolean canFallInLove() { return false; } // no breeding until it has an egg

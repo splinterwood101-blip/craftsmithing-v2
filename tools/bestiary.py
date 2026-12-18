@@ -112,6 +112,7 @@ put(f'{D}/tags/item/terra_tortoise_food.json', {'values': ['minecraft:apple', 'm
 put(f'{D}/neoforge/biome_modifier/terra_tortoise_spawns.json', {'type': 'neoforge:add_spawns',
     'biomes': ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:river'],
     'spawners': {'type': 'craftsmithing:terra_tortoise', 'weight': 3, 'minCount': 1, 'maxCount': 3}})
+put('src/main/resources/data/minecraft/tags/entity_type/can_breathe_under_water.json', {'replace': False, 'values': ['craftsmithing:terra_tortoise']})  # never drowns
 put(f'{A}/models/item/terra_tortoise_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
 put(f'{A}/bestiary/terra_tortoise.json', {'entity': 'craftsmithing:terra_tortoise', 'faction': 'dragons', 'drops': ['craftsmithing:terra_tortoise_shell_piece']})
 LANG_DREEP.update({'entity.craftsmithing.terra_tortoise': 'Terra Tortoise', 'item.craftsmithing.terra_tortoise_spawn_egg': 'Terra Tortoise Spawn Egg',
