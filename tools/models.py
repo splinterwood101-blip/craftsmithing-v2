@@ -856,6 +856,15 @@ for _c, _v in DYES.items():
         'thirdperson_righthand': {'rotation': [0, 0, 0], 'translation': [0, 3, 1], 'scale': [0.55, 0.55, 0.55]},
         'firstperson_righthand': {'rotation': [0, -90, 25], 'translation': [1.13, 3.2, 1.13], 'scale': [0.68, 0.68, 0.68]}}
     json.dump(_wm, open(f'{ASSETS}/models/item/dreep_wool_{_c}.json', 'w'), indent=1)
+# the terra tortoise: the second texture is its scared face (while hiding in its shell)
+rig('terra_tortoise', 'TerraTortoiseRig', lambda c: 0, lambda c: 'entity/terra_tortoise', raw=True)
+save_tex(images(load('terra_tortoise'))[1], 'entity/terra_tortoise_scared')
+_sp = load('terra_tortoise_shell_piece')
+_spm = convert(_sp, 'item/terra_tortoise_shell_piece', [save_tex(images(_sp)[0], 'item/terra_tortoise_shell_piece')])
+_spm.setdefault('display', {})['gui'] = centre_gui(_spm, 1.0)
+_spm['display']['fixed'] = _spm['display']['gui']
+_spm['display']['ground'] = {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [0.5, 0.5, 0.5]}
+json.dump(_spm, open(f'{ASSETS}/models/item/terra_tortoise_shell_piece.json', 'w'), indent=1)
 # the ghosty (back from v1): the dizzy face is its second texture
 rig('ghosty', 'GhostyRig', lambda c: 0, lambda c: 'entity/ghosty', raw=True)
 save_tex(images(load('ghosty'))[1], 'entity/ghosty_dizzy')

@@ -616,5 +616,11 @@
   "item.craftsmithing.dreep_wool_red": "Red Dreep Wool",
   "block.craftsmithing.dreep_wool_block_red": "Red Dreep Wool Block",
   "item.craftsmithing.dreep_wool_black": "Black Dreep Wool",
-  "block.craftsmithing.dreep_wool_block_black": "Black Dreep Wool Block"
+  "block.craftsmithing.dreep_wool_block_black": "Black Dreep Wool Block",
+  "entity.craftsmithing.terra_tortoise": "Terra Tortoise",
+  "item.craftsmithing.terra_tortoise_spawn_egg": "Terra Tortoise Spawn Egg",
+  "item.craftsmithing.terra_tortoise_shell_piece": "Terra Tortoise Shell Piece",
+  "faction.craftsmithing.dragons": "Dragons",
+  "bestiary.craftsmithing.terra_tortoise.habitat": "Plains, near rivers and ponds",
+  "bestiary.craftsmithing.terra_tortoise.lore": "Like the cactoids, these shelled reptiles have been displaced from a different dimension, and by all accounts the same one. Oddly, terra tortoises are not related to tortoises at all, but are a subspecies of dragon known as drakes. That is funny when you compare a terra tortoise to a massive, terrifying ground dragon that can breathe destructive breath and crush most other dragons, but the signs are there: the long neck, the fact that they have biome subspecies, and the fact that they love to hoard gold if given the chance. The similarity ends there, though: for one, the shell; two, they only eat fruit; and three, they are dumber than a sludge, and their heads can fit inside their own shells. These beasts are adorable and can often be seen around plains near rivers and ponds. They can't swim, but they can float if most of the body is in the shell, they can crawl along the bottom of the water, and they can breathe in water. Their shells are hard and often used for armour, though metal is still better. They love to be brushed, and will often scrape off some loose shell over time, so keep them alive!"
 }

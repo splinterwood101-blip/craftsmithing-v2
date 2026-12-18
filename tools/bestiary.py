@@ -13,7 +13,7 @@ def put(path, obj):
 opt = lambda i: {'id': i, 'required': False}
 # ---------- mob kinds (entity tags): add any mob with a data pack ----------
 put(f'{D}/tags/entity_type/concrete.json', {'values': ['craftsmithing:living_rock']})
-put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker', 'craftsmithing:sludge', 'craftsmithing:dreep']})
+put(f'{D}/tags/entity_type/organic.json', {'values': ['craftsmithing:lesser_cactoid', 'craftsmithing:lurker', 'craftsmithing:sludge', 'craftsmithing:dreep', 'craftsmithing:terra_tortoise']})
 put(f'{D}/tags/entity_type/non_physical.json', {'values': ['craftsmithing:ghosty']})
 # undead too, so Smite works on it and healing/harming potions swap like on zombies
 put('src/main/resources/data/minecraft/tags/entity_type/undead.json', {'replace': False, 'values': ['craftsmithing:ghosty']})
@@ -105,6 +105,27 @@ LANG_DREEP = {'entity.craftsmithing.dreep': 'Dreep', 'item.craftsmithing.dreep_s
 for c in DYE_NAMES:
     LANG_DREEP[f'item.craftsmithing.dreep_wool_{c}'] = f'{title(c)} Dreep Wool'
     LANG_DREEP[f'block.craftsmithing.dreep_wool_block_{c}'] = f'{title(c)} Dreep Wool Block'
+
+# ---------- the terra tortoise ----------
+put(f'{D}/tags/item/terra_tortoise_food.json', {'values': ['minecraft:apple', 'minecraft:sweet_berries', 'minecraft:glow_berries',
+    'minecraft:melon_slice', 'minecraft:chorus_fruit']})
+put(f'{D}/neoforge/biome_modifier/terra_tortoise_spawns.json', {'type': 'neoforge:add_spawns',
+    'biomes': ['minecraft:plains', 'minecraft:sunflower_plains', 'minecraft:river'],
+    'spawners': {'type': 'craftsmithing:terra_tortoise', 'weight': 3, 'minCount': 1, 'maxCount': 3}})
+put(f'{A}/models/item/terra_tortoise_spawn_egg.json', {'parent': 'minecraft:item/template_spawn_egg'})
+put(f'{A}/bestiary/terra_tortoise.json', {'entity': 'craftsmithing:terra_tortoise', 'faction': 'dragons', 'drops': ['craftsmithing:terra_tortoise_shell_piece']})
+LANG_DREEP.update({'entity.craftsmithing.terra_tortoise': 'Terra Tortoise', 'item.craftsmithing.terra_tortoise_spawn_egg': 'Terra Tortoise Spawn Egg',
+    'item.craftsmithing.terra_tortoise_shell_piece': 'Terra Tortoise Shell Piece', 'faction.craftsmithing.dragons': 'Dragons',
+    'bestiary.craftsmithing.terra_tortoise.habitat': 'Plains, near rivers and ponds',
+    'bestiary.craftsmithing.terra_tortoise.lore': 'Like the cactoids, these shelled reptiles have been displaced from a different dimension, '
+        'and by all accounts the same one. Oddly, terra tortoises are not related to tortoises at all, but are a subspecies of dragon known '
+        'as drakes. That is funny when you compare a terra tortoise to a massive, terrifying ground dragon that can breathe destructive '
+        'breath and crush most other dragons, but the signs are there: the long neck, the fact that they have biome subspecies, and the fact '
+        'that they love to hoard gold if given the chance. The similarity ends there, though: for one, the shell; two, they only eat fruit; '
+        'and three, they are dumber than a sludge, and their heads can fit inside their own shells. These beasts are adorable and can often '
+        'be seen around plains near rivers and ponds. They can\'t swim, but they can float if most of the body is in the shell, they can '
+        'crawl along the bottom of the water, and they can breathe in water. Their shells are hard and often used for armour, though metal '
+        'is still better. They love to be brushed, and will often scrape off some loose shell over time, so keep them alive!'})
 
 # ---------- the ghosty ----------
 put(f'{D}/loot_table/entities/ghosty.json', {'type': 'minecraft:entity', 'pools': [

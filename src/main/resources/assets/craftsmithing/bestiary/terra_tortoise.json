@@ -1,0 +1,7 @@
+{
+  "entity": "craftsmithing:terra_tortoise",
+  "faction": "dragons",
+  "drops": [
+    "craftsmithing:terra_tortoise_shell_piece"
+  ]
+}
